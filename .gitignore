@@ -21,3 +21,7 @@ local.properties
 
 # Firebase client config (see .claude/rules/architecture.md — never read/echo)
 app/google-services.json
+
+# Firebase emulator logs (scripts/e2e.sh, #80)
+firestore-debug.log
+firebase-debug.log

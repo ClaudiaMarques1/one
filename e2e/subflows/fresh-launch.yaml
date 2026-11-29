@@ -1,0 +1,24 @@
+# Clean app (signed out, no local state) on the sign-in screen.
+# Retried: twice on 2026-11-29 the emulator forked the app process but it never attached (logcat "failed to
+# attach", no app log lines - the app's code never ran) and the screen stayed blank for 30 s+. A new launch
+# gets a working process, so try up to 3 times instead of failing the flow on an emulator hiccup.
+appId: app.theone.android
+---
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+          arguments:
+            e2e: "true"
+      # The logo, not a button further down: a leftover keyboard can cover the lower half of sign-in.
+      - extendedWaitUntil:
+          visible: "One logo"
+          timeout: 25000
+# A keyboard left open by the previous flow can come back focused on Email and cover the sign-up link.
+# Only then press hideKeyboard (= Back): with no keyboard, Back would leave the app.
+- runFlow:
+    when:
+      notVisible: "Don.t have an account.*"
+    commands:
+      - hideKeyboard

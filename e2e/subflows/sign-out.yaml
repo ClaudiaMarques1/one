@@ -1,0 +1,10 @@
+# From Home: avatar (left of "Overview", no text of its own) -> Account details -> Sign out.
+appId: app.theone.android
+---
+- tapOn:
+    leftOf: "Overview"
+- tapOn: "Account details"
+- tapOn: "Sign out"
+- extendedWaitUntil:
+    visible: "Continue with Google"
+    timeout: 10000

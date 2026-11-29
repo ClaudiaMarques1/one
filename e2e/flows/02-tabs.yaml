@@ -1,0 +1,30 @@
+# Every bottom-nav tab opens (the labels sit at the bottom, so take the last match).
+appId: app.theone.android
+name: 02-tabs
+tags:
+  - happy
+---
+- launchApp:
+    arguments:
+      e2e: "true"
+- assertVisible: "Overview"
+- tapOn:
+    text: "Calendar"
+    index: -1
+- assertVisible: "Training this week"
+- tapOn:
+    text: "Workout"
+    index: -1
+- assertVisible: ".*workouts this week|Create your first template.*"
+- tapOn:
+    text: "Meals"
+    index: -1
+- assertVisible: "Food Diary"
+- tapOn:
+    text: "Diary"
+    index: -1
+- assertVisible: "Journal"
+- tapOn:
+    text: "Home"
+    index: -1
+- assertVisible: "Overview"

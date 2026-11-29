@@ -1,0 +1,16 @@
+# Signs up a new account (e2e-<timestamp>@one.test / e2e-pass-123) from a clean app and waits for Home.
+# Sets output.email so the calling flow can sign in with it again.
+appId: app.theone.android
+---
+- runFlow: fresh-launch.yaml
+- tapOn: "Don.t have an account.*"
+- tapOn: "Email"
+- evalScript: ${output.email = 'e2e-' + Date.now() + '@one.test'}
+- inputText: ${output.email}
+- tapOn: "Password"
+- inputText: "e2e-pass-123"
+- hideKeyboard
+- tapOn: "Create account"
+- extendedWaitUntil:
+    visible: "Overview"
+    timeout: 15000

@@ -18,6 +18,14 @@ and ticked by the user after testing on the emulator.
 | Build | Gradle files, `libs.versions.toml`, plugins, CI | `./gradlew assembleDebug test lint` | - |
 
 Every `.kt` / `.kts` change also needs `./gradlew lint` (runs ktlint against the baseline).
+
+**E2E (#80):** `scripts/e2e.sh` runs the Maestro flows (`e2e/flows/`, tags happy / unhappy / boundary /
+edge / invalid) against the Firebase emulators; report at `build/e2e/report.html`. Not a per-change check
+(user, 2026-11-29: too long). Only when a change touches a screen the flows use: `--include-tags happy`
+(~3 min). The full suite (~25 min) only when E2E itself changes or the user asks - later in CI instead.
+A changed on-screen text breaks the flows that tap it: update the flow in the same change.
+A flow that fails because the **app** is wrong is a finding for the user, not a test to rewrite.
+Gotchas: `.claude/notes/maestro-e2e.md`.
 CI (`.github/workflows/unit-tests.yml`) runs `test`, `lint` and `build` (`assembleDebug`) as separate
 jobs on every PR; device checks stay local.
 
@@ -82,4 +90,6 @@ library for them without asking (see `architecture.md` Deliberate Non-Goals).
 | ktlint reports violations in code you didn't touch | The baseline matches by line number; added/removed lines above a baselined violation shift it. Fix the violation - don't regenerate the baseline. |
 | App crashes on launch with `ClassNotFoundException: ...MainActivity`, or a local build passes while CI fails to compile | Stale Kotlin incremental-compile output after source files move (seen after the `java/` -> `kotlin/` move, #41): classes were dropped from `built_in_kotlinc/debug`, and the stale output also hid real compile errors (PR #42 was red in CI while every local build passed). Fix: `./gradlew :app:compileDebugKotlin --rerun assembleDebug` (works while Android Studio holds `app/build`; `clean` doesn't). After pushing, check `gh pr checks <pr>` - CI builds from scratch and is the source of truth. `scripts/emulator.sh` catches the launch crash via `app-status.sh`. |
 | `scripts/app-status.sh` says "Foreground: unknown" on a physical phone | Android 10 (e.g. Huawei EMUI) has no `topResumedActivity`; the script also reads `mResumedActivity` now. With the phone and an emulator both attached, pick one: `ANDROID_SERIAL=<serial> scripts/emulator.sh` (`adb devices`). |
+| `scripts/e2e.sh`: `DeviceServerDiedException ... UNAVAILABLE` | Maestro Studio (desktop) is also driving the device - quit it fully (tray too), then `adb shell am force-stop dev.mobile.maestro` and `dev.mobile.maestro.test`. Only one Maestro per device. |
+| A flow fails on a blank screen right after launch | Emulator forked the app but it never attached (logcat `failed to attach`, no app lines). `e2e/subflows/fresh-launch.yaml` retries the launch; if it keeps happening, cold-boot the AVD. |
 | `File google-services.json is missing` | It's gitignored and local-only. Locally: download from Firebase Console. CI writes a placeholder (`.claude/ci-cd/ci-cd-rules.md`). |

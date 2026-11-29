@@ -1,0 +1,42 @@
+# Unusual emails on sign up end on Home (accepted) or show an error - never a crash or a silent stay.
+# Observed 2026-11-29: the Auth emulator accepted all three (emoji + accents, a space + symbols, 199-char
+# local part) - the app has no email check of its own. Real Firebase Auth may be stricter, so either outcome passes.
+appId: app.theone.android
+name: auth-invalid
+tags:
+  - invalid
+---
+- evalScript: ${output.longEmail = 'e2e' + 'x'.repeat(190) + '@one.test'}
+- runFlow: ../subflows/fresh-launch.yaml
+- tapOn: "Don.t have an account.*"
+- tapOn: "Email"
+- inputText: "e2e💪ação@one.test"
+- tapOn: "Password"
+- inputText: "e2e-pass-123"
+- hideKeyboard
+- tapOn: "Create account"
+- extendedWaitUntil:
+    visible: "Overview|The email address.*"
+    timeout: 15000
+- runFlow: ../subflows/fresh-launch.yaml
+- tapOn: "Don.t have an account.*"
+- tapOn: "Email"
+- inputText: "e2e !#$%@one.test"
+- tapOn: "Password"
+- inputText: "e2e-pass-123"
+- hideKeyboard
+- tapOn: "Create account"
+- extendedWaitUntil:
+    visible: "Overview|The email address.*"
+    timeout: 15000
+- runFlow: ../subflows/fresh-launch.yaml
+- tapOn: "Don.t have an account.*"
+- tapOn: "Email"
+- inputText: ${output.longEmail}
+- tapOn: "Password"
+- inputText: "e2e-pass-123"
+- hideKeyboard
+- tapOn: "Create account"
+- extendedWaitUntil:
+    visible: "Overview|The email address.*"
+    timeout: 15000

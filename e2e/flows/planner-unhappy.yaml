@@ -1,0 +1,16 @@
+# A rotating split with no training days can't be saved.
+appId: app.theone.android
+name: planner-unhappy
+tags:
+  - unhappy
+---
+- runFlow: ../subflows/sign-up.yaml
+- runFlow: ../subflows/create-template.yaml
+- tapOn:
+    text: "Calendar"
+    index: -1
+- tapOn: "Training this week"
+- tapOn: "Rotating split"
+- tapOn: "Save plan"
+- assertVisible: "Pick at least one training day and one workout for the split."
+- assertVisible: "Save plan"

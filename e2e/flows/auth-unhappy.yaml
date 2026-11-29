@@ -1,0 +1,57 @@
+# Auth that must fail: each case shows an error and stays on the sign-in screen. Error texts are the Firebase
+# Auth emulator's (the app shows the exception message as-is, AuthViewModel).
+appId: app.theone.android
+name: auth-unhappy
+tags:
+  - unhappy
+---
+- runFlow: ../subflows/sign-up.yaml
+- runFlow: ../subflows/sign-out.yaml
+
+# Wrong password for an existing account
+- tapOn: "Email"
+- inputText: ${output.email}
+- tapOn: "Password"
+- inputText: "wrong-pass-1"
+- hideKeyboard
+- tapOn: "Sign in"
+- extendedWaitUntil:
+    visible: "The password is invalid.*"
+    timeout: 10000
+- assertNotVisible: "Overview"
+
+# Sign up with an email that already has an account
+- runFlow: ../subflows/fresh-launch.yaml
+- tapOn: "Don.t have an account.*"
+- tapOn: "Email"
+- inputText: ${output.email}
+- tapOn: "Password"
+- inputText: "e2e-pass-123"
+- hideKeyboard
+- tapOn: "Create account"
+- extendedWaitUntil:
+    visible: "The email address is already in use.*"
+    timeout: 10000
+- assertNotVisible: "Overview"
+
+# Not an email address
+- runFlow: ../subflows/fresh-launch.yaml
+- tapOn: "Email"
+- inputText: "not-an-email"
+- tapOn: "Password"
+- inputText: "e2e-pass-123"
+- hideKeyboard
+- tapOn: "Sign in"
+- extendedWaitUntil:
+    visible: "The email address is badly formatted.*"
+    timeout: 10000
+- assertNotVisible: "Overview"
+
+# Both fields empty. Only "stays on sign-in" is asserted: the text shown today is the SDK's
+# "Given String is empty or null" - reported as a finding (#80), not pinned here.
+- runFlow: ../subflows/fresh-launch.yaml
+- tapOn: "Sign in"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: "Continue with Google"
+- assertNotVisible: "Overview"

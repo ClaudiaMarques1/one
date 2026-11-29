@@ -1,0 +1,30 @@
+# Blank protein / carbs / fat count as 0 (parseAmount): a meal with only calories is added as
+# "P 0 · C 0 · F 0", counts its calories as planned and leaves the macros at the full target.
+# Fresh account: rest-day targets 2,300 kcal / 150 g protein / 250 g carbs / 75 g fat.
+appId: app.theone.android
+name: meals-edge
+tags:
+  - edge
+---
+- runFlow: ../subflows/sign-up.yaml
+- tapOn:
+    text: "Meals"
+    index: -1
+# The big number and its caption are one text node: "2,300  kcal left today".
+- assertVisible: '2,300\s+kcal left today'
+- tapOn: "Plan breakfast"
+- tapOn: "New"
+- tapOn: "Meal name"
+- inputText: "E2E kcal only"
+- tapOn: "Calories"
+- inputText: "300"
+- tapOn:
+    text: "Add to Breakfast"
+    index: -1
+- assertVisible: "E2E kcal only"
+# The blanks were stored as 0, and an added meal counts as planned until it's marked eaten.
+- assertVisible: "300 kcal · P 0 · C 0 · F 0"
+- assertVisible: "0 eaten of 2,300 · 300 more planned"
+- assertVisible: "150 g left"
+- assertVisible: "250 g left"
+- assertVisible: "75 g left"

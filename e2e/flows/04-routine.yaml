@@ -1,0 +1,26 @@
+# Calendar -> set up a rotating split on every day -> Save plan -> the week card shows planned days.
+appId: app.theone.android
+name: 04-routine
+tags:
+  - happy
+---
+- launchApp:
+    arguments:
+      e2e: "true"
+- tapOn:
+    text: "Calendar"
+    index: -1
+- tapOn: "Training this week"
+- assertVisible: "Nothing planned yet"
+- tapOn: "Rotating split"
+- tapOn: "Monday"
+- tapOn: "Tuesday"
+- tapOn: "Wednesday"
+- tapOn: "Thursday"
+- tapOn: "Friday"
+- tapOn: "Saturday"
+- tapOn: "Sunday"
+- assertVisible: "E2E push"
+- tapOn: "Save plan"
+- assertNotVisible: "Save plan"
+- assertVisible: ".*more planned.*"

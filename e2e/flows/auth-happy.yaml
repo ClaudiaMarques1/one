@@ -1,0 +1,17 @@
+# Sign up -> sign out -> sign in again with the same email and password -> Home.
+appId: app.theone.android
+name: auth-happy
+tags:
+  - happy
+---
+- runFlow: ../subflows/sign-up.yaml
+- runFlow: ../subflows/sign-out.yaml
+- tapOn: "Email"
+- inputText: ${output.email}
+- tapOn: "Password"
+- inputText: "e2e-pass-123"
+- hideKeyboard
+- tapOn: "Sign in"
+- extendedWaitUntil:
+    visible: "Overview"
+    timeout: 15000

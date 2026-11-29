@@ -1,0 +1,30 @@
+# Maestro E2E gotchas
+
+**What:** Things that make a Maestro flow fail against this app for reasons other than an app bug (#80):
+
+- **One Maestro per device.** Maestro Studio (desktop, even in the tray) + the CLI = `DeviceServerDiedException`.
+  Studio's screen streaming is blocked on this machine anyway (Windows code integrity stops its
+  `simulator-server.exe`), and CLI 2.x has no browser Studio (`maestro studio` only links the desktop app).
+- **`hideKeyboard` on Android is Back.** With no keyboard open it leaves the screen (or the app). Only call it
+  right after typing, or guarded (`runFlow: when: notVisible: <something the keyboard covers>`).
+- **Labels drawn above a field** (`LabeledField` in the template builder) aren't the field - tap
+  `below: "<label>"`. In-field `label =` texts (Meals, sign-in) are fine to tap while the field is empty.
+- **Compose buttons:** `enabled` sits on the Button node, its Text child always reports enabled - assert
+  `containsChild: "<label>"` + `enabled: false`. `enabled: true` didn't match (2.12.1): prove enabled by
+  tapping and checking the result.
+- **Regex everywhere:** `assertVisible`/`tapOn` text is a full-match regex - escape `$ ^ * ( ) + ?`, and use
+  single quotes for `\s` (YAML double quotes reject it).
+- **Text that appears twice** (search box + result row): tap a unique label (an icon's contentDescription).
+- **Back from a picker re-focuses** the template name field and its keyboard covers Save.
+- **A keyboard left open by one flow** can come back on the next flow's clean launch, focused on Email and
+  covering the lower half of sign-in. `fresh-launch` waits for the logo ("One logo"), not a lower button, then
+  closes the keyboard only if the sign-up link is hidden.
+- **Emulator "failed to attach":** the app process sometimes never starts (blank screen 30 s+, no app log
+  lines). Not the app - `subflows/fresh-launch.yaml` retries.
+- Seeding through Firestore REST needs the project id from `google-services.json` (off-limits) - flows
+  create their own data through the UI instead.
+
+**Why it matters:** each of these cost a debugging round on 2026-11-25/29 and looks like an app bug at first.
+
+**Reference:** `e2e/subflows/fresh-launch.yaml`, `e2e/flows/template-unhappy.yaml`, `scripts/e2e.sh`,
+plan `.claude/plans/80-e2e-maestro-local.md`.

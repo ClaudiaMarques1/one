@@ -1,0 +1,50 @@
+# Invalid amounts keep "Add to Breakfast" disabled, field by field (the others valid: name + 100 kcal,
+# blank macros = 0). Ends with a positive control - valid values, Add, the meal is listed - so "disabled"
+# can't just be a button that never enables.
+appId: app.theone.android
+name: meals-invalid
+tags:
+  - invalid
+---
+- runFlow: ../subflows/sign-up.yaml
+- tapOn:
+    text: "Meals"
+    index: -1
+- tapOn: "Plan breakfast"
+- tapOn: "New"
+- tapOn: "Meal name"
+- inputText: "E2E invalid"
+- tapOn: "Calories"
+- inputText: "100"
+- runFlow:
+    file: ../subflows/meal-bad-amounts.yaml
+    env:
+      FIELD: "Protein"
+- runFlow:
+    file: ../subflows/meal-bad-amounts.yaml
+    env:
+      FIELD: "Carbs"
+- runFlow:
+    file: ../subflows/meal-bad-amounts.yaml
+    env:
+      FIELD: "Fat"
+# Calories: clear the valid 100 first (it's not empty, so its label isn't a tap target)
+- tapOn: "100"
+- eraseText
+- runFlow:
+    file: ../subflows/meal-bad-amounts.yaml
+    env:
+      FIELD: "Calories"
+# Spaces only: blank calories are required, so still disabled
+- inputText: "   "
+- assertVisible:
+    containsChild: "Add to Breakfast"
+    enabled: false
+- eraseText
+# Positive control
+- inputText: "100"
+- tapOn:
+    text: "Add to Breakfast"
+    index: -1
+- assertVisible: "E2E invalid"
+- assertVisible: "100 kcal · P 0 · C 0 · F 0"

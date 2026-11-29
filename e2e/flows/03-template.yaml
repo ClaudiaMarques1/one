@@ -1,0 +1,13 @@
+# A workout template with one exercise - the routine in 04 needs one.
+appId: app.theone.android
+name: 03-template
+tags:
+  - happy
+---
+- launchApp:
+    arguments:
+      e2e: "true"
+- runFlow:
+    file: ../subflows/create-template.yaml
+    env:
+      TEMPLATE_NAME: "E2E push"

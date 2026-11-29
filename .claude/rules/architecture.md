@@ -19,8 +19,8 @@ Reference: `diary/` (`frontend/DiaryScreen.kt` tab bar; `journal/`, `goals/`); t
 
 ## Data Access
 
-Only repositories touch `data/FirebaseModule.kt` (the sole Firebase singleton — `object FirebaseModule`
-with `auth`/`firestore` as `by lazy` vals; local settings: `settings/backend/DataStoreSettingsRepository.kt`).
+Only repositories touch `data/FirebaseModule.kt` (sole Firebase singleton, `auth`/`firestore` `by lazy`; local
+settings: `settings/backend/DataStoreSettingsRepository.kt`) - except `MainActivity`'s E2E `useEmulators()` (#80).
 ViewModels and composables never call Firestore or `FirebaseModule` directly — no `*Screen.kt` or `ui/`
 file imports a Firebase class (screens get the signed-in user as `auth/backend/UserProfile`).
 

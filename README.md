@@ -109,8 +109,9 @@ belongs in `ui/`; features must not import each other's repositories. See
 | Coroutine tests      | kotlinx-coroutines-test                 | 1.9.0            |
 | Instrumented tests   | androidx.test.ext:junit                 | 1.1.5            |
 | UI tests             | Compose UI test + Espresso              | BOM + 3.5.1      |
+| End-to-end tests     | Maestro CLI + Firebase Emulator Suite   | 2.12.1 / 15.37.0 |
 
-> All versions live in `gradle/libs.versions.toml`. Never put a literal version string in
+> All Gradle versions live in `gradle/libs.versions.toml` (the E2E tools are CLIs, not Gradle dependencies). Never put a literal version string in
 > `app/build.gradle.kts`.
 
 ---
@@ -123,7 +124,9 @@ belongs in `ui/`; features must not import each other's repositories. See
 2. **JDK** - none needed locally. The Gradle daemon provisions its own JDK 25 toolchain
    (`gradle/gradle-daemon-jvm.properties`); it downloads on first build.
 3. **A device or emulator** running Android 7.0 (API 24) or newer.
-4. **Firebase CLI** (optional, only to deploy Firestore rules) - `npm install -g firebase-tools`.
+4. **Firebase CLI** (optional - to deploy Firestore rules and for the E2E emulators) -
+   `npm install -g firebase-tools`.
+5. **Maestro CLI** (optional, E2E only) - see [End-to-end tests](#end-to-end-tests-e2e).
 
 ### Clone & Open
 
@@ -167,7 +170,32 @@ Open the project in Android Studio, or build straight from the command line.
 ./gradlew test                   # JVM unit tests
 ./gradlew connectedAndroidTest   # instrumented tests (device/emulator required)
 ./gradlew lint                   # static analysis
+scripts/e2e.sh                   # end-to-end flows (see below)
 ```
+
+### End-to-end tests (E2E)
+
+[Maestro](https://maestro.dev) flows in `e2e/flows/` drive the real debug app on an emulator against the
+local **Firebase Emulator Suite** (Auth + Firestore, project `demo-one`) - no real Firebase data, no secrets.
+
+```bash
+scripts/e2e.sh --include-tags happy     # quick smoke run (~3 min); tags: happy, unhappy, boundary, edge, invalid
+scripts/e2e.sh                          # every flow (~25 min) - for E2E changes, not every change
+scripts/e2e.sh e2e/flows/05-meal.yaml   # one flow
+```
+
+The script installs the debug build, starts empty emulators (or reuses running ones), runs the flows, stops
+what it started, and writes a pass/fail page to `build/e2e/report.html`. Failure screenshots land in
+`~/.maestro/tests/<run>/`. Each flow signs up its own `e2e-<timestamp>@one.test` account; shared steps
+(sign up, sign out, create a template...) are in `e2e/subflows/`.
+
+Needs a booted emulator (`scripts/emulator.sh`), the **Firebase CLI** (`npm install -g firebase-tools`) and
+the **Maestro CLI** (unzip a release from github.com/mobile-dev-inc/maestro to `~/maestro`). Both run on
+Android Studio's JDK, which the script picks up. Close Maestro Studio first - only one Maestro can drive a
+device. Google Sign-In isn't covered (it can't run against the emulator).
+
+The app only talks to the emulators when a **debug** build is launched with the `e2e=true` extra (Maestro
+does this); a normal launch, and every release build, uses the real project.
 
 ---
 
@@ -275,7 +303,7 @@ Runtime permissions declared in `app/src/main/AndroidManifest.xml`:
   list built from planned recipes
 - **Recipes** - the recipes you write (Search Recipe is still to come)
 - Training / rest-day targets, slots and slot times live in Settings -> Meals. A training day is a day
-  with a logged workout for now; reading it from the training plan is the planner's next phase
+  with a logged workout (decided in #80: Meals doesn't read training days from the plan)
 
 ### Theming
 
@@ -496,8 +524,7 @@ dark mode: Settings -> Appearance -> Theme (Light / Dark / System, default Syste
 Settings -> General -> Week starts on sets the first day of every week (Calendar, Meals, Diary, Workout).
 The **training planner** is being built in phases: the routine data and schedule (#74), the Training plan
 sheet with the Training this week card (#76), and planned / missed days with the day editor (#78) are
-done or in progress; Meals reading training days from the plan, then reminders and Google Calendar,
-come next.
+done; reminders and Google Calendar come next. Meals keeps using logged workouts for training-day targets.
 
 Workout is planned to split into four independent session types - Warmup/Stretch, Strength Training,
 Cardio, and Warmdown - each logged separately, since not every day covers all four. Strength Training

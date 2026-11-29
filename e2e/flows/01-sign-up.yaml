@@ -1,0 +1,7 @@
+# A new account per run (e2e-<timestamp>@one.test), so runs sharing one set of emulators never collide.
+appId: app.theone.android
+name: 01-sign-up
+tags:
+  - happy
+---
+- runFlow: ../subflows/sign-up.yaml

@@ -1,0 +1,23 @@
+# Meals -> Food Diary -> add a new meal to Breakfast -> it's listed.
+appId: app.theone.android
+name: 05-meal
+tags:
+  - happy
+---
+- launchApp:
+    arguments:
+      e2e: "true"
+- tapOn:
+    text: "Meals"
+    index: -1
+# An empty slot on the timeline is a "Plan breakfast" row (MealsLabels planSlotLabel).
+- tapOn: "Plan breakfast"
+- tapOn: "New"
+- tapOn: "Meal name"
+- inputText: "E2E oats"
+- tapOn: "Calories"
+- inputText: "350"
+- tapOn:
+    text: "Add to Breakfast"
+    index: -1
+- assertVisible: "E2E oats"
