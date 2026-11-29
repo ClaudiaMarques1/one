@@ -1,0 +1,85 @@
+# Planner edge cases: no templates yet; skip -> undo; move -> reset; plan on a rest day -> remove.
+# Only today's weekday trains, so tomorrow is a free rest day. Moving needs tomorrow in this week (week starts
+# Sunday in the emulator's en-US locale) and the rest-day case needs tomorrow in this month (the Calendar grid
+# shows one month) - each is skipped on the days it can't run, never faked.
+appId: app.theone.android
+name: planner-edge
+tags:
+  - edge
+---
+- runFlow: ../subflows/sign-up.yaml
+- evalScript: |
+    ${
+      var d = new Date(), t = new Date(d.getTime() + 86400000);
+      var full = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+      var short = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+      output.today = '' + d.getDate();
+      output.todayName = full[d.getDay()];
+      output.tomorrow = '' + t.getDate();
+      output.tomorrowMove = short[t.getDay()] + ' ' + t.getDate();
+      output.canMove = t.getDay() !== 0;
+      output.tomorrowInMonth = t.getMonth() === d.getMonth();
+    }
+
+# No templates yet: the split can't pick a workout
+- tapOn:
+    text: "Calendar"
+    index: -1
+- tapOn: "Training this week"
+- tapOn: "Rotating split"
+- assertVisible: "Create a workout template in Workout first.*"
+- back
+
+# A template, then a split on today's weekday only
+- runFlow: ../subflows/create-template.yaml
+- tapOn:
+    text: "Calendar"
+    index: -1
+- tapOn: "Training this week"
+- tapOn: "Rotating split"
+- tapOn: ${output.todayName}
+- tapOn: "Save plan"
+- assertNotVisible: "Save plan"
+
+# Skip -> Undo
+- tapOn: ${output.today}
+- scrollUntilVisible:
+    element: "Skip this day"
+- tapOn: "Skip this day"
+- assertVisible: "Skipped E2E push.*"
+- tapOn: "Undo"
+- assertVisible: "Skip this day"
+- assertNotVisible: "Skipped E2E push.*"
+
+# Move to tomorrow -> Reset brings it back
+- runFlow:
+    when:
+      true: ${output.canMove}
+    commands:
+      - scrollUntilVisible:
+          element: ${output.tomorrowMove}
+      - tapOn: ${output.tomorrowMove}
+      - assertVisible: "Moved from.*"
+      - scrollUntilVisible:
+          element: "Reset"
+      - tapOn: "Reset"
+      - assertNotVisible: "Moved from.*"
+      - assertVisible: "Skip this day"
+- tapOn: "Close"
+
+# Tomorrow is a rest day: plan a workout there just for that day, then remove it
+- runFlow:
+    when:
+      true: ${output.tomorrowInMonth}
+    commands:
+      - tapOn: ${output.tomorrow}
+      - scrollUntilVisible:
+          element: "Plan a workout"
+      - assertVisible: "Rest day in your routine"
+      - tapOn: "Plan a workout"
+      - assertVisible: "Added for this day only"
+      - scrollUntilVisible:
+          element: "Remove"
+      - tapOn: "Remove"
+      - assertVisible: "Rest day in your routine"
+      - tapOn: "Close"

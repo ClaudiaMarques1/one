@@ -1,0 +1,31 @@
+# Password length: 5 characters is rejected, 6 is the shortest accepted (Firebase Auth's minimum).
+appId: app.theone.android
+name: auth-boundary
+tags:
+  - boundary
+---
+- runFlow: ../subflows/fresh-launch.yaml
+- tapOn: "Don.t have an account.*"
+- tapOn: "Email"
+- evalScript: ${output.email = 'e2e-' + Date.now() + '@one.test'}
+- inputText: ${output.email}
+- tapOn: "Password"
+- inputText: "abc12"
+- hideKeyboard
+- tapOn: "Create account"
+- extendedWaitUntil:
+    visible: ".*at least 6 characters.*"
+    timeout: 10000
+- assertNotVisible: "Overview"
+
+- runFlow: ../subflows/fresh-launch.yaml
+- tapOn: "Don.t have an account.*"
+- tapOn: "Email"
+- inputText: ${output.email}
+- tapOn: "Password"
+- inputText: "abc123"
+- hideKeyboard
+- tapOn: "Create account"
+- extendedWaitUntil:
+    visible: "Overview"
+    timeout: 15000

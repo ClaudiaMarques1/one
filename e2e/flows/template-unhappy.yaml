@@ -1,0 +1,36 @@
+# Save template needs a name AND at least one exercise (fresh account, nothing saved).
+appId: app.theone.android
+name: template-unhappy
+tags:
+  - unhappy
+---
+- runFlow: ../subflows/sign-up.yaml
+- tapOn:
+    text: "Workout"
+    index: -1
+- tapOn: "Template"
+# The enabled state sits on the Button node; its "Save template" Text child always reports enabled,
+# so match the button by its child.
+# Nothing filled in
+- assertVisible:
+    containsChild: "Save template"
+    enabled: false
+# An exercise but no name
+- runFlow: ../subflows/add-bench-press.yaml
+- assertVisible:
+    containsChild: "Save template"
+    enabled: false
+# A name but the only exercise removed. (Name + exercise saving is 03-template's job: Maestro's
+# `enabled: true` doesn't match the enabled Compose button, so it isn't asserted here.)
+- tapOn:
+    below: "Template name"
+    index: 0
+- inputText: "E2E unsaved"
+- hideKeyboard
+- tapOn: "Remove barbell bench press"
+- assertVisible:
+    containsChild: "Save template"
+    enabled: false
+# Tapping it anyway does nothing: still in the builder.
+- tapOn: "Save template"
+- assertVisible: "New template"

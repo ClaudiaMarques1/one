@@ -1,0 +1,58 @@
+# Unusual names are saved and shown as typed: symbols, emoji + accents, and a 200-character name -
+# in a meal and in a workout template.
+appId: app.theone.android
+name: text-invalid
+tags:
+  - invalid
+---
+- runFlow: ../subflows/sign-up.yaml
+- evalScript: ${output.long = 'E2E-' + 'x'.repeat(196)}
+
+# Meal names
+- tapOn:
+    text: "Meals"
+    index: -1
+- tapOn: "Plan breakfast"
+- tapOn: "New"
+- tapOn: "Meal name"
+- inputText: "E2E !@#$%^&*()_+<>?"
+- tapOn: "Calories"
+- inputText: "1"
+- tapOn:
+    text: "Add to Breakfast"
+    index: -1
+# The name as typed, regex-escaped (assertVisible matches a regex).
+- assertVisible: 'E2E !@#\$%\^&\*\(\)_\+<>\?'
+- tapOn: "Plan lunch"
+- tapOn: "New"
+- tapOn: "Meal name"
+- inputText: "E2E 💪 ação"
+- tapOn: "Calories"
+- inputText: "1"
+- tapOn:
+    text: "Add to Lunch"
+    index: -1
+- assertVisible: "E2E 💪 ação"
+- tapOn: "Plan snacks"
+- tapOn: "New"
+- tapOn: "Meal name"
+- inputText: ${output.long}
+- tapOn: "Calories"
+- inputText: "1"
+- tapOn:
+    text: "Add to Snacks"
+    index: -1
+- assertVisible: ${output.long}
+
+# Template names
+- runFlow:
+    file: ../subflows/create-template.yaml
+    env:
+      TEMPLATE_NAME: "E2E 💪 ação !@#"
+- tapOn:
+    text: "Home"
+    index: -1
+- runFlow:
+    file: ../subflows/create-template.yaml
+    env:
+      TEMPLATE_NAME: ${output.long}

@@ -1,0 +1,91 @@
+# Planner limits: weekly target 1..7, split 1..6 workouts, a day's time 05:00..23:00 (DayEditor.stepTime).
+# Buttons at a limit are disabled. RoundButton carries its own label + enabled state; an IconButton's label
+# sits on its Icon child, so those are matched with containsChild.
+appId: app.theone.android
+name: planner-boundary
+tags:
+  - boundary
+---
+- runFlow: ../subflows/sign-up.yaml
+- runFlow: ../subflows/create-template.yaml
+- tapOn:
+    text: "Calendar"
+    index: -1
+- tapOn: "Training this week"
+- tapOn: "Rotating split"
+
+# Weekly target: starts at 3, stops at 1 and 7
+- assertVisible: "3 days"
+- repeat:
+    times: 2
+    commands:
+      - tapOn: "Fewer days"
+- assertVisible: "1 day"
+- assertVisible:
+    text: "Fewer days"
+    enabled: false
+- tapOn: "Fewer days"
+- assertVisible: "1 day"
+- repeat:
+    times: 6
+    commands:
+      - tapOn: "More days"
+- assertVisible: "7 days"
+- assertVisible:
+    text: "More days"
+    enabled: false
+- tapOn: "More days"
+- assertVisible: "7 days"
+
+# Split order: starts with A, "Add a workout" goes away at 6 (A-F), the last one can't be removed
+- repeat:
+    times: 5
+    commands:
+      - tapOn: "Add a workout"
+- assertVisible:
+    containsChild: "Remove F"
+- assertNotVisible: "Add a workout"
+- repeat:
+    times: 5
+    commands:
+      - tapOn: "Remove B"
+- assertNotVisible:
+    containsChild: "Remove B"
+- assertVisible:
+    containsChild: "Remove A"
+    enabled: false
+- assertVisible: "Add a workout"
+
+# Every day trains, so today always has a planned session to edit
+- tapOn: "Sunday"
+- tapOn: "Monday"
+- tapOn: "Tuesday"
+- tapOn: "Wednesday"
+- tapOn: "Thursday"
+- tapOn: "Friday"
+- tapOn: "Saturday"
+- tapOn: "Save plan"
+- assertNotVisible: "Save plan"
+
+# Today's day editor: 18:00 -> +30 min x10 = 23:00 (stops), -30 min x36 = 05:00 (stops)
+- evalScript: ${output.today = '' + new Date().getDate()}
+- tapOn: ${output.today}
+- scrollUntilVisible:
+    element: "30 minutes later"
+- assertVisible: "18:00"
+- repeat:
+    times: 10
+    commands:
+      - tapOn: "30 minutes later"
+- assertVisible: "23:00"
+- assertVisible:
+    text: "30 minutes later"
+    enabled: false
+- repeat:
+    times: 36
+    commands:
+      - tapOn: "30 minutes earlier"
+- assertVisible: "05:00"
+- assertVisible:
+    text: "30 minutes earlier"
+    enabled: false

@@ -1,0 +1,36 @@
+# In the New meal sheet: types each invalid amount into the (empty) ${FIELD} field and checks
+# "Add to Breakfast" is disabled, erasing after each. Leaves ${FIELD} empty.
+# Not whole numbers >= 0, so parseAmount returns null: negative, decimal, letters, symbols, an inner space, emoji.
+appId: app.theone.android
+---
+- tapOn: ${FIELD}
+- inputText: "-5"
+- assertVisible:
+    containsChild: "Add to Breakfast"
+    enabled: false
+- eraseText
+- inputText: "3.5"
+- assertVisible:
+    containsChild: "Add to Breakfast"
+    enabled: false
+- eraseText
+- inputText: "abc"
+- assertVisible:
+    containsChild: "Add to Breakfast"
+    enabled: false
+- eraseText
+- inputText: "!@#"
+- assertVisible:
+    containsChild: "Add to Breakfast"
+    enabled: false
+- eraseText
+- inputText: "1 2"
+- assertVisible:
+    containsChild: "Add to Breakfast"
+    enabled: false
+- eraseText
+- inputText: "💪"
+- assertVisible:
+    containsChild: "Add to Breakfast"
+    enabled: false
+- eraseText

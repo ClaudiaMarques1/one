@@ -1,0 +1,21 @@
+# Workout -> new template ${TEMPLATE_NAME} with one exercise -> Save, from Home.
+# Exercise first, name second: back from the picker the name field takes focus again and its keyboard covers
+# Save. Typing the name last means the keyboard is surely open when hideKeyboard (= Back) runs.
+appId: app.theone.android
+env:
+  TEMPLATE_NAME: "E2E push"
+---
+- tapOn:
+    text: "Workout"
+    index: -1
+- tapOn: "Template"
+- runFlow: add-bench-press.yaml
+# "Template name" is a Text above the field, not the field's own label - tapping it doesn't focus the
+# field, so tap the field right under it.
+- tapOn:
+    below: "Template name"
+    index: 0
+- inputText: ${TEMPLATE_NAME}
+- hideKeyboard
+- tapOn: "Save template"
+- assertVisible: ${TEMPLATE_NAME}

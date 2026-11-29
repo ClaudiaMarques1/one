@@ -1,0 +1,48 @@
+# Calories are whole numbers 0..Int.MAX (MealsLabels.parseAmount): 0 and 2147483647 are added,
+# 2147483648 doesn't parse, so "Add to <slot>" stays disabled. One slot per case.
+appId: app.theone.android
+name: meals-boundary
+tags:
+  - boundary
+---
+- runFlow: ../subflows/sign-up.yaml
+- tapOn:
+    text: "Meals"
+    index: -1
+
+# 0 kcal
+- tapOn: "Plan breakfast"
+- tapOn: "New"
+- tapOn: "Meal name"
+- inputText: "E2E zero"
+- tapOn: "Calories"
+- inputText: "0"
+- tapOn:
+    text: "Add to Breakfast"
+    index: -1
+- assertVisible: "E2E zero"
+
+# Int.MAX kcal
+- tapOn: "Plan lunch"
+- tapOn: "New"
+- tapOn: "Meal name"
+- inputText: "E2E max"
+- tapOn: "Calories"
+- inputText: "2147483647"
+- tapOn:
+    text: "Add to Lunch"
+    index: -1
+- assertVisible: "E2E max"
+
+# Int.MAX + 1: not a valid amount -> Add disabled (the button node holds enabled, its Text child doesn't)
+- tapOn: "Plan snacks"
+- tapOn: "New"
+- tapOn: "Meal name"
+- inputText: "E2E overflow"
+- tapOn: "Calories"
+- inputText: "2147483648"
+- assertVisible:
+    containsChild: "Add to Snacks"
+    enabled: false
+# Leave no keyboard open for the next flow (it's open here: Calories was just typed).
+- hideKeyboard

@@ -1,0 +1,12 @@
+# Maestro workspace config (#80). The flows share one emulator data set and run in this order:
+# 01 creates the account, the rest stay signed in.
+flows:
+  - "*.yaml"
+executionOrder:
+  continueOnFailure: false
+  flowsOrder:
+    - 01-sign-up
+    - 02-tabs
+    - 03-template
+    - 04-routine
+    - 05-meal
