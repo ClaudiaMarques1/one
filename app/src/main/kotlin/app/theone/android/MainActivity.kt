@@ -1,5 +1,6 @@
 package app.theone.android
 
+import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -15,6 +16,8 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.lifecycleScope
 import app.theone.android.auth.backend.AuthViewModel
 import app.theone.android.auth.frontend.SignInScreen
+import app.theone.android.data.E2eMode
+import app.theone.android.data.FirebaseModule
 import app.theone.android.navigation.OneNavHost
 import app.theone.android.notifications.WorkoutDoNotDisturb
 import app.theone.android.settings.backend.isDark
@@ -28,6 +31,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // E2E (#80): a debug build started by Maestro with e2e=true uses the local Firebase emulators. This
+        // has to happen before Firebase is first used, so it sits here rather than in a repository.
+        val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+        if (E2eMode.useEmulators(debuggable, intent.getStringExtra(E2eMode.EXTRA))) FirebaseModule.useEmulators()
         // A fresh launch can't have a running workout (it lives in saved state), so if the app was killed
         // mid-workout, put Do Not Disturb back to how it was before it (#65).
         if (savedInstanceState == null) lifecycleScope.launch { WorkoutDoNotDisturb(applicationContext).restore() }
