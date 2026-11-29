@@ -37,8 +37,12 @@ are the status-check names - renaming one breaks a branch-protection rule that r
 ```
 ./gradlew test lint assembleDebug    # what the three CI jobs run
 scripts/emulator.sh                  # boot Pixel_7 if needed, install + open the app for manual testing
+scripts/e2e.sh                       # Maestro E2E flows vs the Firebase emulators (#80), local only
 ```
 
 ## Not in CI (separate tickets)
 
-`connectedAndroidTest` (needs an emulator), `assembleRelease` (#14, R8), and a coverage report (#37 Phase 2).
+`connectedAndroidTest` (needs an emulator), `assembleRelease` (#14, R8), a coverage report (#37 Phase 2),
+and the E2E flows (`scripts/e2e.sh`, #80 - local). E2E ticket 2 (own card) adds a CI workflow that runs
+**only on demand** (`workflow_dispatch`): the user starts it for a change they deem big - never on every PR
+or push, and not a required check (~25 min full suite). It needs no secrets (`demo-one` never reaches real Firebase).
