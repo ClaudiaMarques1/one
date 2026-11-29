@@ -107,8 +107,11 @@ Type: build / tooling + platform (debug-only emulator switch + debug-only networ
    **Docs done (2026-11-29):** README (E2E section, prerequisites, test table, Meals + Status lines fixed),
    `rules/test-execution.md` (when to run E2E + 2 known failures), `ci-cd/ci-cd-rules.md`, `notes/maestro-e2e.md`,
    `architecture.md` (MainActivity exception, still 219 always-loaded lines), `.gitignore`. `./gradlew test lint
-   assembleDebug` green. **Next: `/verify`, commit, PR** (screenshots for docs/screenshots/80-...? - E2E has no UI
-   change; ask the user).
+   assembleDebug` green.
+   **2026-11-29: `/verify` done, draft PR #81** (no screenshots - no UI change). Last full E2E run 16/17
+   (`meals-edge`, a test-side keyboard issue, fixed; pair re-run green twice); the user stopped a second full
+   run - "scripts/e2e.sh all flows green" stays unticked. **Next (user):** Manual steps 1-2 on #80, decide on the
+   full-run item, CI result -> then mark #81 ready + card In Review. Merge only on "merge".
    **Findings (report, don't fix):** empty email/password on sign-in shows the SDK text "Given String is empty
    or null" (AuthViewModel shows `it.message` as-is).
 4. Update #80's body with the matrix below + the decisions above (confirm the batch with the user first).
@@ -147,4 +150,5 @@ Expected results come from the code today (`meals/frontend/MealsLabels.kt` `pars
 - [x] #80 body: matrix + decisions (posted 2026-11-29; Checks section kept, nothing ticked - that's `/verify`)
 - [ ] Tagged flows: [x] happy [x] unhappy [x] boundary [x] edge [x] invalid; findings listed above
 - [x] Docs + `.gitignore`; `test lint assembleDebug` green
-- [ ] `/verify`, commit, PR
+- [x] `/verify`, commit, draft PR #81
+- [ ] User: Manual steps, CI green -> PR ready, card In Review, merge on "merge"
