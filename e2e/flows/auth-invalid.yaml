@@ -16,7 +16,7 @@ tags:
 - hideKeyboard
 - tapOn: "Create account"
 - extendedWaitUntil:
-    visible: "Overview|The email address.*"
+    visible: "Good (morning|afternoon|evening).*|The email address.*"
     timeout: 15000
 - runFlow: ../subflows/fresh-launch.yaml
 - tapOn: "Don.t have an account.*"
@@ -27,7 +27,7 @@ tags:
 - hideKeyboard
 - tapOn: "Create account"
 - extendedWaitUntil:
-    visible: "Overview|The email address.*"
+    visible: "Good (morning|afternoon|evening).*|The email address.*"
     timeout: 15000
 - runFlow: ../subflows/fresh-launch.yaml
 - tapOn: "Don.t have an account.*"
@@ -38,5 +38,5 @@ tags:
 - hideKeyboard
 - tapOn: "Create account"
 - extendedWaitUntil:
-    visible: "Overview|The email address.*"
+    visible: "Good (morning|afternoon|evening).*|The email address.*"
     timeout: 15000
