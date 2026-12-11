@@ -1,6 +1,7 @@
 package app.theone.android.workout.frontend
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -8,6 +9,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,6 +27,9 @@ import app.theone.android.settings.backend.SettingsViewModel
 import app.theone.android.settings.frontend.settingsViewModel
 import app.theone.android.ui.ErrorBanner
 import app.theone.android.workout.backend.lastDoneByTemplate
+import app.theone.android.workout.cardio.backend.CardioViewModel
+import app.theone.android.workout.cardio.frontend.CardioListContent
+import app.theone.android.workout.cardio.frontend.cardioViewModel
 import app.theone.android.workout.sessions.backend.StrengthSession
 import app.theone.android.workout.sessions.backend.StrengthViewModel
 import app.theone.android.workout.sessions.frontend.ActiveWorkoutContent
@@ -56,8 +61,15 @@ fun WorkoutScreen(
     onStartHandled: () -> Unit = {},
     templateViewModel: WorkoutTemplateViewModel = viewModel(),
     strengthViewModel: StrengthViewModel = strengthViewModel(),
-    settingsViewModel: SettingsViewModel = settingsViewModel()
+    settingsViewModel: SettingsViewModel = settingsViewModel(),
+    // Cardio tab (#85): opens a course detail.
+    onOpenCourse: (String) -> Unit = {},
+    cardioViewModel: CardioViewModel = cardioViewModel()
 ) {
+    val cardioList by cardioViewModel.list.collectAsState()
+    val cardioError by cardioViewModel.cardioError.collectAsState()
+    val cardioSessions by cardioViewModel.sessions.collectAsState()
+    var selectedTab by rememberSaveable { mutableStateOf(WorkoutTab.STRENGTH) }
     val templates by templateViewModel.templates.collectAsState()
     val sessions by strengthViewModel.sessions.collectAsState()
     val draftName by templateViewModel.draftName.collectAsState()
@@ -152,27 +164,41 @@ fun WorkoutScreen(
                     }
                 )
             }
-            else -> {
-                WorkoutHomeContent(
-                    templates = templates,
-                    sessions = sessions,
-                    onCreateTemplateClick = { isBuildingTemplate = true },
-                    onStartClick = { pendingStartTemplate = it },
-                    onEditTemplate = {
-                        templateViewModel.startEditingTemplate(it)
-                        isBuildingTemplate = true
-                    },
-                    onDeleteTemplate = { templateViewModel.deleteTemplate(it) },
-                    onOpenSession = onOpenSession
-                )
+            else -> Column(modifier = Modifier.fillMaxSize()) {
+                WorkoutTabRow(selected = selectedTab, onSelect = { selectedTab = it })
+                if (selectedTab == WorkoutTab.CARDIO) {
+                    CardioListContent(
+                        state = cardioList,
+                        onSelectActivity = cardioViewModel::selectActivity,
+                        onQueryChange = cardioViewModel::setQuery,
+                        onShorten = cardioViewModel::shorten,
+                        onLengthen = cardioViewModel::lengthen,
+                        onOpenCourse = onOpenCourse
+                    )
+                } else {
+                    WorkoutHomeContent(
+                        templates = templates,
+                        sessions = sessions,
+                        onCreateTemplateClick = { isBuildingTemplate = true },
+                        onStartClick = { pendingStartTemplate = it },
+                        onEditTemplate = {
+                            templateViewModel.startEditingTemplate(it)
+                            isBuildingTemplate = true
+                        },
+                        onDeleteTemplate = { templateViewModel.deleteTemplate(it) },
+                        onOpenSession = onOpenSession,
+                        cardioSessions = cardioSessions
+                    )
+                }
             }
         }
 
         ErrorBanner(
-            message = workoutError ?: templateError,
+            message = workoutError ?: templateError ?: cardioError,
             onDismiss = {
                 strengthViewModel.clearWorkoutError()
                 templateViewModel.clearTemplateError()
+                cardioViewModel.clearCardioError()
             },
             modifier = Modifier.align(Alignment.TopCenter)
         )
