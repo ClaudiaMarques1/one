@@ -140,6 +140,20 @@ class TrainingPlanViewModel(
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TrainingWeekUi())
 
+    /** Home (#82): this week's day states, its counts and the next session. Null until the plan has loaded. */
+    val snapshot: StateFlow<PlanSnapshot?> = plan.map { data ->
+        if (data == null) return@map null
+        val start = today.with(TemporalAdjusters.previousOrSame(data.firstDayOfWeek))
+        PlanSnapshots.build(
+            sessions = data.sessions(minOf(start, today), maxOf(start.plusDays(6), today.plusDays(UPCOMING_DAYS))),
+            loggedDates = data.loggedDates,
+            templates = data.templates,
+            today = today,
+            firstDayOfWeek = data.firstDayOfWeek,
+            target = data.routine?.weeklyTarget ?: 0
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
     /** Planned / missed / skipped days of the visible month, keyed `yyyy-MM-dd` like Calendar's cells (5a grid). */
     val monthStates: StateFlow<Map<String, DayState>> = combine(plan, visibleMonth) { data, month ->
         if (data == null || data.routines.isEmpty()) return@combine emptyMap()
