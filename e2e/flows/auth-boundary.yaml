@@ -16,7 +16,7 @@ tags:
 - extendedWaitUntil:
     visible: ".*at least 6 characters.*"
     timeout: 10000
-- assertNotVisible: "Overview"
+- assertNotVisible: "Good (morning|afternoon|evening).*"
 
 - runFlow: ../subflows/fresh-launch.yaml
 - tapOn: "Don.t have an account.*"
@@ -27,5 +27,5 @@ tags:
 - hideKeyboard
 - tapOn: "Create account"
 - extendedWaitUntil:
-    visible: "Overview"
+    visible: "Good (morning|afternoon|evening).*"
     timeout: 15000

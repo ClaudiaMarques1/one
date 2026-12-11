@@ -18,7 +18,7 @@ tags:
 - extendedWaitUntil:
     visible: "The password is invalid.*"
     timeout: 10000
-- assertNotVisible: "Overview"
+- assertNotVisible: "Good (morning|afternoon|evening).*"
 
 # Sign up with an email that already has an account
 - runFlow: ../subflows/fresh-launch.yaml
@@ -32,7 +32,7 @@ tags:
 - extendedWaitUntil:
     visible: "The email address is already in use.*"
     timeout: 10000
-- assertNotVisible: "Overview"
+- assertNotVisible: "Good (morning|afternoon|evening).*"
 
 # Not an email address
 - runFlow: ../subflows/fresh-launch.yaml
@@ -45,7 +45,7 @@ tags:
 - extendedWaitUntil:
     visible: "The email address is badly formatted.*"
     timeout: 10000
-- assertNotVisible: "Overview"
+- assertNotVisible: "Good (morning|afternoon|evening).*"
 
 # Both fields empty. Only "stays on sign-in" is asserted: the text shown today is the SDK's
 # "Given String is empty or null" - reported as a finding (#80), not pinned here.
@@ -54,4 +54,4 @@ tags:
 - waitForAnimationToEnd:
     timeout: 5000
 - assertVisible: "Continue with Google"
-- assertNotVisible: "Overview"
+- assertNotVisible: "Good (morning|afternoon|evening).*"

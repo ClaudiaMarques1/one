@@ -23,6 +23,11 @@
   lines). Not the app - `subflows/fresh-launch.yaml` retries.
 - Seeding through Firestore REST needs the project id from `google-services.json` (off-limits) - flows
   create their own data through the UI instead.
+- **After a run the app is still signed in as the last E2E user** (`…@one.test`, emulator-only). A normal
+  launch (`scripts/emulator.sh`, `ui.sh launch`) then talks to real Firestore with that user, which reads as
+  empty and shows `PERMISSION_DENIED` on Goals (2026-12-11). Sign out (or `adb shell pm clear app.theone.android`)
+  and sign back in to a real account before any manual / QA pass. Local settings (DataStore) the flows
+  changed stay too - e.g. week start became Monday; `pm clear` resets both.
 
 **Why it matters:** each of these cost a debugging round on 2026-11-25/29 and looks like an app bug at first.
 

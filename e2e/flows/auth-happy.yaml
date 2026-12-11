@@ -13,5 +13,5 @@ tags:
 - hideKeyboard
 - tapOn: "Sign in"
 - extendedWaitUntil:
-    visible: "Overview"
+    visible: "Good (morning|afternoon|evening).*"
     timeout: 15000

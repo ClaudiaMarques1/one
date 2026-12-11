@@ -7,7 +7,7 @@ tags:
 - launchApp:
     arguments:
       e2e: "true"
-- assertVisible: "Overview"
+- assertVisible: "Good (morning|afternoon|evening).*"
 - tapOn:
     text: "Calendar"
     index: -1
@@ -27,4 +27,4 @@ tags:
 - tapOn:
     text: "Home"
     index: -1
-- assertVisible: "Overview"
+- assertVisible: "Good (morning|afternoon|evening).*"

@@ -73,8 +73,20 @@ private val TabDivider: Color
     get() = WarmCardBorder
 
 @Composable
-fun DiaryScreen(viewModel: DiaryViewModel = viewModel(), goalViewModel: GoalViewModel = viewModel()) {
+fun DiaryScreen(
+    viewModel: DiaryViewModel = viewModel(),
+    goalViewModel: GoalViewModel = viewModel(),
+    // Home's Goals `See all` (#82): open on the Goals tab once, then cleared with onOpenGoalsHandled.
+    openGoals: Boolean = false,
+    onOpenGoalsHandled: () -> Unit = {}
+) {
     var selectedTab by remember { mutableStateOf(0) }
+    LaunchedEffect(openGoals) {
+        if (openGoals) {
+            selectedTab = 1
+            onOpenGoalsHandled()
+        }
+    }
     var isBuildingGoal by remember { mutableStateOf(false) }
 
     val entries by viewModel.entries.collectAsState()

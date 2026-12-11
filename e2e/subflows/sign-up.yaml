@@ -12,5 +12,5 @@ appId: app.theone.android
 - hideKeyboard
 - tapOn: "Create account"
 - extendedWaitUntil:
-    visible: "Overview"
+    visible: "Good (morning|afternoon|evening).*"
     timeout: 15000
