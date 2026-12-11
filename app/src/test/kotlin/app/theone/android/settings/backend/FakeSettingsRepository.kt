@@ -1,6 +1,7 @@
 package app.theone.android.settings.backend
 
 import app.theone.android.meals.backend.MealSettings
+import app.theone.android.workout.cardio.backend.CardioPrefs
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -79,6 +80,17 @@ class FakeSettingsRepository(
     override suspend fun setTrainingWeekExpanded(expanded: Boolean) {
         throwIfFailing()
         trainingWeekExpanded.value = expanded
+    }
+
+    private val cardio = MutableStateFlow(CardioPrefs())
+
+    val storedCardioPrefs: CardioPrefs get() = cardio.value
+
+    override fun observeCardioPrefs(): Flow<CardioPrefs> = cardio
+
+    override suspend fun setCardioPrefs(prefs: CardioPrefs) {
+        throwIfFailing()
+        cardio.value = prefs
     }
 
     private fun throwIfFailing() {

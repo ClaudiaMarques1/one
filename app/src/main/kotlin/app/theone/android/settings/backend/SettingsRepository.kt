@@ -1,6 +1,7 @@
 package app.theone.android.settings.backend
 
 import app.theone.android.meals.backend.MealSettings
+import app.theone.android.workout.cardio.backend.CardioPrefs
 import kotlinx.coroutines.flow.Flow
 
 /** The user's app settings, kept on the device - they work offline and before sign-in. */
@@ -34,4 +35,9 @@ interface SettingsRepository {
     fun observeTrainingWeekExpanded(): Flow<Boolean>
 
     suspend fun setTrainingWeekExpanded(expanded: Boolean)
+
+    /** Cardio tab's last activity, course length and scene (#85). Defaults: Treadmill, 30 min, Coast. */
+    fun observeCardioPrefs(): Flow<CardioPrefs>
+
+    suspend fun setCardioPrefs(prefs: CardioPrefs)
 }

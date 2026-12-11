@@ -13,6 +13,9 @@ import androidx.datastore.preferences.preferencesDataStore
 import app.theone.android.meals.backend.MealSettings
 import app.theone.android.meals.backend.MealSlot
 import app.theone.android.meals.backend.MealTargets
+import app.theone.android.workout.cardio.backend.CardioActivity
+import app.theone.android.workout.cardio.backend.CardioPrefs
+import app.theone.android.workout.cardio.backend.Scene
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -60,6 +63,23 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         dataStore.edit { it[KEY_TRAINING_WEEK_EXPANDED] = expanded }
     }
 
+    override fun observeCardioPrefs(): Flow<CardioPrefs> = dataStore.data.map { prefs ->
+        val defaults = CardioPrefs()
+        CardioPrefs(
+            activity = CardioActivity.entries.firstOrNull { it.name == prefs[KEY_CARDIO_ACTIVITY] } ?: defaults.activity,
+            lengthMinutes = prefs[KEY_CARDIO_LENGTH] ?: defaults.lengthMinutes,
+            scene = Scene.entries.firstOrNull { it.name == prefs[KEY_CARDIO_SCENE] } ?: defaults.scene
+        )
+    }
+
+    override suspend fun setCardioPrefs(prefs: CardioPrefs) {
+        dataStore.edit {
+            it[KEY_CARDIO_ACTIVITY] = prefs.activity.name
+            it[KEY_CARDIO_LENGTH] = prefs.lengthMinutes
+            it[KEY_CARDIO_SCENE] = prefs.scene.name
+        }
+    }
+
     override fun observeMealSettings(): Flow<MealSettings> = dataStore.data.map { prefs ->
         val defaults = MealSettings()
         MealSettings(
@@ -105,6 +125,9 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         val KEY_WATER_GLASSES = intPreferencesKey("waterGlasses")
         val KEY_WEEK_START = stringPreferencesKey("weekStart")
         val KEY_TRAINING_WEEK_EXPANDED = booleanPreferencesKey("trainingWeekExpanded")
+        val KEY_CARDIO_ACTIVITY = stringPreferencesKey("cardioActivity")
+        val KEY_CARDIO_LENGTH = intPreferencesKey("cardioLengthMinutes")
+        val KEY_CARDIO_SCENE = stringPreferencesKey("cardioScene")
         const val TRAINING = "trainingTarget"
         const val REST = "restTarget"
     }
