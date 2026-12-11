@@ -130,3 +130,7 @@ guides and Guide page (dashboard phase 2)".
   outward-facing batch with the user first.
 - User 2026-12-11: (1) See all always shown - `GoalRows.seeAll` removed. (2) Training day / ring mismatch on a
   planned-not-logged day: keep. Go for the verify / screenshots / commit / PR batch.
+- 2026-12-11: committed (7 commits), pushed, Automated ticked + /verify comment on #82, **draft PR #106**.
+  Card stays In Progress until the user ticks the Manual steps (1, 3, 9 are theirs; issue step 6 wording is out
+  of date - See all always shows). **Next:** user reports CI done -> `gh pr checks 106` once; when every issue
+  item is ticked: tick the PR's CI + Checks items, `gh pr ready 106`, card -> In Review, stop for the review.
