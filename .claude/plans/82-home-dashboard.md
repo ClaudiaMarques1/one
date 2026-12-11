@@ -134,3 +134,5 @@ guides and Guide page (dashboard phase 2)".
   Card stays In Progress until the user ticks the Manual steps (1, 3, 9 are theirs; issue step 6 wording is out
   of date - See all always shows). **Next:** user reports CI done -> `gh pr checks 106` once; when every issue
   item is ticked: tick the PR's CI + Checks items, `gh pr ready 106`, card -> In Review, stop for the review.
+- 2026-12-11: CI green (build / lint / test). All issue items ticked; step 6 reworded to "See all always shown".
+  User merged PR #106 into `develop`; #82 closed, card in Done. **Ticket complete.**
