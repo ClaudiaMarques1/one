@@ -36,14 +36,26 @@ sealed class Destination(
         SectionAccent.Calendar
     )
 
-    data object Workout : Destination("workout", "Workout", Icons.Outlined.FitnessCenter, Icons.Filled.FitnessCenter, SectionAccent.Workout)
+    data object Workout : Destination(
+        "workout",
+        "Workout",
+        Icons.Outlined.FitnessCenter,
+        Icons.Filled.FitnessCenter,
+        SectionAccent.Workout
+    ) {
+        // Home's Start (#82) puts a template id here on the Workout entry; Workout starts it once, then clears it.
+        const val KEY_START_TEMPLATE = "startTemplate"
+    }
 
     data object Meals : Destination("meals", "Meals", Icons.Outlined.Restaurant, Icons.Filled.Restaurant, SectionAccent.Meals) {
         // Calendar puts a date here on the Meals entry to open the Food Diary on that day (#69).
         const val KEY_OPEN_DATE = "openDate"
     }
 
-    data object Diary : Destination("diary", "Diary", Icons.Outlined.Book, Icons.Filled.Book, SectionAccent.Diary)
+    data object Diary : Destination("diary", "Diary", Icons.Outlined.Book, Icons.Filled.Book, SectionAccent.Diary) {
+        // Home's Goals `See all` (#82) sets this on the Diary entry to open the Goals tab, then Diary clears it.
+        const val KEY_OPEN_GOALS = "openGoals"
+    }
 
     // Reached from the profile drawer on Home; not in the bottom nav, which is hidden on them.
     data object Account : Destination("account", "Account details", Icons.Filled.Person)

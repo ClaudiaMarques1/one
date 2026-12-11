@@ -143,7 +143,28 @@ fun OneNavHost(authViewModel: AuthViewModel) {
             ) {
                 composable(Destination.Home.route) {
                     NeutralTheme {
-                        DashboardScreen(profile = profile, onAvatarClick = { scope.launch { drawerState.open() } })
+                        // Each action switches tab like the bottom bar, then leaves a one-shot key on that tab's
+                        // entry (the same pattern as Calendar -> Meals on a date, #69).
+                        DashboardScreen(
+                            profile = profile,
+                            onAvatarClick = { scope.launch { drawerState.open() } },
+                            onStartWorkout = { templateId ->
+                                switchTab(Destination.Workout.route)
+                                navController.currentBackStackEntry?.savedStateHandle?.set(
+                                    Destination.Workout.KEY_START_TEMPLATE,
+                                    templateId
+                                )
+                            },
+                            onOpenMeals = { dateKey ->
+                                switchTab(Destination.Meals.route)
+                                navController.currentBackStackEntry?.savedStateHandle?.set(Destination.Meals.KEY_OPEN_DATE, dateKey)
+                            },
+                            onOpenDiary = { switchTab(Destination.Diary.route) },
+                            onOpenGoals = {
+                                switchTab(Destination.Diary.route)
+                                navController.currentBackStackEntry?.savedStateHandle?.set(Destination.Diary.KEY_OPEN_GOALS, true)
+                            }
+                        )
                     }
                 }
                 composable(Destination.Calendar.route) {
@@ -166,9 +187,15 @@ fun OneNavHost(authViewModel: AuthViewModel) {
                         )
                     }
                 }
-                composable(Destination.Workout.route) {
+                composable(Destination.Workout.route) { entry ->
+                    val startTemplate by entry.savedStateHandle
+                        .getStateFlow<String?>(Destination.Workout.KEY_START_TEMPLATE, null).collectAsState()
                     SectionTheme(SectionAccent.Workout) {
-                        WorkoutScreen(onOpenSession = { navController.navigate(Destination.WorkoutSession.routeFor(it.id)) })
+                        WorkoutScreen(
+                            onOpenSession = { navController.navigate(Destination.WorkoutSession.routeFor(it.id)) },
+                            startTemplateId = startTemplate,
+                            onStartHandled = { entry.savedStateHandle[Destination.Workout.KEY_START_TEMPLATE] = null }
+                        )
                     }
                 }
                 composable(
@@ -199,8 +226,15 @@ fun OneNavHost(authViewModel: AuthViewModel) {
                         )
                     }
                 }
-                composable(Destination.Diary.route) {
-                    SectionTheme(SectionAccent.Diary) { DiaryScreen() }
+                composable(Destination.Diary.route) { entry ->
+                    val openGoals by entry.savedStateHandle
+                        .getStateFlow(Destination.Diary.KEY_OPEN_GOALS, false).collectAsState()
+                    SectionTheme(SectionAccent.Diary) {
+                        DiaryScreen(
+                            openGoals = openGoals,
+                            onOpenGoalsHandled = { entry.savedStateHandle[Destination.Diary.KEY_OPEN_GOALS] = false }
+                        )
+                    }
                 }
                 composable(Destination.Account.route) {
                     NeutralTheme {

@@ -51,6 +51,9 @@ fun strengthViewModel(owner: ViewModelStoreOwner = checkNotNull(LocalViewModelSt
 @Composable
 fun WorkoutScreen(
     onOpenSession: (StrengthSession) -> Unit = {},
+    // Home's Start (#82): the planned template to start straight away, then cleared with onStartHandled.
+    startTemplateId: String? = null,
+    onStartHandled: () -> Unit = {},
     templateViewModel: WorkoutTemplateViewModel = viewModel(),
     strengthViewModel: StrengthViewModel = strengthViewModel(),
     settingsViewModel: SettingsViewModel = settingsViewModel()
@@ -83,6 +86,16 @@ fun WorkoutScreen(
     val context = LocalContext.current
     val workoutDnd = remember(context) { WorkoutDoNotDisturb(context) }
     val workoutActive = activeTemplateName.isNotEmpty()
+
+    // Waits for the templates to load; a workout already running is kept, never replaced.
+    LaunchedEffect(startTemplateId, templates) {
+        val id = startTemplateId ?: return@LaunchedEffect
+        val template = templates.firstOrNull { it.id == id }
+        if (template == null && templates.isEmpty()) return@LaunchedEffect
+        if (template != null && !workoutActive) strengthViewModel.startSessionFromTemplate(template)
+        onStartHandled()
+    }
+
     LaunchedEffect(workoutActive, dndDuringWorkout) {
         if (!workoutActive) {
             workoutDnd.restore()
