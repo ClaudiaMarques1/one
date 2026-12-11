@@ -3,6 +3,8 @@ package app.theone.android.meals.backend
 import app.theone.android.settings.backend.FakeSettingsRepository
 import app.theone.android.settings.backend.WeekStart
 import app.theone.android.testing.MainDispatcherRule
+import app.theone.android.workout.cardio.backend.CardioSession
+import app.theone.android.workout.cardio.backend.FakeCardioRepository
 import app.theone.android.workout.sessions.backend.FakeStrengthRepository
 import app.theone.android.workout.sessions.backend.StrengthSession
 import kotlinx.coroutines.launch
@@ -27,8 +29,9 @@ class MealsViewModelTest {
     private fun viewModel(
         meals: FakeMealsRepository = FakeMealsRepository(),
         settings: FakeSettingsRepository = FakeSettingsRepository(),
-        strength: FakeStrengthRepository = FakeStrengthRepository()
-    ) = MealsViewModel(settings, meals, strength, today, ZoneOffset.UTC)
+        strength: FakeStrengthRepository = FakeStrengthRepository(),
+        cardio: FakeCardioRepository = FakeCardioRepository()
+    ) = MealsViewModel(settings, meals, strength, today, ZoneOffset.UTC, cardio)
 
     private fun TestScope.collect(viewModel: MealsViewModel) {
         backgroundScope.launch(mainDispatcherRule.testDispatcher) { viewModel.day.collect {} }
@@ -57,6 +60,27 @@ class MealsViewModelTest {
 
         assertEquals("Leg day", viewModel.day.value.workoutName)
         assertEquals(DEFAULT_TRAINING_TARGETS, viewModel.day.value.targets)
+    }
+
+    @Test
+    fun `a cardio course saved today makes it a training day too`() = runTest {
+        val cardio = FakeCardioRepository(listOf(CardioSession(date = todayKey, courseName = "Interval 1-1")))
+        val viewModel = viewModel(cardio = cardio)
+        collect(viewModel)
+
+        assertEquals("Interval 1-1", viewModel.day.value.workoutName)
+        assertTrue(viewModel.day.value.isTrainingDay)
+        assertEquals(DEFAULT_TRAINING_TARGETS, viewModel.day.value.targets)
+    }
+
+    @Test
+    fun `with strength and cardio on one day, the strength workout is named`() = runTest {
+        val strength = FakeStrengthRepository(listOf(StrengthSession(date = todayKey, templateName = "Leg day")))
+        val cardio = FakeCardioRepository(listOf(CardioSession(date = todayKey, courseName = "5K")))
+        val viewModel = viewModel(strength = strength, cardio = cardio)
+        collect(viewModel)
+
+        assertEquals("Leg day", viewModel.day.value.workoutName)
     }
 
     @Test

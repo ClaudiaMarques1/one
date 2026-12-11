@@ -3,6 +3,7 @@ package app.theone.android.meals.backend
 import app.theone.android.settings.backend.FakeSettingsRepository
 import app.theone.android.settings.backend.WeekStart
 import app.theone.android.testing.MainDispatcherRule
+import app.theone.android.workout.cardio.backend.FakeCardioRepository
 import app.theone.android.workout.sessions.backend.FakeStrengthRepository
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -61,7 +62,13 @@ class RecipesAndShoppingViewModelTest {
     @Test
     fun `adding picks plans favourites and one portion of each recipe, keeping the recipe id`() = runTest {
         val meals = FakeMealsRepository()
-        val viewModel = MealsViewModel(FakeSettingsRepository(), meals, FakeStrengthRepository(), today)
+        val viewModel = MealsViewModel(
+            FakeSettingsRepository(),
+            meals,
+            FakeStrengthRepository(),
+            today,
+            cardioRepository = FakeCardioRepository()
+        )
         backgroundScope.launch(mainDispatcherRule.testDispatcher) { viewModel.day.collect {} }
 
         viewModel.addPicks(MealSlot.DINNER, listOf(FavouriteMeal(name = "Salad", kcal = 200)), listOf(chilli))

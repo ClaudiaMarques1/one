@@ -3,6 +3,8 @@ package app.theone.android.workout.planner.backend
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.theone.android.settings.backend.SettingsRepository
+import app.theone.android.workout.cardio.backend.CardioRepository
+import app.theone.android.workout.cardio.backend.FirestoreCardioRepository
 import app.theone.android.workout.sessions.backend.FirestoreStrengthRepository
 import app.theone.android.workout.sessions.backend.StrengthRepository
 import app.theone.android.workout.templates.backend.FirestoreWorkoutTemplateRepository
@@ -83,7 +85,8 @@ class TrainingPlanViewModel(
     private val templateRepository: WorkoutTemplateRepository = FirestoreWorkoutTemplateRepository(),
     // Done = a workout logged that day, the same source Calendar uses.
     private val strengthRepository: StrengthRepository = FirestoreStrengthRepository(),
-    private val today: LocalDate = LocalDate.now()
+    private val today: LocalDate = LocalDate.now(),
+    private val cardioRepository: CardioRepository = FirestoreCardioRepository()
 ) : ViewModel() {
     private val _planError = MutableStateFlow<String?>(null)
     val planError: StateFlow<String?> = _planError
@@ -99,9 +102,12 @@ class TrainingPlanViewModel(
             .distinctUntilChanged()
             .flatMapLatest { repository.observeOverrides(it) },
         templateRepository.observeTemplates(),
-        strengthRepository.observeSessions().map {
-                list ->
-            list.mapNotNull { runCatching { LocalDate.parse(it.date) }.getOrNull() }.toSet()
+        // A saved cardio course makes its day done too (#85).
+        combine(
+            strengthRepository.observeSessions().map { list -> list.map { it.date } },
+            cardioRepository.observeSessions().map { list -> list.map { it.date } }
+        ) { strength, cardio ->
+            (strength + cardio).mapNotNull { runCatching { LocalDate.parse(it) }.getOrNull() }.toSet()
         },
         settingsRepository.observeWeekStart()
     ) { routines, overrides, templates, logged, weekStart ->

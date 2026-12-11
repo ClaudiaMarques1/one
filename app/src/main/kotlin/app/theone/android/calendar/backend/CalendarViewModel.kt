@@ -10,6 +10,9 @@ import app.theone.android.meals.backend.FirestoreMealsRepository
 import app.theone.android.meals.backend.MealSlot
 import app.theone.android.meals.backend.MealsRepository
 import app.theone.android.meals.backend.PlannedMeal
+import app.theone.android.workout.cardio.backend.CardioRepository
+import app.theone.android.workout.cardio.backend.CardioSession
+import app.theone.android.workout.cardio.backend.FirestoreCardioRepository
 import app.theone.android.workout.sessions.backend.FirestoreStrengthRepository
 import app.theone.android.workout.sessions.backend.StrengthRepository
 import app.theone.android.workout.sessions.backend.StrengthSession
@@ -32,10 +35,12 @@ data class DayActivity(
     val sessions: List<StrengthSession> = emptyList(),
     val diary: DiaryEntry? = null,
     /** The day's planned meals in slot order (#69). */
-    val meals: List<PlannedMeal> = emptyList()
+    val meals: List<PlannedMeal> = emptyList(),
+    /** Saved cardio courses (#85). */
+    val cardio: List<CardioSession> = emptyList()
 ) {
     /** Active days (month totals, best streak) are workout or diary days - meals don't count, as in the handoff. */
-    val isActive: Boolean get() = sessions.isNotEmpty() || diary != null
+    val isActive: Boolean get() = sessions.isNotEmpty() || cardio.isNotEmpty() || diary != null
     val hasAnything: Boolean get() = isActive || meals.isNotEmpty()
     val mealsEaten: Int get() = meals.count { it.eaten }
     val mealsKcal: Int get() = meals.sumOf { it.kcal }
@@ -51,7 +56,8 @@ class CalendarViewModel(
     private val diaryRepository: DiaryRepository = FirestoreDiaryRepository(),
     private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
     // Calendar is the screen that brings the sections together, so it reads their repositories (#69).
-    private val mealsRepository: MealsRepository = FirestoreMealsRepository()
+    private val mealsRepository: MealsRepository = FirestoreMealsRepository(),
+    private val cardioRepository: CardioRepository = FirestoreCardioRepository()
 ) : ViewModel() {
     private val _calendarError = MutableStateFlow<String?>(null)
     val calendarError: StateFlow<String?> = _calendarError
@@ -68,8 +74,9 @@ class CalendarViewModel(
     val dayByDate: StateFlow<Map<String, DayActivity>> = combine(
         strengthRepository.observeSessions(),
         diaryRepository.observeEntries(),
-        meals
-    ) { sessions, diaryEntries, plannedMeals ->
+        meals,
+        cardioRepository.observeSessions()
+    ) { sessions, diaryEntries, plannedMeals, cardioSessions ->
         val result = mutableMapOf<String, DayActivity>()
         sessions.groupBy { it.date }.forEach { (date, sessionsForDate) ->
             result[date] = (result[date] ?: DayActivity()).copy(sessions = sessionsForDate)
@@ -79,6 +86,9 @@ class CalendarViewModel(
         }
         plannedMeals.groupBy { it.date }.forEach { (date, mealsForDate) ->
             result[date] = (result[date] ?: DayActivity()).copy(meals = mealsForDate.inSlotOrder())
+        }
+        cardioSessions.groupBy { it.date }.forEach { (date, cardioForDate) ->
+            result[date] = (result[date] ?: DayActivity()).copy(cardio = cardioForDate.sortedBy { it.createdAt })
         }
         result
     }.catch { e -> _calendarError.value = e.message }

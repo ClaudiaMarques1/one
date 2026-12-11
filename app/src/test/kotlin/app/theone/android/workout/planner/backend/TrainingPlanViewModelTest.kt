@@ -3,6 +3,8 @@ package app.theone.android.workout.planner.backend
 import app.theone.android.settings.backend.FakeSettingsRepository
 import app.theone.android.settings.backend.WeekStart
 import app.theone.android.testing.MainDispatcherRule
+import app.theone.android.workout.cardio.backend.CardioSession
+import app.theone.android.workout.cardio.backend.FakeCardioRepository
 import app.theone.android.workout.sessions.backend.FakeStrengthRepository
 import app.theone.android.workout.sessions.backend.StrengthSession
 import app.theone.android.workout.templates.backend.FakeWorkoutTemplateRepository
@@ -38,7 +40,8 @@ class TrainingPlanViewModelTest {
     private var plan = FakeTrainingPlanRepository()
     private var sessions = FakeStrengthRepository()
 
-    private val viewModel by lazy { TrainingPlanViewModel(settings, plan, templates, sessions, today) }
+    private var cardio = FakeCardioRepository()
+    private val viewModel by lazy { TrainingPlanViewModel(settings, plan, templates, sessions, today, cardio) }
 
     // week and sheet are WhileSubscribed, so they only reflect the repositories while collected.
     private fun CoroutineScope.collectAll() {
@@ -69,6 +72,16 @@ class TrainingPlanViewModelTest {
         assertEquals(TrainingWeek(done = 1, planned = 1, target = 2), week.week)
         assertEquals("1 of 2 done · 1 more planned", week.note)
         assertEquals("By weekday: Mon Push day, Thu Leg day", week.routineLine)
+    }
+
+    @Test
+    fun `a saved cardio course counts as a done day`() = runTest {
+        plan = FakeTrainingPlanRepository(routines = listOf(weekdayRoutine))
+        sessions = FakeStrengthRepository(listOf(StrengthSession(id = "s1", date = "2026-10-12")))
+        cardio = FakeCardioRepository(listOf(CardioSession(id = "c1", date = "2026-10-13")))
+        backgroundScope.collectAll()
+
+        assertEquals(2, viewModel.week.value.week.done)
     }
 
     @Test

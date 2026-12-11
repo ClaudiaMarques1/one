@@ -3,6 +3,8 @@ package app.theone.android.meals.backend
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.theone.android.settings.backend.SettingsRepository
+import app.theone.android.workout.cardio.backend.CardioRepository
+import app.theone.android.workout.cardio.backend.FirestoreCardioRepository
 import app.theone.android.workout.sessions.backend.FirestoreStrengthRepository
 import app.theone.android.workout.sessions.backend.StrengthRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -31,7 +33,9 @@ class MealsViewModel(
     private val strengthRepository: StrengthRepository = FirestoreStrengthRepository(),
     private val today: LocalDate = LocalDate.now(),
     // Turns a session's createdAt into a time of day for the timeline's workout row.
-    private val zone: ZoneId = ZoneId.systemDefault()
+    private val zone: ZoneId = ZoneId.systemDefault(),
+    // A saved cardio course makes a training day too (#85).
+    private val cardioRepository: CardioRepository = FirestoreCardioRepository()
 ) : ViewModel() {
     private val _mealsError = MutableStateFlow<String?>(null)
     val mealsError: StateFlow<String?> = _mealsError
@@ -83,15 +87,15 @@ class MealsViewModel(
             repository.observeMeals(dateKey),
             repository.observeWaterGlasses(dateKey),
             settingsRepository.observeMealSettings(),
-            strengthRepository.observeSessions(),
+            loggedWorkouts(strengthRepository, cardioRepository),
             repository.observeRestDayChoice(dateKey)
-        ) { meals, water, settings, sessions, restDayChoice ->
-            val workout = sessions.firstOrNull { it.date == dateKey }
+        ) { meals, water, settings, workouts, restDayChoice ->
+            val workout = workouts.firstOrNull { it.date == dateKey }
             buildMealsDay(
                 date = dateKey,
                 meals = meals,
                 settings = settings,
-                workoutName = workout?.templateName?.ifBlank { "Workout" },
+                workoutName = workout?.name,
                 waterGlasses = water,
                 workoutMinutes = workout?.let {
                     val time = Instant.ofEpochMilli(it.createdAt).atZone(zone).toLocalTime()

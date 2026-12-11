@@ -3,6 +3,8 @@ package app.theone.android.meals.backend
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.theone.android.settings.backend.SettingsRepository
+import app.theone.android.workout.cardio.backend.CardioRepository
+import app.theone.android.workout.cardio.backend.FirestoreCardioRepository
 import app.theone.android.workout.sessions.backend.FirestoreStrengthRepository
 import app.theone.android.workout.sessions.backend.StrengthRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -29,7 +31,9 @@ class MealsWeekViewModel(
     private val repository: MealsRepository = FirestoreMealsRepository(),
     private val strengthRepository: StrengthRepository = FirestoreStrengthRepository(),
     private val today: LocalDate = LocalDate.now(),
-    private val clock: () -> Long = { System.currentTimeMillis() }
+    private val clock: () -> Long = { System.currentTimeMillis() },
+    // A saved cardio course makes a training day too (#85).
+    private val cardioRepository: CardioRepository = FirestoreCardioRepository()
 ) : ViewModel() {
     private val _mealsError = MutableStateFlow<String?>(null)
     val mealsError: StateFlow<String?> = _mealsError
@@ -49,11 +53,11 @@ class MealsWeekViewModel(
             combine(
                 repository.observeMealsBetween(days.first(), days.last()),
                 repository.observeRestDayChoices(days.first(), days.last()),
-                strengthRepository.observeSessions().map { sessions ->
-                    // Newest session first, so the first per date wins - as on the weekly view.
-                    sessions.filter { it.date in days }
+                loggedWorkouts(strengthRepository, cardioRepository).map { workouts ->
+                    // Newest strength session first, then cardio, so the first per date wins - as on the weekly view.
+                    workouts.filter { it.date in days }
                         .groupBy { it.date }
-                        .mapValues { (_, list) -> list.first().templateName.ifBlank { "Workout" } }
+                        .mapValues { (_, list) -> list.first().name }
                 }
             ) { meals, choices, workouts ->
                 MealsWeekPlan(
