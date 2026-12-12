@@ -1,5 +1,9 @@
 # #91 Journal: optional cycle tracking
 
+## Merged 2026-12-12
+
+PR #109 merged into `develop` on the user's go-ahead (CI green, every #91 item ticked); #91 closed, card Done.
+
 Branch `feature/cmarques/91-cycle-tracking` (from `develop` at 94919f3, 2026-12-12). Issue #91.
 Handover: `OneApp-designs/Diary/design_handoff_cycle_tracking/` (README + `Home Redesign.dc.html` 1e/1f,
 `Diary Journal Redesign.dc.html` 4b, `Calendar Redesign.dc.html` 6a / 6a dark), 2026-12-12.
