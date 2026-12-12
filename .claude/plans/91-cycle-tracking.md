@@ -63,7 +63,7 @@ Only the three parts in the handover: **Settings** (1e Diary row + 1f Settings >
 - [x] Journal: DiaryEntry fields, 4b block, period-start rule + tests
 - [x] Calendar: summary card, dots, legend, day-sheet Cycle card + VM tests
 - [x] Security checklist (new collection, health data, no logging); test lint assembleDebug; emulator
-- [ ] /verify, screenshots `docs/screenshots/91-cycle-tracking/`, PR
+- [x] /verify, screenshots `docs/screenshots/91-cycle-tracking/`, PR
 
 ## Draft Manual steps
 
@@ -82,7 +82,6 @@ Only the three parts in the handover: **Settings** (1e Diary row + 1f Settings >
 
 ## Next
 
-Built and QA-checked on the emulator 2026-12-12: all 11 Manual steps pass, the QA data is removed, tracking is
-left off and the theme is back to System. Screenshots are in `docs/screenshots/91-cycle-tracking/`. Next: the
-outward batch (commit, push, PR, /verify comment + screenshots on #91), then the user's review.
-Step 6 wording: a start today shows one filled dot plus 4 predicted rings (future days are predictions).
+2026-12-12: committed, pushed, PR opened; /verify ticked Automated, the user ticked every Manual step; screenshots
+and QA report on #91; card In Review. Waiting for CI and the user's review - merge only on their "merge".
+Follow-ups to suggest: cycle info in Workout (design first); a gender / inclusive option if still wanted.
