@@ -81,6 +81,21 @@ sealed class Destination(
         fun routeFor(sessionId: String) = "workout/session/$sessionId"
     }
 
+    // Cardio course detail (5b, #85), opened from Workout's Cardio tab.
+    data object WorkoutCourse : Destination(
+        "workout/course/{courseId}",
+        "Workout",
+        Icons.Filled.FitnessCenter,
+        accent = SectionAccent.Workout
+    ) {
+        const val ARG_COURSE_ID = "courseId"
+
+        fun routeFor(courseId: String) = "workout/course/$courseId"
+    }
+
+    // Course in progress (5e, #85): full screen, edge to edge, no bottom nav.
+    data object WorkoutCourseRun : Destination("workout/course-run", "Workout", Icons.Filled.FitnessCenter, accent = SectionAccent.Workout)
+
     // Meals' Week plan (1d), opened from the weekly view's header; outside the bottom nav.
     data object MealsWeek : Destination("meals/week", "Week plan", Icons.Filled.CalendarViewWeek, accent = SectionAccent.Meals)
 

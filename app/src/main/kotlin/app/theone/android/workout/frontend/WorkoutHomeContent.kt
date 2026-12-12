@@ -66,10 +66,13 @@ import app.theone.android.ui.theme.WarmSecondaryText
 import app.theone.android.ui.theme.WarmSurface
 import app.theone.android.ui.theme.WorkoutContainer
 import app.theone.android.ui.theme.WorkoutInk
+import app.theone.android.workout.backend.RecentEntry
 import app.theone.android.workout.backend.lastDoneByTemplate
-import app.theone.android.workout.backend.recentSessions
-import app.theone.android.workout.backend.sessionsThisWeek
+import app.theone.android.workout.backend.recentEntries
 import app.theone.android.workout.backend.setCount
+import app.theone.android.workout.backend.workoutsThisWeek
+import app.theone.android.workout.cardio.backend.CardioSession
+import app.theone.android.workout.cardio.backend.summary
 import app.theone.android.workout.sessions.backend.StrengthExercise
 import app.theone.android.workout.sessions.backend.StrengthSession
 import app.theone.android.workout.sessions.backend.StrengthSet
@@ -99,19 +102,20 @@ fun WorkoutHomeContent(
     onStartClick: (WorkoutTemplate) -> Unit,
     onEditTemplate: (WorkoutTemplate) -> Unit,
     onDeleteTemplate: (String) -> Unit,
-    onOpenSession: (StrengthSession) -> Unit = {}
+    onOpenSession: (StrengthSession) -> Unit = {},
+    cardioSessions: List<CardioSession> = emptyList()
 ) {
     val lastDone = remember(sessions) { lastDoneByTemplate(sessions) }
-    val recent = remember(sessions) { recentSessions(sessions) }
+    val recent = remember(sessions, cardioSessions) { recentEntries(sessions, cardioSessions) }
     val firstDay = LocalWeekStart.current.dayOfWeek
-    val weekCount = remember(sessions, firstDay) { sessionsThisWeek(sessions, LocalDate.now(), firstDay) }
+    val weekCount = remember(sessions, cardioSessions, firstDay) { workoutsThisWeek(sessions, cardioSessions, LocalDate.now(), firstDay) }
     var pendingDelete by rememberSaveable { mutableStateOf<String?>(null) }
 
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(WarmSurface),
-        contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
@@ -147,9 +151,12 @@ fun WorkoutHomeContent(
             item { SectionLabel("Recent", topPadding = 12.dp) }
             item {
                 Column(modifier = Modifier.workoutCard()) {
-                    recent.forEachIndexed { index, session ->
+                    recent.forEachIndexed { index, entry ->
                         if (index > 0) HorizontalDivider(color = WarmDivider)
-                        RecentRow(session, onClick = { onOpenSession(session) })
+                        when (entry) {
+                            is RecentEntry.Strength -> RecentRow(entry.session, onClick = { onOpenSession(entry.session) })
+                            is RecentEntry.Cardio -> CardioRecentRow(entry.session)
+                        }
                     }
                 }
             }
@@ -181,13 +188,11 @@ private fun HomeHeader(weekCount: Int, onCreateTemplateClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 8.dp, end = 8.dp, bottom = 4.dp),
+            .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text("Workout", fontSize = 28.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.3).sp, color = WarmOnSurface)
-            Text(weekCountLabel(weekCount), fontSize = 14.sp, color = WarmSecondaryText)
-        }
+        // 6a: the big "Workout" title moved out - the Strength / Cardio tabs head the screen now (#85).
+        Text(weekCountLabel(weekCount), fontSize = 14.sp, color = WarmSecondaryText, modifier = Modifier.weight(1f))
         TemplateButton(onClick = onCreateTemplateClick)
     }
 }
@@ -304,29 +309,58 @@ private fun RecentRow(session: StrengthSession, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.width(44.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                date?.let(::shortMonth).orEmpty(),
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium,
-                letterSpacing = 0.44.sp,
-                color = WarmSecondaryText
-            )
-            Text(date?.dayOfMonth?.toString().orEmpty(), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = WarmOnSurface)
-            Text(date?.let(::shortWeekday).orEmpty(), fontSize = 12.sp, fontWeight = FontWeight.Medium, color = WarmSecondaryText)
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                session.templateName.ifBlank { "Workout" },
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = WarmOnSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(sessionMetaLabel(session.setCount(), session.durationMinutes()), fontSize = 13.sp, color = WarmSecondaryText)
-        }
+        RecentDateBlock(date)
+        RecentText(
+            title = session.templateName.ifBlank { "Workout" },
+            meta = sessionMetaLabel(session.setCount(), session.durationMinutes()),
+            modifier = Modifier.weight(1f)
+        )
         Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = WarmMutedIcon, modifier = Modifier.size(22.dp))
+    }
+}
+
+/** A saved cardio course (#85). No cardio detail is designed, so it doesn't open anything. */
+@Composable
+private fun CardioRecentRow(session: CardioSession) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RecentDateBlock(runCatching { LocalDate.parse(session.date) }.getOrNull())
+        RecentText(session.courseName, session.summary(), Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun RecentDateBlock(date: LocalDate?) {
+    Column(modifier = Modifier.width(44.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            date?.let(::shortMonth).orEmpty(),
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = 0.44.sp,
+            color = WarmSecondaryText
+        )
+        Text(date?.dayOfMonth?.toString().orEmpty(), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = WarmOnSurface)
+        Text(date?.let(::shortWeekday).orEmpty(), fontSize = 12.sp, fontWeight = FontWeight.Medium, color = WarmSecondaryText)
+    }
+}
+
+@Composable
+private fun RecentText(title: String, meta: String, modifier: Modifier) {
+    Column(modifier = modifier) {
+        Text(
+            title,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = WarmOnSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(meta, fontSize = 13.sp, color = WarmSecondaryText)
     }
 }
 

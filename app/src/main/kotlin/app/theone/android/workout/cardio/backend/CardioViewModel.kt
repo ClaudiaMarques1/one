@@ -1,0 +1,111 @@
+package app.theone.android.workout.cardio.backend
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.theone.android.settings.backend.SettingsRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+/** One course row in the list (5a). */
+data class CourseRow(val course: CardioCourse, val meta: String, val plan: CoursePlan)
+
+/** The Cardio tab (5a / 5c): rail, search, length stepper, rows. */
+data class CardioListState(
+    val prefs: CardioPrefs = CardioPrefs(),
+    val query: String = "",
+    val rows: List<CourseRow> = emptyList()
+) {
+    /** `TREADMILL · 7`, or `3 RESULTS` while searching. */
+    val heading: String
+        get() = if (query.isBlank()) "${prefs.activity.label.uppercase()} · ${rows.size}" else "${rows.size} RESULTS"
+    val canShorten: Boolean get() = prefs.lengthMinutes > MIN_LENGTH_MINUTES
+    val canLengthen: Boolean get() = prefs.lengthMinutes < MAX_LENGTH_MINUTES
+}
+
+/** Detail (5b / 5d) for one course at the current activity and length. */
+data class CourseDetail(
+    val course: CardioCourse,
+    val activity: CardioActivity,
+    val lengthMinutes: Int,
+    val scene: Scene,
+    val plan: CoursePlan,
+    val stats: CourseStats,
+    val steps: List<CourseStep>
+)
+
+class CardioViewModel(
+    private val settings: SettingsRepository,
+    repository: CardioRepository = FirestoreCardioRepository()
+) : ViewModel() {
+    private val _cardioError = MutableStateFlow<String?>(null)
+    val cardioError: StateFlow<String?> = _cardioError
+
+    /** Saved courses, newest first - Workout -> Recent. */
+    val sessions: StateFlow<List<CardioSession>> = repository.observeSessions()
+        .catch { e -> _cardioError.value = e.message }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private val query = MutableStateFlow("")
+
+    private val prefs: StateFlow<CardioPrefs> = settings.observeCardioPrefs()
+        .catch { e -> _cardioError.value = e.message }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CardioPrefs())
+
+    val list: StateFlow<CardioListState> = combine(prefs, query) { prefs, query ->
+        val q = query.trim()
+        CardioListState(
+            prefs = prefs,
+            query = query,
+            rows = prefs.activity.courses
+                .filter { q.isEmpty() || it.name.contains(q, ignoreCase = true) }
+                .map { CourseRow(it, it.meta(prefs.activity, prefs.lengthMinutes), it.plan(prefs.activity, prefs.lengthMinutes)) }
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CardioListState())
+
+    fun detail(courseId: String, prefs: CardioPrefs): CourseDetail? {
+        val course = cardioCourse(courseId) ?: return null
+        val plan = course.plan(prefs.activity, prefs.lengthMinutes)
+        return CourseDetail(
+            course = course,
+            activity = prefs.activity,
+            lengthMinutes = prefs.lengthMinutes,
+            scene = prefs.scene,
+            plan = plan,
+            stats = course.stats(plan),
+            steps = course.steps(prefs.activity, plan)
+        )
+    }
+
+    fun setQuery(text: String) {
+        query.value = text
+    }
+
+    /** Changing activity clears the search (handover 5a). */
+    fun selectActivity(activity: CardioActivity) {
+        query.value = ""
+        update { it.copy(activity = activity) }
+    }
+
+    fun lengthen() = update { it.copy(lengthMinutes = nextLength(it.lengthMinutes)) }
+
+    fun shorten() = update { it.copy(lengthMinutes = previousLength(it.lengthMinutes)) }
+
+    fun selectScene(scene: Scene) = update { it.copy(scene = scene) }
+
+    fun clearCardioError() {
+        _cardioError.value = null
+    }
+
+    private fun update(change: (CardioPrefs) -> CardioPrefs) {
+        viewModelScope.launch {
+            runCatching { settings.setCardioPrefs(change(settings.observeCardioPrefs().first())) }
+                .onFailure { _cardioError.value = it.message }
+        }
+    }
+}

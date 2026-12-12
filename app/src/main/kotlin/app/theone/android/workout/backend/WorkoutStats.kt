@@ -1,5 +1,6 @@
 package app.theone.android.workout.backend
 
+import app.theone.android.workout.cardio.backend.CardioSession
 import app.theone.android.workout.sessions.backend.StrengthSession
 import app.theone.android.workout.sessions.backend.localDate
 import app.theone.android.workout.templates.backend.WorkoutTemplate
@@ -13,6 +14,20 @@ import java.time.temporal.TemporalAdjusters
 fun sessionsThisWeek(sessions: List<StrengthSession>, today: LocalDate, firstDay: DayOfWeek = DayOfWeek.MONDAY): Int {
     val start = today.with(TemporalAdjusters.previousOrSame(firstDay))
     return sessions.count { session -> session.localDate()?.let { it in start..today } == true }
+}
+
+/** Strength workouts plus saved cardio courses this week (#85: cardio counts everywhere). */
+fun workoutsThisWeek(
+    sessions: List<StrengthSession>,
+    cardio: List<CardioSession>,
+    today: LocalDate,
+    firstDay: DayOfWeek = DayOfWeek.MONDAY
+): Int {
+    val start = today.with(TemporalAdjusters.previousOrSame(firstDay))
+    val cardioCount = cardio.count { session ->
+        runCatching { LocalDate.parse(session.date) }.getOrNull()?.let { it in start..today } == true
+    }
+    return sessionsThisWeek(sessions, today, firstDay) + cardioCount
 }
 
 /** The most recent session date per template name. */

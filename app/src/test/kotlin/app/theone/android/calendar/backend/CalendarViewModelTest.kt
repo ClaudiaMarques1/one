@@ -6,6 +6,8 @@ import app.theone.android.diary.journal.backend.FakeDiaryRepository
 import app.theone.android.meals.backend.FakeMealsRepository
 import app.theone.android.meals.backend.PlannedMeal
 import app.theone.android.testing.MainDispatcherRule
+import app.theone.android.workout.cardio.backend.CardioSession
+import app.theone.android.workout.cardio.backend.FakeCardioRepository
 import app.theone.android.workout.sessions.backend.FakeStrengthRepository
 import app.theone.android.workout.sessions.backend.StrengthSession
 import kotlinx.coroutines.CoroutineScope
@@ -25,6 +27,7 @@ class CalendarViewModelTest {
     private val strengthRepository = FakeStrengthRepository()
     private val diaryRepository = FakeDiaryRepository()
     private val mealsRepository = FakeMealsRepository()
+    private val cardioRepository = FakeCardioRepository()
 
     // Lazy: the ViewModel must be built after MainDispatcherRule has replaced Dispatchers.Main.
     private val viewModel by lazy {
@@ -32,8 +35,19 @@ class CalendarViewModelTest {
             strengthRepository = strengthRepository,
             diaryRepository = diaryRepository,
             savedStateHandle = SavedStateHandle(),
-            mealsRepository = mealsRepository
+            mealsRepository = mealsRepository,
+            cardioRepository = cardioRepository
         )
+    }
+
+    @Test
+    fun `cardio sessions land on their date and count as active`() = runTest {
+        cardioRepository.addSession(CardioSession(date = "2026-10-05", courseName = "Interval 1-1", createdAt = 1))
+        backgroundScope.collectDayByDate()
+
+        val day = viewModel.dayByDate.value["2026-10-05"]!!
+        assertEquals(listOf("Interval 1-1"), day.cardio.map { it.courseName })
+        assertTrue(day.isActive)
     }
 
     // dayByDate is WhileSubscribed, so it only reflects the repositories while something collects it.

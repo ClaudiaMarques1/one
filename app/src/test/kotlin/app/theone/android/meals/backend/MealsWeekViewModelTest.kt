@@ -3,6 +3,8 @@ package app.theone.android.meals.backend
 import app.theone.android.settings.backend.FakeSettingsRepository
 import app.theone.android.settings.backend.WeekStart
 import app.theone.android.testing.MainDispatcherRule
+import app.theone.android.workout.cardio.backend.CardioSession
+import app.theone.android.workout.cardio.backend.FakeCardioRepository
 import app.theone.android.workout.sessions.backend.FakeStrengthRepository
 import app.theone.android.workout.sessions.backend.StrengthSession
 import kotlinx.coroutines.launch
@@ -27,8 +29,9 @@ class MealsWeekViewModelTest {
 
     private fun viewModel(
         meals: FakeMealsRepository = FakeMealsRepository(),
-        strength: FakeStrengthRepository = FakeStrengthRepository()
-    ) = MealsWeekViewModel(mondayStart, meals, strength, today, clock = { 5000L })
+        strength: FakeStrengthRepository = FakeStrengthRepository(),
+        cardio: FakeCardioRepository = FakeCardioRepository()
+    ) = MealsWeekViewModel(mondayStart, meals, strength, today, clock = { 5000L }, cardioRepository = cardio)
 
     private fun TestScope.collect(viewModel: MealsWeekViewModel) {
         backgroundScope.launch(mainDispatcherRule.testDispatcher) { viewModel.plan.collect {} }
@@ -46,6 +49,15 @@ class MealsWeekViewModelTest {
         assertEquals(7, plan.rows.size)
         assertEquals(600, plan.rows[1].eatenKcal)
         assertEquals("Pull day", plan.rows[2].trainingLabel)
+    }
+
+    @Test
+    fun `a cardio day is a training day in the week plan`() = runTest {
+        val cardio = FakeCardioRepository(listOf(CardioSession(date = "2026-11-19", courseName = "Fat Burner")))
+        val viewModel = viewModel(cardio = cardio)
+        collect(viewModel)
+
+        assertEquals("Fat Burner", viewModel.plan.value.rows[3].trainingLabel)
     }
 
     @Test

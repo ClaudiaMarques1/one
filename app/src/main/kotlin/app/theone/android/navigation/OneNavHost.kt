@@ -1,6 +1,7 @@
 package app.theone.android.navigation
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DrawerValue
@@ -10,6 +11,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
@@ -49,6 +51,11 @@ import app.theone.android.ui.theme.SectionAccent
 import app.theone.android.ui.theme.SectionTheme
 import app.theone.android.ui.theme.WarmIcon
 import app.theone.android.ui.theme.WarmOnSurface
+import app.theone.android.workout.cardio.backend.Scene
+import app.theone.android.workout.cardio.frontend.CourseDetailScreen
+import app.theone.android.workout.cardio.frontend.CourseRunScreen
+import app.theone.android.workout.cardio.frontend.cardioViewModel
+import app.theone.android.workout.cardio.frontend.courseRunViewModel
 import app.theone.android.workout.frontend.WorkoutScreen
 import app.theone.android.workout.frontend.strengthViewModel
 import app.theone.android.workout.sessions.frontend.SessionDetailScreen
@@ -101,6 +108,12 @@ fun OneNavHost(authViewModel: AuthViewModel) {
         }
     ) {
         Scaffold(
+            // The course in progress (#85) draws its photo under the status bar and handles its own insets.
+            contentWindowInsets = if (currentDestination?.route == Destination.WorkoutCourseRun.route) {
+                WindowInsets(0)
+            } else {
+                ScaffoldDefaults.contentWindowInsets
+            },
             bottomBar = {
                 if (bottomNavDestinations.any { it.route == currentDestination?.route }) {
                     NavigationBar(containerColor = NeutralNavBar) {
@@ -194,7 +207,64 @@ fun OneNavHost(authViewModel: AuthViewModel) {
                         WorkoutScreen(
                             onOpenSession = { navController.navigate(Destination.WorkoutSession.routeFor(it.id)) },
                             startTemplateId = startTemplate,
-                            onStartHandled = { entry.savedStateHandle[Destination.Workout.KEY_START_TEMPLATE] = null }
+                            onStartHandled = { entry.savedStateHandle[Destination.Workout.KEY_START_TEMPLATE] = null },
+                            onOpenCourse = { navController.navigate(Destination.WorkoutCourse.routeFor(it)) }
+                        )
+                    }
+                }
+                composable(
+                    Destination.WorkoutCourse.route,
+                    arguments = listOf(navArgument(Destination.WorkoutCourse.ARG_COURSE_ID) { type = NavType.StringType })
+                ) { entry ->
+                    val courseId = entry.arguments?.getString(Destination.WorkoutCourse.ARG_COURSE_ID).orEmpty()
+                    val workoutEntry = remember(entry) { navController.getBackStackEntry(Destination.Workout.route) }
+                    val cardio = cardioViewModel(owner = workoutEntry)
+                    val courseRun = courseRunViewModel(owner = workoutEntry)
+                    val list by cardio.list.collectAsState()
+                    val endMessage by courseRun.endMessage.collectAsState()
+                    SectionTheme(SectionAccent.Workout) {
+                        CourseDetailScreen(
+                            detail = remember(courseId, list.prefs) { cardio.detail(courseId, list.prefs) },
+                            endMessage = endMessage,
+                            onEndMessageShown = courseRun::clearEndMessage,
+                            onBack = { navController.popBackStack() },
+                            onSelectScene = cardio::selectScene,
+                            onStart = {
+                                courseRun.start(courseId, list.prefs)
+                                navController.navigate(Destination.WorkoutCourseRun.route)
+                            }
+                        )
+                    }
+                }
+                composable(Destination.WorkoutCourseRun.route) { entry ->
+                    val workoutEntry = remember(entry) { navController.getBackStackEntry(Destination.Workout.route) }
+                    val cardio = cardioViewModel(owner = workoutEntry)
+                    val courseRun = courseRunViewModel(owner = workoutEntry)
+                    val list by cardio.list.collectAsState()
+                    val run by courseRun.run.collectAsState()
+                    val endDialogOpen by courseRun.endDialogOpen.collectAsState()
+                    // Ended (or nothing running after process death): back to the course detail.
+                    LaunchedEffect(run == null) {
+                        if (run == null) navController.popBackStack()
+                    }
+                    run?.let { current ->
+                        CourseRunScreen(
+                            run = current,
+                            scene = list.prefs.scene,
+                            endDialogOpen = endDialogOpen,
+                            onNextScene = {
+                                val scenes = Scene.entries
+                                cardio.selectScene(scenes[(scenes.indexOf(list.prefs.scene) + 1) % scenes.size])
+                            },
+                            onTogglePause = courseRun::togglePause,
+                            onSkip = courseRun::skip,
+                            onEnd = courseRun::openEndDialog,
+                            onDismissEnd = courseRun::dismissEndDialog,
+                            onConfirmEnd = courseRun::end,
+                            onAddFiveMinutes = courseRun::addFiveMinutes,
+                            onCoolDownNow = courseRun::coolDownNow,
+                            onAddCoolDownMinutes = courseRun::addCoolDownMinutes,
+                            onAdjustSpeed = courseRun::adjustSpeed
                         )
                     }
                 }

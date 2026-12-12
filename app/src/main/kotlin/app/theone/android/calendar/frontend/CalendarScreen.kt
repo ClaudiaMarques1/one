@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
@@ -95,6 +96,8 @@ import app.theone.android.ui.LocalWeekStart
 import app.theone.android.ui.theme.CalendarColors
 import app.theone.android.ui.theme.DiaryInk
 import app.theone.android.ui.theme.OneTheme
+import app.theone.android.workout.cardio.backend.CardioSession
+import app.theone.android.workout.cardio.backend.summary
 import app.theone.android.workout.planner.backend.DayState
 import app.theone.android.workout.planner.backend.EditorKind
 import app.theone.android.workout.planner.backend.TrainingPlanViewModel
@@ -760,7 +763,7 @@ private fun WeekStripColumn(
             Text(text = day.toString(), style = TextStyle(fontSize = 16.sp, fontWeight = numberWeight, color = numberColor))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            if (activity?.sessions?.isNotEmpty() == true) ActivityDot(C.WorkoutDot)
+            if (activity?.sessions?.isNotEmpty() == true || activity?.cardio?.isNotEmpty() == true) ActivityDot(C.WorkoutDot)
             if (activity?.diary != null) ActivityDot(C.DiaryDot)
             if (activity?.meals?.isNotEmpty() == true) ActivityDot(C.MealDot)
         }
@@ -789,7 +792,7 @@ private fun WeekAgendaSection(
     dayByDate: Map<String, DayActivity>,
     onSelectRow: (String) -> Unit
 ) {
-    val workoutCount = weekKeys.sumOf { dayByDate[it]?.sessions?.size ?: 0 }
+    val workoutCount = weekKeys.sumOf { (dayByDate[it]?.sessions?.size ?: 0) + (dayByDate[it]?.cardio?.size ?: 0) }
     val diaryCount = weekKeys.count { dayByDate[it]?.diary != null }
     val mealDays = weekKeys.count { dayByDate[it]?.meals?.isNotEmpty() == true }
 
@@ -867,6 +870,15 @@ private fun AgendaRow(
                     iconTint = C.WorkoutInk,
                     title = session.templateName,
                     subtitle = "${session.exercises.size} exercises · ${session.exercises.sumOf { it.sets.size }} sets"
+                )
+            }
+            activity?.cardio.orEmpty().forEach { cardio ->
+                AgendaItem(
+                    background = C.WorkoutTint,
+                    icon = Icons.AutoMirrored.Filled.DirectionsRun,
+                    iconTint = C.WorkoutInk,
+                    title = cardio.courseName,
+                    subtitle = cardio.summary()
                 )
             }
             if (diary != null) {
@@ -965,6 +977,7 @@ private fun DayCards(
     activity.sessions.forEach { session ->
         WorkoutCard(session = session, onClick = { onOpenWorkoutSession(session.id) })
     }
+    activity.cardio.forEach { CardioCard(it) }
     if (activity.meals.isNotEmpty()) {
         MealsCard(
             title = mealsCardTitle(activity.meals.size, activity.mealsEaten, isPast = dateKey < todayKey),
@@ -1087,6 +1100,32 @@ private fun WorkoutCard(session: StrengthSession, onClick: () -> Unit) {
 
         Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)) {
             session.exercises.forEach { exercise -> ExerciseRow(exercise) }
+        }
+    }
+}
+
+/** A saved cardio course (#85). No detail screen is designed for it, so it doesn't open anything. */
+@Composable
+private fun CardioCard(session: CardioSession) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(CalendarColors.Card, RoundedCornerShape(16.dp))
+            .border(1.dp, C.CardBorder, RoundedCornerShape(16.dp))
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(modifier = Modifier.size(40.dp).background(C.WorkoutTint, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+            Icon(Icons.AutoMirrored.Filled.DirectionsRun, contentDescription = null, tint = C.WorkoutInk, modifier = Modifier.size(22.dp))
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(session.courseName, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = C.OnSurface))
+            Text(
+                "${session.summary()} · ${session.kcal} kcal",
+                style = TextStyle(fontSize = 13.sp, color = C.SecondaryText)
+            )
         }
     }
 }
