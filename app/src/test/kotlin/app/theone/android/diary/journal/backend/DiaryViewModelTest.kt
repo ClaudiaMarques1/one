@@ -1,5 +1,9 @@
 package app.theone.android.diary.journal.backend
 
+import app.theone.android.diary.cycle.backend.CycleEntry
+import app.theone.android.diary.cycle.backend.FakeCycleRepository
+import app.theone.android.diary.cycle.backend.PeriodFlow
+import app.theone.android.diary.cycle.backend.PeriodLog
 import app.theone.android.testing.MainDispatcherRule
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -8,6 +12,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.time.LocalDate
 
 class DiaryViewModelTest {
     @get:Rule
@@ -15,8 +20,10 @@ class DiaryViewModelTest {
 
     private val repository = FakeDiaryRepository()
 
+    private val cycleRepository = FakeCycleRepository()
+
     // Lazy: the ViewModel must be built after MainDispatcherRule has replaced Dispatchers.Main.
-    private val viewModel by lazy { DiaryViewModel(repository) }
+    private val viewModel by lazy { DiaryViewModel(repository, cycleRepository, clock = { 7L }) }
 
     @Test
     fun `addEntry saves today's entry with soreness levels and flat part ids`() {
@@ -88,5 +95,37 @@ class DiaryViewModelTest {
         assertTrue(repository.stored.isEmpty())
         viewModel.clearDiaryError()
         assertNull(viewModel.diaryError.value)
+    }
+
+    @Test
+    fun `a flow with none the day before saves the cycle fields and starts a period`() {
+        val today = DiaryDateKeys.todayKey()
+
+        viewModel.addEntry("🙂", 5, 7, emptyMap(), "", CycleEntry(PeriodFlow.MEDIUM, listOf("Cramps")))
+
+        val saved = repository.stored.single()
+        assertEquals("MEDIUM", saved.periodFlow)
+        assertEquals(PeriodFlow.MEDIUM, saved.flow)
+        assertEquals(listOf("Cramps"), saved.cycleSymptoms)
+        assertEquals(listOf(PeriodLog(id = today, start = today, createdAt = 7L)), cycleRepository.stored)
+    }
+
+    @Test
+    fun `a flow the day after another flow continues the period`() = runTest {
+        val today = LocalDate.parse(DiaryDateKeys.todayKey())
+        repository.updateEntry(DiaryEntry(id = "y", date = today.minusDays(1).toString(), periodFlow = "LIGHT"))
+
+        viewModel.addEntry("🙂", 5, 7, emptyMap(), "", CycleEntry(PeriodFlow.HEAVY))
+
+        assertTrue(cycleRepository.stored.isEmpty())
+    }
+
+    @Test
+    fun `no flow, or None, never starts a period`() {
+        viewModel.addEntry("🙂", 5, 7, emptyMap(), "")
+        viewModel.addEntry("🙂", 5, 7, emptyMap(), "", CycleEntry(PeriodFlow.NONE))
+
+        assertTrue(cycleRepository.stored.isEmpty())
+        assertEquals(listOf("", "NONE"), repository.stored.map { it.periodFlow }.sorted())
     }
 }

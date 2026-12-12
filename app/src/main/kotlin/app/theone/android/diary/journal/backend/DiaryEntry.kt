@@ -1,5 +1,7 @@
 package app.theone.android.diary.journal.backend
 
+import app.theone.android.diary.cycle.backend.PeriodFlow
+
 data class DiaryEntry(
     val id: String = "",
     val date: String = "",
@@ -11,6 +13,9 @@ data class DiaryEntry(
     // is kept so the Calendar and other existing readers keep working off a flat id list.
     val soreness: Map<String, Int> = emptyMap(),
     val reflection: String = "",
+    // Cycle block (#91, 4b): a [PeriodFlow] name, "" = not logged; symptoms from CYCLE_SYMPTOMS.
+    val periodFlow: String = "",
+    val cycleSymptoms: List<String> = emptyList(),
     val createdAt: Long = System.currentTimeMillis()
 )
 
@@ -19,3 +24,6 @@ data class DiaryEntry(
 // member property would be written into each document as a redundant `effectiveSoreness` field.
 val DiaryEntry.effectiveSoreness: Map<String, Int>
     get() = soreness.ifEmpty { sorePartIds.associateWith { 2 } }
+
+/** The entry's Period choice, or null when it wasn't logged. An extension for the same reason as above. */
+val DiaryEntry.flow: PeriodFlow? get() = PeriodFlow.fromStored(periodFlow)
