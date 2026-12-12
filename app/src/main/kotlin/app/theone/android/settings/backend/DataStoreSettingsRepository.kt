@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import app.theone.android.diary.cycle.backend.CycleSettings
 import app.theone.android.meals.backend.MealSettings
 import app.theone.android.meals.backend.MealSlot
 import app.theone.android.meals.backend.MealTargets
@@ -80,6 +81,23 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         }
     }
 
+    override fun observeCycleSettings(): Flow<CycleSettings> = dataStore.data.map { prefs ->
+        val defaults = CycleSettings()
+        CycleSettings(
+            enabled = prefs[KEY_CYCLE_ENABLED] ?: defaults.enabled,
+            cycleLength = prefs[KEY_CYCLE_LENGTH] ?: defaults.cycleLength,
+            periodLength = prefs[KEY_PERIOD_LENGTH] ?: defaults.periodLength
+        )
+    }
+
+    override suspend fun setCycleSettings(settings: CycleSettings) {
+        dataStore.edit {
+            it[KEY_CYCLE_ENABLED] = settings.enabled
+            it[KEY_CYCLE_LENGTH] = settings.cycleLength
+            it[KEY_PERIOD_LENGTH] = settings.periodLength
+        }
+    }
+
     override fun observeMealSettings(): Flow<MealSettings> = dataStore.data.map { prefs ->
         val defaults = MealSettings()
         MealSettings(
@@ -128,6 +146,9 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         val KEY_CARDIO_ACTIVITY = stringPreferencesKey("cardioActivity")
         val KEY_CARDIO_LENGTH = intPreferencesKey("cardioLengthMinutes")
         val KEY_CARDIO_SCENE = stringPreferencesKey("cardioScene")
+        val KEY_CYCLE_ENABLED = booleanPreferencesKey("cycleTrackingEnabled")
+        val KEY_CYCLE_LENGTH = intPreferencesKey("typicalCycleLength")
+        val KEY_PERIOD_LENGTH = intPreferencesKey("typicalPeriodLength")
         const val TRAINING = "trainingTarget"
         const val REST = "restTarget"
     }

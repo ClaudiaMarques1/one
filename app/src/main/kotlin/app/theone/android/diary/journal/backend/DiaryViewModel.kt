@@ -2,14 +2,27 @@ package app.theone.android.diary.journal.backend
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.theone.android.diary.cycle.backend.CycleEntry
+import app.theone.android.diary.cycle.backend.CycleRepository
+import app.theone.android.diary.cycle.backend.FirestoreCycleRepository
+import app.theone.android.diary.cycle.backend.PeriodLog
+import app.theone.android.diary.cycle.backend.startsPeriod
+import app.theone.android.diary.cycle.backend.startsReplacedBy
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
-class DiaryViewModel(private val repository: DiaryRepository = FirestoreDiaryRepository()) : ViewModel() {
+class DiaryViewModel(
+    private val repository: DiaryRepository = FirestoreDiaryRepository(),
+    // A flow on an entry can start a period (#91, 4b) - the same records the Calendar logs.
+    private val cycleRepository: CycleRepository = FirestoreCycleRepository(),
+    private val clock: () -> Long = { System.currentTimeMillis() }
+) : ViewModel() {
     private val _diaryError = MutableStateFlow<String?>(null)
     val diaryError: StateFlow<String?> = _diaryError
 
@@ -26,11 +39,13 @@ class DiaryViewModel(private val repository: DiaryRepository = FirestoreDiaryRep
         energyLevel: Int,
         sleepHours: Int,
         soreness: Map<String, Int>,
-        reflection: String
+        reflection: String,
+        cycle: CycleEntry = CycleEntry()
     ) {
         val today = DiaryDateKeys.todayKey()
         viewModelScope.launch {
             runCatching {
+                startPeriodIfNew(today, cycle)
                 repository.addEntry(
                     DiaryEntry(
                         date = today,
@@ -39,7 +54,9 @@ class DiaryViewModel(private val repository: DiaryRepository = FirestoreDiaryRep
                         sleepHours = sleepHours,
                         sorePartIds = soreness.keys.toList(),
                         soreness = soreness,
-                        reflection = reflection
+                        reflection = reflection,
+                        periodFlow = cycle.flow?.name.orEmpty(),
+                        cycleSymptoms = cycle.symptoms
                     )
                 )
             }.onFailure { _diaryError.value = it.message }
@@ -54,10 +71,12 @@ class DiaryViewModel(private val repository: DiaryRepository = FirestoreDiaryRep
         sleepHours: Int,
         soreness: Map<String, Int>,
         reflection: String,
-        createdAt: Long
+        createdAt: Long,
+        cycle: CycleEntry = CycleEntry()
     ) {
         viewModelScope.launch {
             runCatching {
+                startPeriodIfNew(date, cycle)
                 repository.updateEntry(
                     DiaryEntry(
                         id = id,
@@ -68,6 +87,8 @@ class DiaryViewModel(private val repository: DiaryRepository = FirestoreDiaryRep
                         sorePartIds = soreness.keys.toList(),
                         soreness = soreness,
                         reflection = reflection,
+                        periodFlow = cycle.flow?.name.orEmpty(),
+                        cycleSymptoms = cycle.symptoms,
                         createdAt = createdAt
                     )
                 )
@@ -87,6 +108,20 @@ class DiaryViewModel(private val repository: DiaryRepository = FirestoreDiaryRep
         viewModelScope.launch {
             runCatching { repository.deleteEntry(id) }
                 .onFailure { _diaryError.value = it.message }
+        }
+    }
+
+    /** 4b "Period start rule": a flow on [date] with none the day before logs a new start there. */
+    private suspend fun startPeriodIfNew(date: String, cycle: CycleEntry) {
+        if (cycle.flow?.isBleeding != true) return
+        val day = runCatching { LocalDate.parse(date) }.getOrNull() ?: return
+        val dayBefore = day.minusDays(1).toString()
+        val previousFlow = repository.observeEntries().first()
+            .filter { it.date == dayBefore }
+            .firstNotNullOfOrNull { entry -> entry.flow?.takeIf { it.isBleeding } }
+        val periods = cycleRepository.observePeriods().first()
+        if (startsPeriod(cycle.flow, previousFlow, periods, day)) {
+            cycleRepository.logStart(PeriodLog(start = date, createdAt = clock()), startsReplacedBy(periods, day))
         }
     }
 }

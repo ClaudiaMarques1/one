@@ -103,4 +103,11 @@ else
   maestro --device "$E2E_DEVICE" test "${report[@]}" "$@" e2e/flows || status=$?
 fi
 echo "Report: $REPORT"
+
+# The flows end signed in as an emulator-only @one.test user, which can't save anything once the app is back
+# on the real project. Sign back in with the device's Google account so manual testing works straight away.
+echo "Signing back in with the device's Google account (real Firebase)..."
+if ! maestro --device "$E2E_DEVICE" test e2e/restore-real-account.yaml >/dev/null 2>&1; then
+  echo "Couldn't sign back in automatically - open the app and use Continue with Google." >&2
+fi
 exit "$status"

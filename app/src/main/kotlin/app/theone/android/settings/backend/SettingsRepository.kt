@@ -1,5 +1,6 @@
 package app.theone.android.settings.backend
 
+import app.theone.android.diary.cycle.backend.CycleSettings
 import app.theone.android.meals.backend.MealSettings
 import app.theone.android.workout.cardio.backend.CardioPrefs
 import kotlinx.coroutines.flow.Flow
@@ -40,4 +41,9 @@ interface SettingsRepository {
     fun observeCardioPrefs(): Flow<CardioPrefs>
 
     suspend fun setCardioPrefs(prefs: CardioPrefs)
+
+    /** Settings > Diary: cycle tracking (#91). Defaults: off, 28-day cycle, 5-day period. */
+    fun observeCycleSettings(): Flow<CycleSettings>
+
+    suspend fun setCycleSettings(settings: CycleSettings)
 }

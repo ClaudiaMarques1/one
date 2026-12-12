@@ -1,0 +1,21 @@
+# Run by scripts/e2e.sh after the flows (not part of the suite - it lives outside e2e/flows).
+# The flows leave the app signed in as a throwaway @one.test user that only exists in the Firebase emulators,
+# so a normal launch afterwards can't save anything. This launches the app normally (no e2e=true, so the real
+# Firebase project) with a clean state - the flows clear it on every launch anyway - and signs back in with
+# the device's Google account, ready for manual testing.
+appId: app.theone.android
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Continue with Google"
+    timeout: 25000
+- tapOn: "Continue with Google"
+# Credential Manager's "Use your sign-in for One?" sheet; the regex is a full match, so this is its button only.
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 20000
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Good .*"
+    timeout: 30000

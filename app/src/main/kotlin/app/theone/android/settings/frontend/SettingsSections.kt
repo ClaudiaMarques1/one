@@ -52,7 +52,7 @@ enum class SettingsSection(val key: String, val title: String, val icon: ImageVe
     }
 }
 
-/** The summary of a section that has nothing to set yet (Calendar, Diary). */
+/** The summary of a section that has nothing to set yet (Calendar). */
 internal const val NO_SETTINGS_YET = "No settings yet"
 
 /** Workout's row summary: "Vibrate: On · Do Not Disturb: Off". */

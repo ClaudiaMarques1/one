@@ -213,7 +213,7 @@ private fun SlotTimeDialog(slotLabel: String, minutes: Int, is24Hour: Boolean, o
 }
 
 @Composable
-private fun SettingsCard(content: @Composable () -> Unit) {
+internal fun SettingsCard(content: @Composable () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -333,7 +333,7 @@ private fun WaterRow(glasses: Int, onChange: (Int) -> Unit) {
 }
 
 @Composable
-private fun StepButton(
+internal fun StepButton(
     icon: ImageVector,
     description: String,
     enabled: Boolean,
