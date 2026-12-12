@@ -17,6 +17,7 @@ import app.theone.android.meals.backend.MealTargets
 import app.theone.android.workout.cardio.backend.CardioActivity
 import app.theone.android.workout.cardio.backend.CardioPrefs
 import app.theone.android.workout.cardio.backend.Scene
+import app.theone.android.workout.cardio.backend.isValidStepGoal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -69,7 +70,8 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         CardioPrefs(
             activity = CardioActivity.entries.firstOrNull { it.name == prefs[KEY_CARDIO_ACTIVITY] } ?: defaults.activity,
             lengthMinutes = prefs[KEY_CARDIO_LENGTH] ?: defaults.lengthMinutes,
-            scene = Scene.entries.firstOrNull { it.name == prefs[KEY_CARDIO_SCENE] } ?: defaults.scene
+            scene = Scene.entries.firstOrNull { it.name == prefs[KEY_CARDIO_SCENE] } ?: defaults.scene,
+            stepGoal = prefs[KEY_CARDIO_STEP_GOAL]?.takeIf(::isValidStepGoal) ?: defaults.stepGoal
         )
     }
 
@@ -78,6 +80,7 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
             it[KEY_CARDIO_ACTIVITY] = prefs.activity.name
             it[KEY_CARDIO_LENGTH] = prefs.lengthMinutes
             it[KEY_CARDIO_SCENE] = prefs.scene.name
+            it[KEY_CARDIO_STEP_GOAL] = prefs.stepGoal
         }
     }
 
@@ -146,6 +149,7 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         val KEY_CARDIO_ACTIVITY = stringPreferencesKey("cardioActivity")
         val KEY_CARDIO_LENGTH = intPreferencesKey("cardioLengthMinutes")
         val KEY_CARDIO_SCENE = stringPreferencesKey("cardioScene")
+        val KEY_CARDIO_STEP_GOAL = intPreferencesKey("cardioStepGoal")
         val KEY_CYCLE_ENABLED = booleanPreferencesKey("cycleTrackingEnabled")
         val KEY_CYCLE_LENGTH = intPreferencesKey("typicalCycleLength")
         val KEY_PERIOD_LENGTH = intPreferencesKey("typicalPeriodLength")

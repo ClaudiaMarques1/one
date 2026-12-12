@@ -36,7 +36,9 @@ data class CourseDetail(
     val scene: Scene,
     val plan: CoursePlan,
     val stats: CourseStats,
-    val steps: List<CourseStep>
+    val steps: List<CourseStep>,
+    /** The goal picked for the Steps course (#108); null for every other course. */
+    val stepGoal: Int? = null
 )
 
 class CardioViewModel(
@@ -69,7 +71,7 @@ class CardioViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CardioListState())
 
     fun detail(courseId: String, prefs: CardioPrefs): CourseDetail? {
-        val course = cardioCourse(courseId) ?: return null
+        val course = cardioCourse(courseId)?.forGoal(prefs.stepGoal) ?: return null
         val plan = course.plan(prefs.activity, prefs.lengthMinutes)
         return CourseDetail(
             course = course,
@@ -78,7 +80,8 @@ class CardioViewModel(
             scene = prefs.scene,
             plan = plan,
             stats = course.stats(plan),
-            steps = course.steps(prefs.activity, plan)
+            steps = course.steps(prefs.activity, plan),
+            stepGoal = prefs.stepGoal.takeIf { course.steps != null }
         )
     }
 
@@ -97,6 +100,15 @@ class CardioViewModel(
     fun shorten() = update { it.copy(lengthMinutes = previousLength(it.lengthMinutes)) }
 
     fun selectScene(scene: Scene) = update { it.copy(scene = scene) }
+
+    /** The Steps course's goal, typed in: saved only when it's within 5,000 - 25,000 (Start is disabled otherwise). */
+    fun setStepGoal(steps: Int) {
+        if (isValidStepGoal(steps)) update { it.copy(stepGoal = steps) }
+    }
+
+    fun raiseStepGoal() = update { it.copy(stepGoal = nextStepGoal(it.stepGoal)) }
+
+    fun lowerStepGoal() = update { it.copy(stepGoal = previousStepGoal(it.stepGoal)) }
 
     fun clearCardioError() {
         _cardioError.value = null
