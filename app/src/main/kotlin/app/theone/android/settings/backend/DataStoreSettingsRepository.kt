@@ -17,6 +17,7 @@ import app.theone.android.meals.backend.MealTargets
 import app.theone.android.workout.cardio.backend.CardioActivity
 import app.theone.android.workout.cardio.backend.CardioPrefs
 import app.theone.android.workout.cardio.backend.Scene
+import app.theone.android.workout.templates.backend.DEFAULT_REST_SECONDS
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -33,6 +34,13 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
 
     override suspend fun setVibrateOnRestEnd(enabled: Boolean) {
         dataStore.edit { it[KEY_VIBRATE_ON_REST_END] = enabled }
+    }
+
+    override fun observeDefaultRestSeconds(): Flow<Int> =
+        dataStore.data.map { it[KEY_DEFAULT_REST_SECONDS] ?: DEFAULT_REST_SECONDS }
+
+    override suspend fun setDefaultRestSeconds(seconds: Int) {
+        dataStore.edit { it[KEY_DEFAULT_REST_SECONDS] = seconds }
     }
 
     override fun observeDndDuringWorkout(): Flow<Boolean> =
@@ -138,6 +146,7 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
     private companion object {
         val KEY_VIBRATE_ON_REST_END = booleanPreferencesKey("vibrateOnRestEnd")
         val KEY_DND_DURING_WORKOUT = booleanPreferencesKey("dndDuringWorkout")
+        val KEY_DEFAULT_REST_SECONDS = intPreferencesKey("defaultRestSeconds")
         val KEY_THEME = stringPreferencesKey("theme")
         val KEY_MEAL_SLOTS = stringSetPreferencesKey("mealSlots")
         val KEY_WATER_GLASSES = intPreferencesKey("waterGlasses")

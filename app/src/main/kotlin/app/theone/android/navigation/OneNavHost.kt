@@ -43,6 +43,7 @@ import app.theone.android.meals.frontend.ShoppingListScreen
 import app.theone.android.settings.frontend.SettingsScreen
 import app.theone.android.settings.frontend.SettingsSection
 import app.theone.android.settings.frontend.SettingsSectionScreen
+import app.theone.android.settings.frontend.settingsViewModel
 import app.theone.android.ui.theme.LocalOneColors
 import app.theone.android.ui.theme.NeutralNavBar
 import app.theone.android.ui.theme.NeutralSelected
@@ -275,11 +276,12 @@ fun OneNavHost(authViewModel: AuthViewModel) {
                     // Repeat starts the workout in the Workout tab's own StrengthViewModel, so it opens there.
                     val workoutEntry = remember(entry) { navController.getBackStackEntry(Destination.Workout.route) }
                     val strengthViewModel = strengthViewModel(owner = workoutEntry)
+                    val defaultRestSeconds by settingsViewModel().defaultRestSeconds.collectAsState()
                     SectionTheme(SectionAccent.Workout) {
                         SessionDetailScreen(
                             onBack = { navController.popBackStack() },
                             onRepeat = { session, template ->
-                                strengthViewModel.repeatSession(session, template)
+                                strengthViewModel.repeatSession(session, template, defaultRestSeconds)
                                 navController.popBackStack(Destination.Workout.route, inclusive = false)
                             }
                         )

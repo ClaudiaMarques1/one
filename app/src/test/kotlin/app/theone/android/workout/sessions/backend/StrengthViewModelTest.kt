@@ -340,4 +340,15 @@ class StrengthViewModelTest {
         viewModel.clearWorkoutError()
         assertNull(viewModel.workoutError.value)
     }
+
+    @Test
+    fun `exercises added from the picker get the default rest, kept ones keep theirs`() {
+        viewModel.setExercises(listOf("Squat"), restSeconds = 120)
+        val squat = viewModel.currentExercises.value.single()
+        viewModel.setRestSeconds(squat.instanceId, 30)
+
+        viewModel.setExercises(listOf("Squat", "Deadlift"), restSeconds = 60)
+
+        assertEquals(listOf(30, 60), viewModel.currentExercises.value.map { it.restSeconds })
+    }
 }

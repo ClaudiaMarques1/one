@@ -81,6 +81,7 @@ import app.theone.android.ui.theme.WarmIcon
 import app.theone.android.ui.theme.WarmOnSurface
 import app.theone.android.ui.theme.WarmSecondaryText
 import app.theone.android.ui.theme.WarmSurface
+import app.theone.android.workout.templates.backend.DEFAULT_REST_SECONDS
 import kotlinx.coroutines.launch
 
 // 1d / 2d in the home handoff.
@@ -139,6 +140,7 @@ fun SettingsSectionScreen(
     val themeMode by viewModel.themeMode.collectAsState()
     val vibrateOnRestEnd by viewModel.vibrateOnRestEnd.collectAsState()
     val dndDuringWorkout by viewModel.dndDuringWorkout.collectAsState()
+    val defaultRestSeconds by viewModel.defaultRestSeconds.collectAsState()
     val mealSettings by viewModel.mealSettings.collectAsState()
     val settingsError by viewModel.settingsError.collectAsState()
 
@@ -170,6 +172,8 @@ fun SettingsSectionScreen(
             onVibrateOnRestEndChange = viewModel::setVibrateOnRestEnd,
             dndDuringWorkout = dndDuringWorkout,
             onDndDuringWorkoutChange = onDndDuringWorkoutChange,
+            defaultRestSeconds = defaultRestSeconds,
+            onDefaultRestChange = viewModel::setDefaultRestSeconds,
             onBack = onBack,
             mealSettings = mealSettings,
             onMealSettingsChange = viewModel::setMealSettings,
@@ -251,6 +255,8 @@ private fun SettingsSectionContent(
     onVibrateOnRestEndChange: (Boolean) -> Unit,
     dndDuringWorkout: Boolean,
     onDndDuringWorkoutChange: (Boolean) -> Unit,
+    defaultRestSeconds: Int = DEFAULT_REST_SECONDS,
+    onDefaultRestChange: (Int) -> Unit = {},
     onBack: () -> Unit,
     mealSettings: MealSettings = MealSettings(),
     onMealSettingsChange: (MealSettings) -> Unit = {},
@@ -288,6 +294,7 @@ private fun SettingsSectionContent(
                         checked = dndDuringWorkout,
                         onCheckedChange = onDndDuringWorkoutChange
                     )
+                    DefaultRestCard(seconds = defaultRestSeconds, onChange = onDefaultRestChange)
                 }
                 SettingsSection.MEALS -> MealSettingsSection(settings = mealSettings, onChange = onMealSettingsChange)
                 SettingsSection.DIARY -> diaryContent()
