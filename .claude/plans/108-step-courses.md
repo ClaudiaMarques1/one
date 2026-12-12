@@ -63,8 +63,9 @@ The field shows thousands commas while typing (`groupDigits` + a VisualTransform
 7. Skip during the main part - expect Cool down now
 8. End and save - expect `12,500 steps` (the goal) in Recent / Calendar with its steps
 9. Leave and reopen Steps - expect the last goal remembered
-10. Calendar month legend - expect Today, Workout, Planned, Meals, Diary (+ Period / Predicted), no `Missed`
-11. Start a course, leave the app (Home), open it again from the launcher - expect the course still running
+10. Calendar month legend - expect no `Missed` item; missed days keep their grey dashed outline
+11. Calendar month legend order - expect Today, Workout, Planned, Meals, Diary (+ Period / Predicted)
+12. Start a course, leave the app (Home), open it again from the launcher - expect the course still running
 
 ## Next
 
