@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
@@ -27,12 +28,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -51,15 +54,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.theone.android.meals.backend.DEFAULT_SERVINGS
 import app.theone.android.meals.backend.FavouriteMeal
+import app.theone.android.meals.backend.MAX_SERVINGS
+import app.theone.android.meals.backend.MIN_SERVINGS
 import app.theone.android.meals.backend.MealSlot
 import app.theone.android.meals.backend.Recipe
+import app.theone.android.meals.backend.formatServings
+import app.theone.android.meals.backend.nextServings
+import app.theone.android.meals.backend.previousServings
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.MealsColors
 import app.theone.android.ui.theme.WarmButtonOutline
@@ -93,7 +104,8 @@ fun AddMealSheet(
     slot: MealSlot,
     favourites: List<FavouriteMeal>,
     recipes: List<Recipe>,
-    onAddPicks: (List<FavouriteMeal>, List<Recipe>) -> Unit,
+    // Picked favourites, picked recipes and each picked recipe's servings (#88; missing = 1).
+    onAddPicks: (List<FavouriteMeal>, List<Recipe>, Map<String, Double>) -> Unit,
     onAddNew: (NewMeal) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -101,6 +113,7 @@ fun AddMealSheet(
     // Picks survive tab switches (handoff 1c); ids, so they're saveable.
     var picks by rememberSaveable { mutableStateOf(listOf<String>()) }
     var recipePicks by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var recipeServings by rememberSaveable { mutableStateOf(mapOf<String, Double>()) }
     var query by rememberSaveable { mutableStateOf("") }
     var recipeQuery by rememberSaveable { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf("") }
@@ -153,7 +166,12 @@ fun AddMealSheet(
                         query = recipeQuery,
                         onQueryChange = { recipeQuery = it },
                         picks = recipePicks,
-                        onTogglePick = { id -> recipePicks = if (id in recipePicks) recipePicks - id else recipePicks + id }
+                        onTogglePick = { id ->
+                            recipePicks = if (id in recipePicks) recipePicks - id else recipePicks + id
+                            recipeServings = recipeServings - id
+                        },
+                        servings = recipeServings,
+                        onServingsChange = { id, value -> recipeServings = recipeServings + (id to value) }
                     )
                     AddTab.NEW -> NewTab(
                         name = name, onName = { name = it },
@@ -171,7 +189,7 @@ fun AddMealSheet(
                     if (newTab) {
                         newMeal?.let(onAddNew)
                     } else {
-                        onAddPicks(favourites.filter { it.id in picks }, recipes.filter { it.id in recipePicks })
+                        onAddPicks(favourites.filter { it.id in picks }, recipes.filter { it.id in recipePicks }, recipeServings)
                     }
                 },
                 enabled = enabled,
@@ -243,14 +261,19 @@ private fun FavouritesTab(
     )
 }
 
-/** Recipes tab (1c): the owned recipes, macros per portion plus cook time. Picking adds one portion. */
+/**
+ * Recipes tab (1c): the owned recipes, macros per portion plus cook time. A picked recipe shows a Servings
+ * stepper (#88: 0.5 steps, default 1).
+ */
 @Composable
 private fun RecipesTab(
     recipes: List<Recipe>,
     query: String,
     onQueryChange: (String) -> Unit,
     picks: List<String>,
-    onTogglePick: (String) -> Unit
+    onTogglePick: (String) -> Unit,
+    servings: Map<String, Double> = emptyMap(),
+    onServingsChange: (String, Double) -> Unit = { _, _ -> }
 ) {
     PickList(
         rows = recipes.map { PickRow(it.id, it.name, recipeLine(it.kcal, it.proteinG, it.carbsG, it.fatG, it.cookMinutes)) },
@@ -259,7 +282,11 @@ private fun RecipesTab(
         placeholder = "Search recipes",
         emptyNote = "No recipes yet. Write one in Meals -> Recipes -> Owned.",
         picks = picks,
-        onTogglePick = onTogglePick
+        onTogglePick = onTogglePick,
+        pickedExtra = { id ->
+            val value = servings[id] ?: DEFAULT_SERVINGS
+            ServingsStepper(value, onChange = { onServingsChange(id, it) })
+        }
     )
 }
 
@@ -274,7 +301,9 @@ private fun PickList(
     placeholder: String,
     emptyNote: String,
     picks: List<String>,
-    onTogglePick: (String) -> Unit
+    onTogglePick: (String) -> Unit,
+    // Shown under a picked row (the Recipes tab's Servings stepper).
+    pickedExtra: @Composable (id: String) -> Unit = {}
 ) {
     val shown = rows.filter { query.isBlank() || it.name.contains(query.trim(), ignoreCase = true) }
     Column {
@@ -299,6 +328,7 @@ private fun PickList(
                         }
                         PickToggle(picked)
                     }
+                    if (picked) pickedExtra(row.id)
                 }
             }
         }
@@ -434,4 +464,36 @@ private fun MealField(
         ),
         modifier = modifier
     )
+}
+
+/** Under a picked recipe (#88): `Servings  − 1.5 +`, 0.5 - 20 in steps of 0.5. */
+@Composable
+private fun ServingsStepper(servings: Double, onChange: (Double) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text("Servings", fontSize = 14.sp, color = WarmSecondaryText, modifier = Modifier.weight(1f))
+        ServingsButton(Icons.Filled.Remove, "Fewer servings", enabled = servings > MIN_SERVINGS) { onChange(previousServings(servings)) }
+        Text(
+            formatServings(servings),
+            fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = WarmOnSurface,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.widthIn(min = 48.dp)
+        )
+        ServingsButton(Icons.Filled.Add, "More servings", enabled = servings < MAX_SERVINGS) { onChange(nextServings(servings)) }
+    }
+}
+
+@Composable
+private fun ServingsButton(icon: ImageVector, description: String, enabled: Boolean, onClick: () -> Unit) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.size(40.dp).border(1.dp, WarmButtonOutline, CircleShape)
+    ) {
+        Icon(icon, contentDescription = description, tint = if (enabled) MealsColors.Accent else WarmButtonOutline)
+    }
 }

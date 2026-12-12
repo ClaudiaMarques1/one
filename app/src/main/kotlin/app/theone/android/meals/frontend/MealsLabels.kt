@@ -1,7 +1,9 @@
 package app.theone.android.meals.frontend
 
 import app.theone.android.meals.backend.DayState
+import app.theone.android.meals.backend.PlannedMeal
 import app.theone.android.meals.backend.ShoppingGroup
+import app.theone.android.meals.backend.servingsLabel
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
@@ -38,6 +40,11 @@ internal fun formatKcal(kcal: Int): String = Grouping.format(kcal)
 /** "640 kcal · P 48 · C 70 · F 16". */
 internal fun macroLine(kcal: Int, proteinG: Int, carbsG: Int, fatG: Int): String =
     "${formatKcal(kcal)} kcal · P $proteinG · C $carbsG · F $fatG"
+
+/** A meal row's line: macros, plus `· 2 servings` for a recipe eaten at other than one serving (#88). */
+internal fun mealLine(meal: PlannedMeal): String =
+    macroLine(meal.kcal, meal.proteinG, meal.carbsG, meal.fatG) +
+        if (meal.recipeId.isNotEmpty() && meal.servings != 1.0) " · ${servingsLabel(meal.servings)}" else ""
 
 /** Litres for a glass count (0.25 L each), without trailing zeros: 5 -> "1.25", 4 -> "1", 10 -> "2.5". */
 internal fun litres(glasses: Int): String =
