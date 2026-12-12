@@ -1,6 +1,11 @@
 # #85 Cardio courses (course templates)
 
-## RESUME HERE (paused 2026-12-11 - the user's subscription lapses; back around Feb 2027)
+## Merged 2026-12-12
+
+PR #107 merged into `develop` on the user's go-ahead (CI green); #85 closed, card Done. Merged without
+/verify, the Manual steps or screenshots (user's call) - the notes below are kept as history.
+
+## RESUME HERE (paused 2026-12-11 - superseded by the merge above)
 
 **State:** all of #85's code is built and green locally (`./gradlew test lint assembleDebug`, 2026-12-11)
 and was checked on the emulator. Nothing is merged; the PR isn't open yet. The card is In Progress.
