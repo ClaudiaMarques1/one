@@ -105,4 +105,24 @@ class RecipesAndShoppingViewModelTest {
         assertEquals("Bin bags", recipes.storedShopping("2026-11-16").manual.single().name)
         assertEquals(1, viewModel.list.value.toBuy)
     }
+
+    @Test
+    fun `a recipe picked with servings stores them and the scaled macros (#88)`() = runTest {
+        val meals = FakeMealsRepository()
+        val viewModel = MealsViewModel(
+            FakeSettingsRepository(),
+            meals,
+            FakeStrengthRepository(),
+            today,
+            cardioRepository = FakeCardioRepository()
+        )
+        backgroundScope.launch(mainDispatcherRule.testDispatcher) { viewModel.day.collect {} }
+
+        viewModel.addPicks(MealSlot.DINNER, emptyList(), listOf(chilli), mapOf("chilli" to 1.5))
+
+        val meal = meals.storedMeals.single()
+        assertEquals(1.5, meal.servings, 0.0)
+        assertEquals(780, meal.kcal)
+        assertEquals(780, viewModel.day.value.planned.kcal)
+    }
 }

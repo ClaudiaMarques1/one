@@ -357,7 +357,7 @@ private fun TimelineMealCard(row: TimelineRow.Meal, onToggleEaten: (PlannedMeal,
                 )
                 Text(meal.name, fontSize = 15.sp, color = if (meal.eaten) WarmSecondaryText else WarmOnSurface)
                 Text(
-                    macroLine(meal.kcal, meal.proteinG, meal.carbsG, meal.fatG),
+                    mealLine(meal),
                     fontSize = 12.sp,
                     color = WarmSecondaryText,
                     style = TextStyle(fontFeatureSettings = TabularNumbers)
