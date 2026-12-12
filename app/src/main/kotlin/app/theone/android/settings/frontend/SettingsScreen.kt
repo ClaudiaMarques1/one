@@ -53,6 +53,12 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import app.theone.android.diary.cycle.backend.CycleSettings
+import app.theone.android.diary.cycle.backend.CycleViewModel
+import app.theone.android.diary.cycle.backend.cycleSummary
+import app.theone.android.diary.cycle.backend.lastPeriodStart
+import app.theone.android.diary.cycle.backend.lastStartText
+import app.theone.android.diary.cycle.frontend.cycleViewModel
 import app.theone.android.meals.backend.MealSettings
 import app.theone.android.notifications.WorkoutDoNotDisturb
 import app.theone.android.notifications.dndAccessSettingsIntent
@@ -89,7 +95,13 @@ fun settingsViewModel(): SettingsViewModel = viewModel(
 
 /** Settings: the list of sections (#62). Each row opens [SettingsSectionScreen]. */
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onOpenSection: (SettingsSection) -> Unit, viewModel: SettingsViewModel = settingsViewModel()) {
+fun SettingsScreen(
+    onBack: () -> Unit,
+    onOpenSection: (SettingsSection) -> Unit,
+    viewModel: SettingsViewModel = settingsViewModel(),
+    cycleViewModel: CycleViewModel = cycleViewModel()
+) {
+    val cycle by cycleViewModel.state.collectAsState()
     val themeMode by viewModel.themeMode.collectAsState()
     val weekStart by viewModel.weekStart.collectAsState()
     val vibrateOnRestEnd by viewModel.vibrateOnRestEnd.collectAsState()
@@ -107,7 +119,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenSection: (SettingsSection) -> Unit,
                 SettingsSection.CALENDAR to NO_SETTINGS_YET,
                 SettingsSection.WORKOUT to workoutSummary(vibrateOnRestEnd, dndDuringWorkout),
                 SettingsSection.MEALS to mealsSummary(mealSettings),
-                SettingsSection.DIARY to NO_SETTINGS_YET
+                SettingsSection.DIARY to cycleSummary(cycle.settings)
             ),
             onBack = onBack,
             onOpenSection = onOpenSection
@@ -118,7 +130,12 @@ fun SettingsScreen(onBack: () -> Unit, onOpenSection: (SettingsSection) -> Unit,
 
 /** One Settings section on its own screen: the same controls as before the split, moved as they are. */
 @Composable
-fun SettingsSectionScreen(section: SettingsSection, onBack: () -> Unit, viewModel: SettingsViewModel = settingsViewModel()) {
+fun SettingsSectionScreen(
+    section: SettingsSection,
+    onBack: () -> Unit,
+    viewModel: SettingsViewModel = settingsViewModel(),
+    cycleViewModel: CycleViewModel = cycleViewModel()
+) {
     val themeMode by viewModel.themeMode.collectAsState()
     val vibrateOnRestEnd by viewModel.vibrateOnRestEnd.collectAsState()
     val dndDuringWorkout by viewModel.dndDuringWorkout.collectAsState()
@@ -155,7 +172,17 @@ fun SettingsSectionScreen(section: SettingsSection, onBack: () -> Unit, viewMode
             onDndDuringWorkoutChange = onDndDuringWorkoutChange,
             onBack = onBack,
             mealSettings = mealSettings,
-            onMealSettingsChange = viewModel::setMealSettings
+            onMealSettingsChange = viewModel::setMealSettings,
+            diaryContent = {
+                val cycle by cycleViewModel.state.collectAsState()
+                DiarySettingsSection(
+                    settings = cycle.settings,
+                    lastStart = lastStartText(lastPeriodStart(cycle.periods)),
+                    onEnabledChange = cycleViewModel::setEnabled,
+                    onShorten = cycleViewModel::shortenCycle,
+                    onLengthen = cycleViewModel::lengthenCycle
+                )
+            }
         )
         ErrorBanner(message = settingsError, onDismiss = viewModel::clearSettingsError, modifier = Modifier.align(Alignment.TopCenter))
     }
@@ -204,7 +231,7 @@ private fun SectionLabel(text: String, top: Dp = 4.dp) {
     )
 }
 
-/** Calendar and Diary have nothing to set yet. */
+/** Calendar has nothing to set yet. */
 @Composable
 private fun NoSettingsNote(section: SettingsSection) {
     Text(
@@ -226,7 +253,8 @@ private fun SettingsSectionContent(
     onDndDuringWorkoutChange: (Boolean) -> Unit,
     onBack: () -> Unit,
     mealSettings: MealSettings = MealSettings(),
-    onMealSettingsChange: (MealSettings) -> Unit = {}
+    onMealSettingsChange: (MealSettings) -> Unit = {},
+    diaryContent: @Composable () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -262,7 +290,8 @@ private fun SettingsSectionContent(
                     )
                 }
                 SettingsSection.MEALS -> MealSettingsSection(settings = mealSettings, onChange = onMealSettingsChange)
-                SettingsSection.CALENDAR, SettingsSection.DIARY -> NoSettingsNote(section)
+                SettingsSection.DIARY -> diaryContent()
+                SettingsSection.CALENDAR -> NoSettingsNote(section)
             }
         }
     }
@@ -377,7 +406,7 @@ private val previewSummaries = mapOf(
     SettingsSection.CALENDAR to NO_SETTINGS_YET,
     SettingsSection.WORKOUT to workoutSummary(true, false),
     SettingsSection.MEALS to mealsSummary(MealSettings()),
-    SettingsSection.DIARY to NO_SETTINGS_YET
+    SettingsSection.DIARY to cycleSummary(CycleSettings())
 )
 
 @Preview(showBackground = true, heightDp = 900)

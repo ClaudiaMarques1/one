@@ -58,11 +58,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import app.theone.android.diary.cycle.backend.CycleEntry
 import app.theone.android.diary.journal.backend.DiaryDateKeys
 import app.theone.android.diary.journal.backend.DiaryEntry
 import app.theone.android.diary.journal.backend.clampSleepHours
 import app.theone.android.diary.journal.backend.cycleSorenessLevel
 import app.theone.android.diary.journal.backend.effectiveSoreness
+import app.theone.android.diary.journal.backend.flow
 import app.theone.android.diary.journal.backend.sorenessCount
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.DiaryAccent
@@ -137,7 +139,10 @@ private val reflectionPrompts = listOf(
 fun DiaryEntryComposerDialog(
     existingEntry: DiaryEntry? = null,
     onDismiss: () -> Unit,
-    onSave: (mood: String, energyLevel: Int, sleepHours: Int, soreness: Map<String, Int>, reflection: String) -> Unit
+    onSave: (mood: String, energyLevel: Int, sleepHours: Int, soreness: Map<String, Int>, reflection: String, cycle: CycleEntry) -> Unit,
+    // Settings > Diary > Track menstrual cycle (#91): shows the 4b Cycle block. [cycleDayText] is its `Day 3 of 28`.
+    cycleEnabled: Boolean = false,
+    cycleDayText: String? = null
 ) {
     var mood by rememberSaveable(existingEntry) { mutableStateOf(existingEntry?.mood ?: moodOptions.first().first) }
     var energy by rememberSaveable(existingEntry) { mutableIntStateOf(existingEntry?.energyLevel ?: 5) }
@@ -145,6 +150,8 @@ fun DiaryEntryComposerDialog(
     var side by rememberSaveable(existingEntry) { mutableStateOf(BodySide.FRONT) }
     var soreness by rememberSaveable(existingEntry) { mutableStateOf(existingEntry?.effectiveSoreness ?: emptyMap()) }
     var reflection by rememberSaveable(existingEntry) { mutableStateOf(existingEntry?.reflection ?: "") }
+    var flow by rememberSaveable(existingEntry) { mutableStateOf(existingEntry?.flow) }
+    var symptoms by rememberSaveable(existingEntry) { mutableStateOf(existingEntry?.cycleSymptoms.orEmpty()) }
     var promptIndex by rememberSaveable { mutableIntStateOf(Random.nextInt(reflectionPrompts.size)) }
 
     val subtitleDate = remember(existingEntry) {
@@ -180,7 +187,7 @@ fun DiaryEntryComposerDialog(
                 Column {
                     Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Divider))
                     Button(
-                        onClick = { onSave(mood, energy, sleep, soreness, reflection) },
+                        onClick = { onSave(mood, energy, sleep, soreness, reflection, CycleEntry(flow, symptoms)) },
                         modifier = Modifier.fillMaxWidth().padding(top = 12.dp, start = 16.dp, end = 16.dp, bottom = 16.dp).height(56.dp),
                         shape = RoundedCornerShape(28.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Accent)
@@ -209,6 +216,17 @@ fun DiaryEntryComposerDialog(
                 }
                 item {
                     SleepSection(sleep = sleep, onChange = { sleep = clampSleepHours(it) })
+                }
+                if (cycleEnabled) {
+                    item {
+                        CycleBlock(
+                            dayText = cycleDayText,
+                            flow = flow,
+                            onFlowChange = { flow = it },
+                            symptoms = symptoms,
+                            onToggleSymptom = { symptom -> symptoms = if (symptom in symptoms) symptoms - symptom else symptoms + symptom }
+                        )
+                    }
                 }
                 item {
                     SoreSection(

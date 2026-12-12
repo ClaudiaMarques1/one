@@ -88,6 +88,9 @@ import app.theone.android.calendar.backend.DayActivity
 import app.theone.android.calendar.backend.MonthStats
 import app.theone.android.calendar.backend.cellSections
 import app.theone.android.calendar.backend.monthStats
+import app.theone.android.diary.cycle.backend.CycleCalendar
+import app.theone.android.diary.cycle.backend.CycleViewModel
+import app.theone.android.diary.cycle.frontend.cycleViewModel
 import app.theone.android.diary.journal.backend.DiaryEntry
 import app.theone.android.diary.journal.frontend.bodyPartLabels
 import app.theone.android.meals.backend.PlannedMeal
@@ -126,8 +129,12 @@ fun CalendarScreen(
     onOpenWorkoutSession: (sessionId: String) -> Unit = {},
     onOpenMeals: (dateKey: String) -> Unit = {},
     // Training planner (#76): the "Training this week" card and the 4a sheet it opens.
-    trainingPlan: TrainingPlanViewModel = trainingPlanViewModel()
+    trainingPlan: TrainingPlanViewModel = trainingPlanViewModel(),
+    // Cycle tracking (#91): summary card, period dots and the day sheet's Cycle card - only when it's on.
+    cycleViewModel: CycleViewModel = cycleViewModel()
 ) {
+    val cycleState by cycleViewModel.state.collectAsState()
+    val cycleError by cycleViewModel.cycleError.collectAsState()
     val view by viewModel.view.collectAsState()
     val selectedDate by viewModel.selectedDate.collectAsState()
     val dayByDate by viewModel.dayByDate.collectAsState()
@@ -147,6 +154,16 @@ fun CalendarScreen(
         view = view,
         selectedDate = selectedDate,
         dayByDate = dayByDate,
+        cycle = cycleState.calendar.takeIf { cycleState.enabled },
+        cycleCard = { dateKey ->
+            CycleDayCard(
+                cycle = cycleState.calendar,
+                dateKey = dateKey,
+                onStart = cycleViewModel::logStart,
+                onEnd = cycleViewModel::endPeriodOn,
+                onRemove = cycleViewModel::removePeriod
+            )
+        },
         planStates = planStates,
         dayPlan = { dateKey, follow ->
             // The editor follows the open day sheet; a move or reset re-points the sheet through [follow].
@@ -162,9 +179,10 @@ fun CalendarScreen(
             }
         },
         // A planner error shows in its sheet while that's open, otherwise here.
-        errorMessage = calendarError ?: planError.takeIf { planSheet == null },
+        errorMessage = calendarError ?: cycleError ?: planError.takeIf { planSheet == null },
         onDismissError = {
             viewModel.clearCalendarError()
+            cycleViewModel.clearCycleError()
             trainingPlan.clearPlanError()
         },
         weekCard = {
@@ -197,6 +215,8 @@ private fun CalendarScreenContent(
     errorMessage: String? = null,
     onDismissError: () -> Unit = {},
     weekCard: @Composable () -> Unit = {},
+    cycle: CycleCalendar? = null,
+    cycleCard: @Composable (dateKey: String) -> Unit = {},
     planStates: Map<String, DayState> = emptyMap(),
     dayPlan: @Composable (dateKey: String, follow: (String) -> Unit) -> Unit = { _, _ -> },
     onViewChange: (CalendarView) -> Unit = {},
@@ -243,6 +263,7 @@ private fun CalendarScreenContent(
                     dayByDate = dayByDate,
                     planStates = planStates,
                     weekCard = weekCard,
+                    cycle = cycle,
                     onSelectDate = { dateKey ->
                         onSelectDate(dateKey)
                         sheetDate = dateKey
@@ -292,6 +313,7 @@ private fun CalendarScreenContent(
         DaySheet(
             dateKey = openSheet,
             todayKey = todayKey,
+            cycleCard = { if (cycle != null) cycleCard(openSheet) },
             activity = dayByDate[openSheet] ?: DayActivity(),
             planCard = {
                 dayPlan(openSheet) { newDate ->
@@ -456,12 +478,15 @@ private fun MonthGridSection(
     dayByDate: Map<String, DayActivity>,
     planStates: Map<String, DayState>,
     weekCard: @Composable () -> Unit,
+    cycle: CycleCalendar?,
     onSelectDate: (String) -> Unit
 ) {
     val year = CalendarDateKeys.yearOf(selectedDate)
     val month = CalendarDateKeys.monthOf(selectedDate)
 
     MonthTotalsRow(stats = monthStats(year, month, dayByDate))
+    // 6a: the cycle summary sits between the month stats and the week card.
+    cycle?.let { CycleSummaryCard(it) }
     // 5a section 3, between the stat tiles and the grid.
     weekCard()
 
@@ -502,6 +527,7 @@ private fun MonthGridSection(
                                     planStates[dateKey]
                                 ),
                                 plan = planStates[dateKey],
+                                cycleMark = cycle?.markOn(dateKey),
                                 onClick = { onSelectDate(dateKey) }
                             )
                         }
@@ -512,7 +538,7 @@ private fun MonthGridSection(
         }
     }
 
-    LegendRow()
+    LegendRow(showCycle = cycle != null)
 }
 
 /** 5a stat tiles: Workouts, Diary entries, Meals eaten / planned (the Best streak tile went with 5a). */
@@ -576,6 +602,7 @@ private fun MonthDayCell(
     isFuture: Boolean,
     sections: List<ActivityType>,
     plan: DayState?,
+    cycleMark: CycleMark? = null,
     onClick: () -> Unit
 ) {
     val day = dateKey.substringAfterLast("-").toInt()
@@ -645,6 +672,7 @@ private fun MonthDayCell(
             Box(Modifier.matchParentSize().padding(3.dp).border(borderWidth, borderColor, RoundedCornerShape(9.dp)))
         }
         Text(text = day.toString(), style = TextStyle(fontSize = 15.sp, fontWeight = fontWeight, color = textColor))
+        cycleMark?.let { CycleCellDot(it) }
     }
 }
 
@@ -654,7 +682,7 @@ private fun cellSectionsWithPlan(sections: List<ActivityType>, plan: DayState?):
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LegendRow() {
+private fun LegendRow(showCycle: Boolean = false) {
     FlowRow(
         modifier = Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 14.dp, start = 24.dp, end = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -666,6 +694,10 @@ private fun LegendRow() {
         LegendItem(swatch = { Box(Modifier.size(12.dp).background(C.DiaryTint, RoundedCornerShape(4.dp))) }, label = "Diary")
         LegendItem(swatch = { DashedSwatch(C.WorkoutDot) }, label = "Planned")
         LegendItem(swatch = { DashedSwatch(C.ChevronWeak) }, label = "Missed")
+        if (showCycle) {
+            LegendItem(swatch = { CyclePeriodSwatch() }, label = "Period")
+            LegendItem(swatch = { CyclePredictedSwatch() }, label = "Predicted")
+        }
         LegendItem(
             swatch = { Box(Modifier.size(12.dp).border(2.dp, C.AccentSolid, RoundedCornerShape(4.dp))) },
             label = "Today"
@@ -997,6 +1029,7 @@ private fun DaySheet(
     dateKey: String,
     todayKey: String,
     activity: DayActivity,
+    cycleCard: @Composable () -> Unit,
     planCard: @Composable () -> Unit,
     onDismiss: () -> Unit,
     onOpenWorkoutSession: (String) -> Unit,
@@ -1045,6 +1078,8 @@ private fun DaySheet(
                     Icon(Icons.Filled.Close, contentDescription = "Close", tint = C.IconTint)
                 }
             }
+            // 6a: the Cycle card comes first, above the Training plan.
+            cycleCard()
             // 5a card order: Training plan (or Missed) first, then what was logged.
             planCard()
             DayCards(

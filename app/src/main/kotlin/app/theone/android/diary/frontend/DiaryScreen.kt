@@ -43,6 +43,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.theone.android.diary.cycle.backend.CycleViewModel
+import app.theone.android.diary.cycle.backend.journalCycleDayText
+import app.theone.android.diary.cycle.frontend.cycleViewModel
 import app.theone.android.diary.goals.backend.GoalViewModel
 import app.theone.android.diary.goals.backend.applyReminderScheduling
 import app.theone.android.diary.goals.backend.cancelAllReminders
@@ -58,6 +61,7 @@ import app.theone.android.ui.theme.DiaryInk
 import app.theone.android.ui.theme.WarmCardBorder
 import app.theone.android.ui.theme.WarmIcon
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 private val Accent: Color
     @Composable @ReadOnlyComposable
@@ -76,6 +80,7 @@ private val TabDivider: Color
 fun DiaryScreen(
     viewModel: DiaryViewModel = viewModel(),
     goalViewModel: GoalViewModel = viewModel(),
+    cycleViewModel: CycleViewModel = cycleViewModel(),
     // Home's Goals `See all` (#82): open on the Goals tab once, then cleared with onOpenGoalsHandled.
     openGoals: Boolean = false,
     onOpenGoalsHandled: () -> Unit = {}
@@ -90,6 +95,7 @@ fun DiaryScreen(
     var isBuildingGoal by remember { mutableStateOf(false) }
 
     val entries by viewModel.entries.collectAsState()
+    val cycle by cycleViewModel.state.collectAsState()
     var showEntryComposer by remember { mutableStateOf(false) }
     var entryBeingEdited by remember { mutableStateOf<DiaryEntry?>(null) }
 
@@ -100,6 +106,7 @@ fun DiaryScreen(
     val editingGoal by goalViewModel.editingGoal.collectAsState()
     val diaryError by viewModel.diaryError.collectAsState()
     val goalError by goalViewModel.goalError.collectAsState()
+    val cycleError by cycleViewModel.cycleError.collectAsState()
 
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -200,10 +207,11 @@ fun DiaryScreen(
             }
 
             ErrorBanner(
-                message = diaryError ?: goalError,
+                message = diaryError ?: goalError ?: cycleError,
                 onDismiss = {
                     viewModel.clearDiaryError()
                     goalViewModel.clearGoalError()
+                    cycleViewModel.clearCycleError()
                 },
                 modifier = Modifier.align(Alignment.TopCenter)
             )
@@ -213,11 +221,17 @@ fun DiaryScreen(
     if (showEntryComposer) {
         DiaryEntryComposerDialog(
             existingEntry = entryBeingEdited,
+            cycleEnabled = cycle.enabled,
+            cycleDayText = journalCycleDayText(
+                cycle.periods,
+                entryBeingEdited?.let { runCatching { LocalDate.parse(it.date) }.getOrNull() } ?: LocalDate.now(),
+                cycle.settings.cycleLength
+            ),
             onDismiss = {
                 showEntryComposer = false
                 entryBeingEdited = null
             },
-            onSave = { mood, energyLevel, sleepHours, soreness, reflection ->
+            onSave = { mood, energyLevel, sleepHours, soreness, reflection, cycleEntry ->
                 val editing = entryBeingEdited
                 if (editing != null) {
                     viewModel.updateEntry(
@@ -228,10 +242,11 @@ fun DiaryScreen(
                         sleepHours = sleepHours,
                         soreness = soreness,
                         reflection = reflection,
-                        createdAt = editing.createdAt
+                        createdAt = editing.createdAt,
+                        cycle = cycleEntry
                     )
                 } else {
-                    viewModel.addEntry(mood, energyLevel, sleepHours, soreness, reflection)
+                    viewModel.addEntry(mood, energyLevel, sleepHours, soreness, reflection, cycleEntry)
                 }
                 showEntryComposer = false
                 entryBeingEdited = null
