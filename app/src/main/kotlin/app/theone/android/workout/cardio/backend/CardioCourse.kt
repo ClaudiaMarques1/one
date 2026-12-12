@@ -13,7 +13,8 @@ data class Segment(val seconds: Int, val intensity: Intensity)
 
 /**
  * A bundled cardio course (#85). [cycle] repeats to fill the main part; null = one steady block at
- * [steady]. [distanceKm] makes it a distance course (5K / 10K) that ignores the chosen length.
+ * [steady]. [distanceKm] makes it a distance course (5K / 10K) and [steps] a step course (#108); both
+ * ignore the chosen length and run their main part until the goal is reached.
  */
 data class CardioCourse(
     val id: String,
@@ -21,9 +22,11 @@ data class CardioCourse(
     val description: String,
     val cycle: List<Segment>? = null,
     val steady: Intensity = Intensity.MODERATE,
-    val distanceKm: Int? = null
+    val distanceKm: Int? = null,
+    val steps: Int? = null
 ) {
-    val isDistance: Boolean get() = distanceKm != null
+    /** A goal course (5K / 10K or a step count): no `+5 min`, and Skip in its main part cools down. */
+    val hasGoal: Boolean get() = distanceKm != null || steps != null
 
     /** Fat Burner is mostly easy with short lifts - not counted as intervals. */
     val countsIntervals: Boolean get() = cycle?.any { it.intensity == Intensity.HARD } == true
@@ -81,4 +84,33 @@ val CARDIO_COURSES: List<CardioCourse> = listOf(
     )
 )
 
-fun cardioCourse(id: String): CardioCourse? = CARDIO_COURSES.firstOrNull { it.id == id }
+const val MIN_STEP_GOAL = 5_000
+const val MAX_STEP_GOAL = 25_000
+const val STEP_GOAL_STEP = 1_000
+const val DEFAULT_STEP_GOAL = 10_000
+
+/**
+ * The Steps course (#108), after 10K for the activities with steps ([CardioActivity.hasSteps]). The user picks
+ * the goal (5,000 - 25,000) on its detail screen; [forGoal] fills it in. Like 5K / 10K: warm-up, moderate
+ * until the steps are reached (warm-up and cool-down steps count), cool-down.
+ */
+val STEPS_COURSE = CardioCourse(
+    id = "steps",
+    name = "Steps",
+    description = "Pick a goal between 5,000 and 25,000 steps and reach it at a steady, moderate effort. " +
+        "Warm-up and cool-down steps count too.",
+    steps = DEFAULT_STEP_GOAL
+)
+
+fun isValidStepGoal(steps: Int): Boolean = steps in MIN_STEP_GOAL..MAX_STEP_GOAL
+
+/** The goal +/- 1,000 for the − / + buttons, kept within 5,000 - 25,000. */
+fun nextStepGoal(steps: Int): Int = (steps + STEP_GOAL_STEP).coerceIn(MIN_STEP_GOAL, MAX_STEP_GOAL)
+
+fun previousStepGoal(steps: Int): Int = (steps - STEP_GOAL_STEP).coerceIn(MIN_STEP_GOAL, MAX_STEP_GOAL)
+
+/** The Steps course with [goal] filled in (`10,000 steps`, as it's saved); any other course as it is. */
+fun CardioCourse.forGoal(goal: Int): CardioCourse =
+    if (steps == null) this else copy(steps = goal, name = "${formatSteps(goal)} steps")
+
+fun cardioCourse(id: String): CardioCourse? = (CARDIO_COURSES + STEPS_COURSE).firstOrNull { it.id == id }

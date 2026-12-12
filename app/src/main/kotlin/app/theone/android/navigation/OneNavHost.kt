@@ -229,8 +229,12 @@ fun OneNavHost(authViewModel: AuthViewModel) {
                             onEndMessageShown = courseRun::clearEndMessage,
                             onBack = { navController.popBackStack() },
                             onSelectScene = cardio::selectScene,
-                            onStart = {
-                                courseRun.start(courseId, list.prefs)
+                            onStepGoalChange = cardio::setStepGoal,
+                            onLowerStepGoal = cardio::lowerStepGoal,
+                            onRaiseStepGoal = cardio::raiseStepGoal,
+                            onStart = { stepGoal ->
+                                // The goal on screen, in case the typed one hasn't reached the saved prefs yet.
+                                courseRun.start(courseId, stepGoal?.let { list.prefs.copy(stepGoal = it) } ?: list.prefs)
                                 navController.navigate(Destination.WorkoutCourseRun.route)
                             }
                         )

@@ -16,6 +16,8 @@ enum class CardioActivity(
     val metricValues: Map<Intensity, String>,
     val speedKmh: Map<Intensity, Double>,
     val hasDistance: Boolean = true,
+    // Offers the step courses (#108) - walking and running movements.
+    val hasSteps: Boolean = false,
     val courseIds: Set<String>? = null,
     val met: Map<Intensity, Double> = DEFAULT_MET
 ) {
@@ -25,7 +27,8 @@ enum class CardioActivity(
         metricLabel = "Pace",
         metricUnit = "/km",
         metricValues = byIntensity("9:30", "7:00", "6:00", "4:45"),
-        speedKmh = byIntensity(paceKmh(570, 1000), paceKmh(420, 1000), paceKmh(360, 1000), paceKmh(285, 1000))
+        speedKmh = byIntensity(paceKmh(570, 1000), paceKmh(420, 1000), paceKmh(360, 1000), paceKmh(285, 1000)),
+        hasSteps = true
     ),
 
     // Added by the user (2026-12-11), not in the handover: outdoor walking, all seven courses.
@@ -36,6 +39,7 @@ enum class CardioActivity(
         metricUnit = "/km",
         metricValues = byIntensity("13:20", "12:00", "10:00", "8:35"),
         speedKmh = byIntensity(paceKmh(800, 1000), paceKmh(720, 1000), paceKmh(600, 1000), paceKmh(515, 1000)),
+        hasSteps = true,
         met = byIntensity(2.8, 3.5, 4.3, 5.0)
     ),
     TREADMILL(
@@ -44,7 +48,8 @@ enum class CardioActivity(
         metricLabel = "Speed",
         metricUnit = "km/h",
         metricValues = byIntensity("5.5", "8.0", "9.5", "13.0"),
-        speedKmh = byIntensity(5.5, 8.0, 9.5, 13.0)
+        speedKmh = byIntensity(5.5, 8.0, 9.5, 13.0),
+        hasSteps = true
     ),
     CYCLING(
         label = "Cycling",
@@ -60,7 +65,8 @@ enum class CardioActivity(
         metricLabel = "Level",
         metricUnit = "",
         metricValues = byIntensity("3", "5", "8", "12"),
-        speedKmh = byIntensity(6.0, 8.0, 10.0, 12.0)
+        speedKmh = byIntensity(6.0, 8.0, 10.0, 12.0),
+        hasSteps = true
     ),
     ROWING(
         label = "Rowing",
@@ -91,7 +97,8 @@ enum class CardioActivity(
     fun met(intensity: Intensity): Double = met.getValue(intensity)
 
     /** The courses this activity offers, in list order. */
-    val courses: List<CardioCourse> get() = CARDIO_COURSES.filter { courseIds == null || it.id in courseIds }
+    val courses: List<CardioCourse> get() = CARDIO_COURSES.filter { courseIds == null || it.id in courseIds } +
+        if (hasSteps) listOf(STEPS_COURSE) else emptyList()
 }
 
 /** No body weight in the app yet - placeholder until a profile has one. */

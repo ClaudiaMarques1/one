@@ -96,5 +96,7 @@ class CoursePlanTest {
         assertEquals("0:00", formatClock(0))
         assertEquals("1:05", formatClock(65))
         assertEquals("40:00", formatClock(2400))
+        assertEquals("1:00:00", formatClock(3600))
+        assertEquals("1:30:06", formatClock(5406))
     }
 }
