@@ -3,6 +3,7 @@ package app.theone.android.settings.backend
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.theone.android.meals.backend.MealSettings
+import app.theone.android.workout.templates.backend.DEFAULT_REST_SECONDS
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +24,18 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
     fun setVibrateOnRestEnd(enabled: Boolean) {
         viewModelScope.launch {
             runCatching { repository.setVibrateOnRestEnd(enabled) }
+                .onFailure { _settingsError.value = it.message }
+        }
+    }
+
+    /** Settings -> Workout -> Default rest timer (#93). */
+    val defaultRestSeconds: StateFlow<Int> = repository.observeDefaultRestSeconds()
+        .catch { e -> _settingsError.value = e.message }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DEFAULT_REST_SECONDS)
+
+    fun setDefaultRestSeconds(seconds: Int) {
+        viewModelScope.launch {
+            runCatching { repository.setDefaultRestSeconds(seconds) }
                 .onFailure { _settingsError.value = it.message }
         }
     }

@@ -88,13 +88,14 @@ fun WorkoutTemplate.toActiveExercises(newId: () -> String = { UUID.randomUUID().
  */
 fun StrengthSession.toActiveExercises(
     template: WorkoutTemplate?,
+    defaultRestSeconds: Int = DEFAULT_REST_SECONDS,
     newId: () -> String = { UUID.randomUUID().toString() }
 ): List<ActiveExercise> = exercises.map { exercise ->
     ActiveExercise(
         name = exercise.name,
         sets = List(exercise.sets.size) { ActiveSet() },
         previousSets = exercise.sets,
-        restSeconds = template?.exercises?.firstOrNull { it.name == exercise.name }?.restSeconds ?: DEFAULT_REST_SECONDS,
+        restSeconds = template?.exercises?.firstOrNull { it.name == exercise.name }?.restSeconds ?: defaultRestSeconds,
         instanceId = newId()
     )
 }

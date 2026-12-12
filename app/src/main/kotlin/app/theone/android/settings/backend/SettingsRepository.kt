@@ -12,6 +12,11 @@ interface SettingsRepository {
 
     suspend fun setVibrateOnRestEnd(enabled: Boolean)
 
+    /** Settings -> Workout -> Default rest timer (#93): rest for newly added exercises, 0 = Off. Defaults to 90 s. */
+    fun observeDefaultRestSeconds(): Flow<Int>
+
+    suspend fun setDefaultRestSeconds(seconds: Int)
+
     /** Whether a workout turns on Do Not Disturb (Priority only) while it runs (#65). Defaults to false. */
     fun observeDndDuringWorkout(): Flow<Boolean>
 

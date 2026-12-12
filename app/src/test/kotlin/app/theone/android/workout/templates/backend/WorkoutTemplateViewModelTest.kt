@@ -205,4 +205,12 @@ class WorkoutTemplateViewModelTest {
         viewModel.clearTemplateError()
         assertNull(viewModel.templateError.value)
     }
+
+    @Test
+    fun `new draft exercises get the default rest timer`() {
+        viewModel.setDraftExercises(listOf("Bench Press"), restSeconds = 180)
+        viewModel.setDraftExercises(listOf("Bench Press", "Squat"), restSeconds = 0)
+
+        assertEquals(listOf(180, 0), viewModel.draftExercises.value.map { it.restSeconds })
+    }
 }
