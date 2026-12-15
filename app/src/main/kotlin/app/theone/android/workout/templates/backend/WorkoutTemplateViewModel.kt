@@ -44,9 +44,10 @@ class WorkoutTemplateViewModel(
         _draftDescription.value = description
     }
 
-    fun setDraftExercises(names: List<String>) {
+    /** The picker's result; new exercises get [restSeconds] - Settings -> Workout -> Default rest timer (#93). */
+    fun setDraftExercises(names: List<String>, restSeconds: Int = DEFAULT_REST_SECONDS) {
         val existingByName = _draftExercises.value.associateBy { it.name }
-        _draftExercises.value = names.map { name -> existingByName[name] ?: TemplateExercise(name = name) }
+        _draftExercises.value = names.map { name -> existingByName[name] ?: TemplateExercise(name = name, restSeconds = restSeconds) }
     }
 
     fun removeDraftExercise(index: Int) {

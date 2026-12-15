@@ -3,6 +3,7 @@ package app.theone.android.workout.sessions.backend
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.theone.android.workout.templates.backend.DEFAULT_REST_SECONDS
 import app.theone.android.workout.templates.backend.WorkoutTemplate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -54,10 +55,10 @@ class StrengthViewModel(
 
     /**
      * Session detail's Repeat (#48): the same exercises, with this session's sets as Previous. With the
-     * [template] it was logged from (same name), Finish updates that template and its rest times carry over.
+     * [template] it was logged from (same name), Finish updates that template and its rest times carry over. Exercises the template doesn't have get [defaultRestSeconds] (#93).
      */
-    fun repeatSession(session: StrengthSession, template: WorkoutTemplate?) {
-        startSession(template?.id.orEmpty(), session.templateName, session.toActiveExercises(template))
+    fun repeatSession(session: StrengthSession, template: WorkoutTemplate?, defaultRestSeconds: Int = DEFAULT_REST_SECONDS) {
+        startSession(template?.id.orEmpty(), session.templateName, session.toActiveExercises(template, defaultRestSeconds))
     }
 
     private fun startSession(templateId: String, templateName: String, exercises: List<ActiveExercise>) {
@@ -81,10 +82,10 @@ class StrengthViewModel(
      * The exercise picker's result: exercises still selected stay (with their sets, in place,
      * duplicates included), newly picked names are appended, deselected ones are removed.
      */
-    fun setExercises(names: List<String>) {
+    fun setExercises(names: List<String>, restSeconds: Int = DEFAULT_REST_SECONDS) {
         val kept = currentExercises.value.filter { it.name in names }
         val keptNames = kept.map { it.name }.toSet()
-        updateExercises { kept + names.filterNot { it in keptNames }.map { ActiveExercise(name = it) } }
+        updateExercises { kept + names.filterNot { it in keptNames }.map { ActiveExercise(name = it, restSeconds = restSeconds) } }
     }
 
     fun updateSetReps(instanceId: String, setIndex: Int, text: String) {

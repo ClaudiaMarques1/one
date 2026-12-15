@@ -144,4 +144,17 @@ class SettingsViewModelTest {
         assertEquals(WeekStart.SUNDAY, WeekStart.fromLocale(java.util.Locale.US))
         assertEquals(WeekStart.MONDAY, WeekStart.fromLocale(java.util.Locale.UK))
     }
+
+    @Test
+    fun `defaultRestSeconds defaults to 90 and stores a new choice`() = runTest {
+        val repository = FakeSettingsRepository()
+        val viewModel = SettingsViewModel(repository)
+        backgroundScope.launch(mainDispatcherRule.testDispatcher) { viewModel.defaultRestSeconds.collect {} }
+        assertEquals(90, viewModel.defaultRestSeconds.value)
+
+        viewModel.setDefaultRestSeconds(0)
+
+        assertEquals(0, repository.storedDefaultRestSeconds)
+        assertEquals(0, viewModel.defaultRestSeconds.value)
+    }
 }

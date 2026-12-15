@@ -84,6 +84,8 @@ fun WorkoutScreen(
     val notes by strengthViewModel.notes.collectAsState()
     val vibrateOnRestEnd by settingsViewModel.vibrateOnRestEnd.collectAsState()
     val dndDuringWorkout by settingsViewModel.dndDuringWorkout.collectAsState()
+    // Settings -> Workout -> Default rest timer (#93): rest for exercises added from the picker.
+    val defaultRestSeconds by settingsViewModel.defaultRestSeconds.collectAsState()
     val workoutError by strengthViewModel.workoutError.collectAsState()
     val templateError by templateViewModel.templateError.collectAsState()
 
@@ -209,7 +211,7 @@ fun WorkoutScreen(
             alreadySelectedNames = draftExercises.map { it.name }.toSet(),
             onDismiss = { showPicker = false },
             onConfirm = { selected: List<Exercise> ->
-                templateViewModel.setDraftExercises(selected.map { it.name })
+                templateViewModel.setDraftExercises(selected.map { it.name }, defaultRestSeconds)
                 showPicker = false
             }
         )
@@ -220,7 +222,7 @@ fun WorkoutScreen(
             alreadySelectedNames = currentExercises.map { it.name }.toSet(),
             onDismiss = { showActiveWorkoutPicker = false },
             onConfirm = { selected: List<Exercise> ->
-                strengthViewModel.setExercises(selected.map { it.name })
+                strengthViewModel.setExercises(selected.map { it.name }, defaultRestSeconds)
                 showActiveWorkoutPicker = false
             }
         )
