@@ -54,7 +54,7 @@ class CourseRunViewModel(
     private var ticker: Job? = null
 
     fun start(courseId: String, prefs: CardioPrefs) {
-        val course = cardioCourse(courseId) ?: return
+        val course = cardioCourse(courseId)?.forGoal(prefs.stepGoal) ?: return
         startedAt = clock()
         _endDialogOpen.value = false
         _run.value = CourseRun(course, prefs.activity, prefs.lengthMinutes)
@@ -132,6 +132,7 @@ class CourseRunViewModel(
         startedAt = startedAt,
         durationSeconds = elapsedSeconds,
         distanceKm = (distanceKm * 100).roundToInt() / 100.0,
+        steps = if (course.steps != null) steps.roundToInt() else 0,
         kcal = kcal.roundToInt(),
         createdAt = clock()
     )

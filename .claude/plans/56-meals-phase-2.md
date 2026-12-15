@@ -1,5 +1,7 @@
 # Plan: #56 - Meals phase 2 (Today timeline view, 1b)
 
+**Status: done** - #56 closed. Kept as the record of decisions; the checklist and Next below are historical.
+
 Issue: https://github.com/ClaudiaMarques1/one/issues/56 (idea #12, phase 2 of 4)
 Branch: `feature/cmarques/56-meals-phase-2` from `develop` (`1778f98`, after #53 phase 1).
 Type: backend + front-facing. Builds on #53 (`.claude/plans/53-meals-phase-1.md`).

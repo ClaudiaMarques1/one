@@ -1,5 +1,7 @@
 # Plan: #78 - Training planner phase 3 (planned/missed in Calendar + day editor)
 
+**Status: done** - #78 closed. Kept as the record of decisions; the checklist and Next below are historical.
+
 Issue: https://github.com/ClaudiaMarques1/one/issues/78 (phase 3 of 4; card In Progress)
 Branch: `feature/cmarques/78-training-planner-phase-3` from `develop` (`6dd961c`, after #76 / PR #77).
 Type: backend + data + front-facing.

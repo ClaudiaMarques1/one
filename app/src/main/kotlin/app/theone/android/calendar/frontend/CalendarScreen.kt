@@ -688,20 +688,20 @@ private fun LegendRow(showCycle: Boolean = false) {
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // 5a legend, bottom-nav order, then the training plan's outlines (#78).
-        LegendItem(swatch = { Box(Modifier.size(12.dp).background(C.WorkoutTint, RoundedCornerShape(4.dp))) }, label = "Workout")
-        LegendItem(swatch = { Box(Modifier.size(12.dp).background(C.MealTint, RoundedCornerShape(4.dp))) }, label = "Meals")
-        LegendItem(swatch = { Box(Modifier.size(12.dp).background(C.DiaryTint, RoundedCornerShape(4.dp))) }, label = "Diary")
-        LegendItem(swatch = { DashedSwatch(C.WorkoutDot) }, label = "Planned")
-        LegendItem(swatch = { DashedSwatch(C.ChevronWeak) }, label = "Missed")
-        if (showCycle) {
-            LegendItem(swatch = { CyclePeriodSwatch() }, label = "Period")
-            LegendItem(swatch = { CyclePredictedSwatch() }, label = "Predicted")
-        }
+        // User's order (#108): Today, Workout, Planned, then the rest as before. `Missed` was dropped (#108) -
+        // missed days still get their grey dashed outline.
         LegendItem(
             swatch = { Box(Modifier.size(12.dp).border(2.dp, C.AccentSolid, RoundedCornerShape(4.dp))) },
             label = "Today"
         )
+        LegendItem(swatch = { Box(Modifier.size(12.dp).background(C.WorkoutTint, RoundedCornerShape(4.dp))) }, label = "Workout")
+        LegendItem(swatch = { DashedSwatch(C.WorkoutDot) }, label = "Planned")
+        LegendItem(swatch = { Box(Modifier.size(12.dp).background(C.MealTint, RoundedCornerShape(4.dp))) }, label = "Meals")
+        LegendItem(swatch = { Box(Modifier.size(12.dp).background(C.DiaryTint, RoundedCornerShape(4.dp))) }, label = "Diary")
+        if (showCycle) {
+            LegendItem(swatch = { CyclePeriodSwatch() }, label = "Period")
+            LegendItem(swatch = { CyclePredictedSwatch() }, label = "Predicted")
+        }
     }
     Text(
         text = "Tap a day to see what you logged or change what is planned",

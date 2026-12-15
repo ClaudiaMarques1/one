@@ -1,5 +1,7 @@
 # #48 Workout: Recent list + session detail (3a)
 
+**Status: done** - #48 closed. Kept as the record of decisions; the checklist and Next below are historical.
+
 Branch `feature/cmarques/48-recent-list` from develop `49cf97e` (after #65 / PR #67 merged). Issue #48 (card
 In Progress). Designs in `OneApp-designs/Workouts/recent/`:
 - `design_handoff_workout/README.md` - 1a "Recent workouts" rows (month in the date block, duration meta).

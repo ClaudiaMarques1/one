@@ -1,5 +1,7 @@
 # Plan: #76 - Training planner phase 2 (4a Routine sheet + Training this week card)
 
+**Status: done** - #76 closed. Kept as the record of decisions; the checklist and Next below are historical.
+
 Issue: https://github.com/ClaudiaMarques1/one/issues/76 (phase 2 of 4; card In Progress)
 Branch: `feature/cmarques/76-training-planner-phase-2` from `develop` (`8f47510`, after #74 / PR #75).
 Type: backend + data + front-facing.

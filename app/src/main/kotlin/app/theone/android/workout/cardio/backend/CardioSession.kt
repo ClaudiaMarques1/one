@@ -15,6 +15,8 @@ data class CardioSession(
     val startedAt: Long = 0,
     val durationSeconds: Int = 0,
     val distanceKm: Double = 0.0,
+    /** Estimated steps, saved for step courses (#108); 0 otherwise. */
+    val steps: Int = 0,
     val kcal: Int = 0,
     val avgHeartRate: Int? = null,
     val createdAt: Long = System.currentTimeMillis()
@@ -24,10 +26,14 @@ data class CardioSession(
 val CardioSession.activityLabel: String
     get() = CardioActivity.entries.firstOrNull { it.name == activity }?.label ?: activity
 
-/** `Treadmill · 32 min · 4.21 km` (`Jumping · 25 min`: no distance) - Calendar and Workout -> Recent. */
+/**
+ * `Treadmill · 32 min · 4.21 km` (`Jumping · 25 min`: no distance; `· 10,050 steps` added for a step course)
+ * - Calendar and Workout -> Recent.
+ */
 fun CardioSession.summary(): String {
     val minutes = (durationSeconds + 30) / 60
     val km = String.format(java.util.Locale.US, "%.2f", distanceKm)
     val hasDistance = CardioActivity.entries.firstOrNull { it.name == activity }?.hasDistance ?: true
-    return if (hasDistance) "$activityLabel · $minutes min · $km km" else "$activityLabel · $minutes min"
+    val base = if (hasDistance) "$activityLabel · $minutes min · $km km" else "$activityLabel · $minutes min"
+    return if (steps > 0) "$base · ${formatSteps(steps)} steps" else base
 }

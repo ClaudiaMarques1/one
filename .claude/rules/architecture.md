@@ -41,7 +41,7 @@ file imports a Firebase class (screens get the signed-in user as `auth/backend/U
 
 Composables render; ViewModels own state. No Firestore-shaped logic in `@Composable` functions.
 ViewModels expose `stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), <empty>)`.
-Reference: `diary/journal/backend/DiaryViewModel.kt:12,16-18` (default-arg repository injection + `stateIn`).
+Reference: `diary/journal/backend/DiaryViewModel.kt:20-31` (default-arg repository injection + `stateIn`).
 `Color(0x...)` literals live only in `ui/theme/`; screens use `MaterialTheme.colorScheme` roles
 (in `SectionTheme`, `primary` is the section accent), else a named val from `ui/theme/Color.kt`.
 Dates: `java.time` only (desugaring on for minSdk 24). Store ISO `yyyy-MM-dd` keys - they sort as
@@ -49,9 +49,9 @@ text (`FirestoreDiaryRepository` `orderBy("date")`); show numeric dates via `ui/
 
 ## The Error Pattern
 
-Reference: `auth/backend/AuthViewModel.kt:33-34` (`_authError: MutableStateFlow<String?>` exposed as
+Reference: `auth/backend/AuthViewModel.kt:38-39` (`_authError: MutableStateFlow<String?>` exposed as
 `authError: StateFlow<String?>`) with mutations in `signInWithEmail`/`signUpWithEmail`
-(`:46-49`, `:55-58`) wrapped in `runCatching { }.onFailure { }`. New ViewModels that need error
+(`:49-54`, `:58-63`) wrapped in `runCatching { }.onFailure { }`. New ViewModels that need error
 state follow this shape — field named `_<domain>Error`, `runCatching` around the failable call.
 If the call already returns a `Result`, chain `.onFailure { }` on it directly (`signInWithGoogle`).
 

@@ -23,19 +23,20 @@ fun shoppingRange(weekDays: List<LocalDate>, today: LocalDate): Pair<LocalDate, 
 }
 
 /**
- * The 1e list: every planned meal that came from a recipe adds that recipe's ingredients for one
- * portion (quantity / portions). Same name (any case) + unit + aisle are summed. Groups follow
+ * The 1e list: every planned meal that came from a recipe adds that recipe's ingredients for its servings
+ * (quantity / portions x servings, #88; older meals count as one). Same name (any case) + unit + aisle are summed. Groups follow
  * [AISLES]; own items go under Other. Meals whose recipe was deleted add nothing.
  */
 fun buildShoppingList(meals: List<PlannedMeal>, recipes: List<Recipe>, state: ShoppingState): List<ShoppingGroup> {
     val byId = recipes.associateBy { it.id }
     val totals = linkedMapOf<String, ShoppingItem>()
-    meals.mapNotNull { meal -> byId[meal.recipeId].takeIf { meal.recipeId.isNotEmpty() } }.forEach { recipe ->
+    meals.forEach { meal ->
+        val recipe = byId[meal.recipeId]?.takeIf { meal.recipeId.isNotEmpty() } ?: return@forEach
         val portions = recipe.portions.coerceAtLeast(1)
         recipe.ingredients.filter { it.name.isNotBlank() }.forEach { ingredient ->
             val aisle = ingredient.aisle.takeIf { it in AISLES } ?: OTHER_AISLE
             val key = shoppingKey(ingredient.name, ingredient.unit, aisle)
-            val perPortion = ingredient.qty / portions
+            val perPortion = ingredient.qty / portions * meal.servings
             val current = totals[key]
             totals[key] = current?.copy(qty = current.qty + perPortion)
                 ?: ShoppingItem(key, ingredient.name.trim(), perPortion, ingredient.unit.trim(), aisle, checked = key in state.checked)

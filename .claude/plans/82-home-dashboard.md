@@ -1,5 +1,7 @@
 # Plan: #82 - Home dashboard redesign, phase 1 (section snapshots)
 
+**Status: done** - #82 closed. Kept as the record of decisions; the checklist and Next below are historical.
+
 Issue: https://github.com/ClaudiaMarques1/one/issues/82 (card In Progress)
 Branch: `feature/cmarques/82-home-dashboard` from `develop` (`dfdab8c`, after #80 / PR #81).
 Type: front-facing + backend + data (water and habit writes go through the existing Meals / Goals repositories).

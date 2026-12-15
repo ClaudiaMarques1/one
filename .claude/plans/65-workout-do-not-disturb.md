@@ -1,5 +1,7 @@
 # #65 Workout: Do Not Disturb during a workout
 
+**Status: done** - #65 closed. Kept as the record of decisions; the checklist and Next below are historical.
+
 Branch `feature/cmarques/65-workout-do-not-disturb` from develop `16f0478` (after #64 / PR #66 merged).
 Issue #65 (card In Progress).
 

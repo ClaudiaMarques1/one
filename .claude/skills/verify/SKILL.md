@@ -63,8 +63,7 @@ only through `scripts/ui.sh` (`dump`, `has`, `tap`, `tap-last` for bottom-nav la
 
 ## What NOT to do
 
-- Don't tick Manual items because the QA pass passed - the user's own pass is what ticks them.
-
-- Don't tick Manual items, and don't tick an Automated item whose check didn't run or failed.
+- Don't tick Manual items (the QA pass passing doesn't count - the user's own pass ticks them), and don't tick
+  an Automated item whose check didn't run or failed.
 - Don't merge, or run `gh pr merge` - the user reviews on GitHub first.
 - Don't edit any part of the issue body other than the checkbox characters.
