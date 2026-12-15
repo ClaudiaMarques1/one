@@ -17,11 +17,11 @@ class CardioViewModelTest {
     private val viewModel by lazy { CardioViewModel(settings, FakeCardioRepository()) }
 
     @Test
-    fun `lists all seven courses for the saved activity`() = runTest {
+    fun `lists the seven courses and the Steps course for the saved activity`() = runTest {
         backgroundScope.launch(mainDispatcherRule.testDispatcher) { viewModel.list.collect {} }
         val state = viewModel.list.value
-        assertEquals(7, state.rows.size)
-        assertEquals("TREADMILL · 7", state.heading)
+        assertEquals(8, state.rows.size)
+        assertEquals("TREADMILL · 8", state.heading)
         assertEquals("30 min · 10 × 1 min hard", state.rows.first { it.course.id == "i11" }.meta)
     }
 
@@ -76,5 +76,27 @@ class CardioViewModelTest {
         viewModel.selectActivity(CardioActivity.JUMPING)
         assertEquals(listOf("i11", "i12", "i14"), viewModel.list.value.rows.map { it.course.id })
         assertEquals("JUMPING · 3", viewModel.list.value.heading)
+    }
+
+    @Test
+    fun `the Steps detail uses the saved goal, which the field and buttons change within range`() = runTest {
+        backgroundScope.launch(mainDispatcherRule.testDispatcher) { viewModel.list.collect {} }
+
+        val detail = viewModel.detail("steps", settings.storedCardioPrefs)!!
+        assertEquals(10_000, detail.stepGoal)
+        assertEquals("10,000 steps", detail.course.name)
+        assertEquals(null, viewModel.detail("k5", settings.storedCardioPrefs)!!.stepGoal)
+
+        viewModel.setStepGoal(12_500)
+        assertEquals(12_500, settings.storedCardioPrefs.stepGoal)
+        viewModel.setStepGoal(30_000) // out of range: not saved
+        viewModel.setStepGoal(800)
+        assertEquals(12_500, settings.storedCardioPrefs.stepGoal)
+
+        viewModel.raiseStepGoal()
+        assertEquals(13_500, settings.storedCardioPrefs.stepGoal)
+        repeat(20) { viewModel.lowerStepGoal() }
+        assertEquals(5_000, settings.storedCardioPrefs.stepGoal)
+        assertEquals("5,000 steps", viewModel.detail("steps", settings.storedCardioPrefs)!!.course.name)
     }
 }

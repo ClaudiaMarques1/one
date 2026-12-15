@@ -384,7 +384,7 @@ private fun AdjustRow(
                 AdjustPill(Icons.Filled.MoreTime, "+2 min cool-down", enabled = run.canAddCoolDownMinutes, onClick = onAddCoolDownMinutes)
             } else {
                 // 5K / 10K can't be lengthened by time, so +5 min isn't offered there.
-                if (!run.course.isDistance) {
+                if (!run.course.hasGoal) {
                     AdjustPill(Icons.Filled.MoreTime, "+5 min", enabled = run.canAddFiveMinutes, onClick = onAddFiveMinutes)
                 }
                 AdjustPill(Icons.Filled.AcUnit, "Cool down now", enabled = run.canCoolDownNow, onClick = onCoolDownNow)

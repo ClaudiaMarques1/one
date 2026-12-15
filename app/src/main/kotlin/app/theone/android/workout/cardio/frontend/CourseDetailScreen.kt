@@ -37,7 +37,10 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,6 +63,7 @@ import app.theone.android.workout.cardio.backend.CourseDetail
 import app.theone.android.workout.cardio.backend.CourseStep
 import app.theone.android.workout.cardio.backend.Scene
 import app.theone.android.workout.cardio.backend.formatClock
+import app.theone.android.workout.cardio.backend.isValidStepGoal
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -74,8 +78,16 @@ fun CourseDetailScreen(
     onEndMessageShown: () -> Unit,
     onBack: () -> Unit,
     onSelectScene: (Scene) -> Unit,
-    onStart: () -> Unit
+    // Steps course (#108): the typed goal - saved while valid - and the − / + buttons. Start gets the goal on screen.
+    onStepGoalChange: (Int) -> Unit = {},
+    onLowerStepGoal: () -> Unit = {},
+    onRaiseStepGoal: () -> Unit = {},
+    onStart: (stepGoal: Int?) -> Unit
 ) {
+    // What's typed, reset whenever the saved goal changes (− / +, or a valid number saved).
+    var goalText by remember(detail?.stepGoal) { mutableStateOf(detail?.stepGoal?.toString().orEmpty()) }
+    val typedGoal = goalText.toIntOrNull()
+    val goalValid = detail?.stepGoal == null || (typedGoal != null && isValidStepGoal(typedGoal))
     val snackbar = remember { SnackbarHostState() }
     // After a course ends: `Saved to Calendar · Today` / `Course ended · not saved`, at the top, 3 s.
     LaunchedEffect(endMessage) {
@@ -118,6 +130,18 @@ fun CourseDetailScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     TitleBlock(detail)
+                    if (detail.stepGoal != null) {
+                        StepGoalCard(
+                            text = goalText,
+                            valid = goalValid,
+                            onTextChange = { typed ->
+                                goalText = typed
+                                typed.toIntOrNull()?.let(onStepGoalChange)
+                            },
+                            onLower = onLowerStepGoal,
+                            onRaise = onRaiseStepGoal
+                        )
+                    }
                     ProfileCard(detail)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         StatTile("Duration", detail.stats.duration, Modifier.weight(1f))
@@ -147,7 +171,8 @@ fun CourseDetailScreen(
                 }
                 HorizontalDivider(color = WarmDivider)
                 Button(
-                    onClick = onStart,
+                    onClick = { onStart(typedGoal.takeIf { detail.stepGoal != null }) },
+                    enabled = goalValid,
                     shape = RoundedCornerShape(26.dp),
                     contentPadding = PaddingValues(horizontal = 24.dp),
                     modifier = Modifier

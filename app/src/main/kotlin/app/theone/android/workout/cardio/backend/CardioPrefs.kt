@@ -7,5 +7,7 @@ enum class Scene(val label: String) { COAST("Coast"), FOREST("Forest"), DESERT("
 data class CardioPrefs(
     val activity: CardioActivity = CardioActivity.TREADMILL,
     val lengthMinutes: Int = DEFAULT_LENGTH_MINUTES,
-    val scene: Scene = Scene.COAST
+    val scene: Scene = Scene.COAST,
+    /** The Steps course's goal (#108), 5,000 - 25,000. */
+    val stepGoal: Int = DEFAULT_STEP_GOAL
 )
