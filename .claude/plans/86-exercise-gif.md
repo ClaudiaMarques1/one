@@ -29,9 +29,9 @@ Branch `feature/cmarques/86-exercise-gif` (from `develop` at 0c51d3c, 2026-12-15
 - [x] Backend: name -> gifUrl lookup + unit test (`ExerciseMediaTest`, 4)
 - [x] Frontend: dialog; tappable name in `ExerciseCardHeader`
 - [x] test lint assembleDebug green; emulator QA (below); screenshots `docs/screenshots/86-exercise-gif/`
-- [ ] Issue: replace Manual step 4 (no custom exercises exist - names only come from the picker) with
+- [x] Issue: replace Manual step 4 (no custom exercises exist - names only come from the picker) with
       "the rest chip and ⋮ menu still open their own sheet / menu, not the demo"
-- [ ] Commit, push, PR; /verify ticks Automated + comment; screenshots comment
+- [x] Commit, push, PR #116; /verify ticked Automated + comment; screenshots comment
 - [ ] Merge only after Gym visual's permission + the user's "merge"
 
 ## QA pass (2026-12-15, "legs" template, discarded after)
@@ -44,5 +44,5 @@ Branch `feature/cmarques/86-exercise-gif` (from `develop` at 0c51d3c, 2026-12-15
 
 ## Next
 
-Outward batch (user confirms): issue step 4 text, commit + push, PR to develop (merge blocked on Gym
-visual's permission), /verify ticks + comment, screenshots comment.
+PR #116 open. Waiting for: CI (user reports it), the user's Manual ticks on #86, Gym visual's
+permission, then "merge". After merge: card -> Done (it moves itself).
