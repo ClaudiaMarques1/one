@@ -107,4 +107,14 @@ class ShoppingListTest {
         assertNull(recipeFromDraft("", " ", "4", "", "520", "", "", "", emptyList(), 7))
         assertNull(recipeFromDraft("", "Chilli", "4", "x", "520", "", "", "", emptyList(), 7))
     }
+
+    @Test
+    fun `a meal's servings scale its ingredients (#88)`() {
+        val meals = listOf(planned("chilli").copy(servings = 2.0), planned("omelette").copy(servings = 0.5))
+        val items = buildShoppingList(meals, listOf(chilli, omelette), ShoppingState()).flatMap { it.items }.associateBy { it.name }
+
+        assertEquals(250.0, items.getValue("Beef mince").qty, 0.001) // 2 servings of 4 portions
+        assertEquals(1.5, items.getValue("eggs").qty, 0.001)
+        assertEquals(1.25, items.getValue("Onion").qty, 0.001) // 2 x 0.5 + 0.5 x 0.5
+    }
 }

@@ -60,8 +60,10 @@ data class PlannedMeal(
     val carbsG: Int = 0,
     val fatG: Int = 0,
     val eaten: Boolean = false,
-    /** Set when the meal came from an owned recipe (one portion); feeds the shopping list. */
+    /** Set when the meal came from an owned recipe; feeds the shopping list. */
     val recipeId: String = "",
+    /** Portions of that recipe (#88); kcal and macros above are already scaled. Older meals read as 1. */
+    val servings: Double = 1.0,
     val createdAt: Long = System.currentTimeMillis()
 )
 

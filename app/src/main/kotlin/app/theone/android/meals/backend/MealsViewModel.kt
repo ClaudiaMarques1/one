@@ -118,9 +118,10 @@ class MealsViewModel(
 
     /**
      * Adds picks from the Add sheet's Favourites and Recipes tabs to [slot] as planned (not eaten), in
-     * one write. A recipe adds one portion and keeps its id, so the shopping list can use its ingredients.
+     * one write. A recipe adds its [servings] (default 1, #88) and keeps its id, so the shopping list can use its
+     * ingredients.
      */
-    fun addPicks(slot: MealSlot, favourites: List<FavouriteMeal>, recipes: List<Recipe>) {
+    fun addPicks(slot: MealSlot, favourites: List<FavouriteMeal>, recipes: List<Recipe>, servings: Map<String, Double> = emptyMap()) {
         val dateKey = date.value
         val meals = favourites.map {
             PlannedMeal(
@@ -132,18 +133,7 @@ class MealsViewModel(
                 carbsG = it.carbsG,
                 fatG = it.fatG
             )
-        } + recipes.map {
-            PlannedMeal(
-                date = dateKey,
-                slot = slot.name,
-                name = it.name,
-                kcal = it.kcal,
-                proteinG = it.proteinG,
-                carbsG = it.carbsG,
-                fatG = it.fatG,
-                recipeId = it.id
-            )
-        }
+        } + recipes.map { it.toPlannedMeal(dateKey, slot, servings[it.id] ?: DEFAULT_SERVINGS) }
         if (meals.isEmpty()) return
         launchCatching { repository.addMeals(meals) }
     }

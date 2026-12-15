@@ -113,8 +113,8 @@ fun MealsScreen(
             slot = slot,
             favourites = favourites,
             recipes = recipes,
-            onAddPicks = { pickedFavourites, pickedRecipes ->
-                viewModel.addPicks(slot, pickedFavourites, pickedRecipes)
+            onAddPicks = { pickedFavourites, pickedRecipes, servings ->
+                viewModel.addPicks(slot, pickedFavourites, pickedRecipes, servings)
                 addingTo = null
             },
             onAddNew = { meal ->
