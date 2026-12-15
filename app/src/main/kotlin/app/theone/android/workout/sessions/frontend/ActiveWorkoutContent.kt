@@ -58,6 +58,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -78,6 +79,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.theone.android.exercise.backend.ExerciseCatalogLoader
+import app.theone.android.exercise.backend.gifUrlFor
+import app.theone.android.exercise.backend.gifUrlsByName
+import app.theone.android.exercise.frontend.ExerciseDemoDialog
 import app.theone.android.ui.dashedBorder
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.DeleteRed
@@ -117,7 +122,9 @@ import app.theone.android.workout.sessions.backend.isRestCountdownTick
 import app.theone.android.workout.sessions.backend.remainingSeconds
 import app.theone.android.workout.sessions.backend.restOptionsSeconds
 import app.theone.android.workout.sessions.backend.totalSetCount
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 // 1c in the workout redesign handoff. Renders StrengthViewModel's active workout; every change goes
 // back through the callbacks, keyed by ActiveExercise.instanceId.
@@ -156,6 +163,11 @@ fun ActiveWorkoutContent(
     var showFinishDialog by rememberSaveable { mutableStateOf(false) }
     val displayed = exercises.inDisplayOrder()
     val listState = rememberLazyListState()
+    // Catalog GIFs for tapping an exercise's name (#86) - read once per workout, off the main thread.
+    val catalogContext = LocalContext.current
+    val gifUrls by produceState(emptyMap<String, String>()) {
+        value = withContext(Dispatchers.IO) { ExerciseCatalogLoader.load(catalogContext).gifUrlsByName() }
+    }
     // A finished exercise moves up (#64). The list otherwise holds on to the first visible card, which
     // leaves the moved card cut off above; when already at the top, stay at the top instead.
     val order = displayed.map { it.instanceId }
@@ -199,6 +211,7 @@ fun ActiveWorkoutContent(
                     ExerciseCard(
                         modifier = Modifier.animateItem(),
                         exercise = exercise,
+                        gifUrl = gifUrls.gifUrlFor(exercise.name),
                         onRepsChange = { setIndex, text -> onRepsChange(exercise.instanceId, setIndex, text) },
                         onWeightChange = { setIndex, text -> onWeightChange(exercise.instanceId, setIndex, text) },
                         onToggleSetDone = { onToggleSetDone(exercise.instanceId, it) },
@@ -349,6 +362,7 @@ private fun ElapsedText(startTimeMillis: Long) {
 @Composable
 private fun ExerciseCard(
     exercise: ActiveExercise,
+    gifUrl: String?,
     onRepsChange: (Int, String) -> Unit,
     onWeightChange: (Int, String) -> Unit,
     onToggleSetDone: (Int) -> Unit,
@@ -369,6 +383,7 @@ private fun ExerciseCard(
     ) {
         ExerciseCardHeader(
             name = exercise.name,
+            gifUrl = gifUrl,
             restSeconds = exercise.restSeconds,
             onRestClick = onRestClick,
             onDuplicate = onDuplicate,
@@ -434,12 +449,17 @@ internal fun SetTable(
 @Composable
 private fun ExerciseCardHeader(
     name: String,
+    gifUrl: String?,
     restSeconds: Int,
     onRestClick: () -> Unit,
     onDuplicate: () -> Unit,
     onRemove: () -> Unit
 ) {
     var menuOpen by remember { mutableStateOf(false) }
+    var showDemo by rememberSaveable { mutableStateOf(false) }
+    if (showDemo && gifUrl != null) {
+        ExerciseDemoDialog(name = name, gifUrl = gifUrl, onDismiss = { showDemo = false })
+    }
     Row(
         modifier = Modifier.padding(start = 8.dp, end = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -452,7 +472,16 @@ private fun ExerciseCardHeader(
             color = WorkoutInk,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier
+                .weight(1f)
+                // A catalog exercise opens its demo GIF (#86); one outside the catalog stays plain text.
+                .then(
+                    if (gifUrl != null) {
+                        Modifier.clickable(onClickLabel = "Show how it's done") { showDemo = true }
+                    } else {
+                        Modifier
+                    }
+                )
         )
         Row(
             modifier = Modifier
