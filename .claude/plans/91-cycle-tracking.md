@@ -1,8 +1,6 @@
 # #91 Journal: optional cycle tracking
 
-## Merged 2026-12-12
-
-PR #109 merged into `develop` on the user's go-ahead (CI green, every #91 item ticked); #91 closed, card Done.
+**Status: done** - #91 closed. Kept as the record of decisions; the checklist and Next below are historical.
 
 Branch `feature/cmarques/91-cycle-tracking` (from `develop` at 94919f3, 2026-12-12). Issue #91.
 Handover: `OneApp-designs/Diary/design_handoff_cycle_tracking/` (README + `Home Redesign.dc.html` 1e/1f,
