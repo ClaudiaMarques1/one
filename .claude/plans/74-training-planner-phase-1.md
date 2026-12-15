@@ -1,5 +1,7 @@
 # Plan: #74 - Training planner phase 1 (routine data + schedule builder)
 
+**Status: done** - #74 closed. Kept as the record of decisions; the checklist and Next below are historical.
+
 Issue: https://github.com/ClaudiaMarques1/one/issues/74 (phase 1 of 4; card In Progress)
 Branch: `feature/cmarques/74-training-planner-phase-1` from `develop` (`5c2a3b7`, after #72 / PR #73).
 Type: backend + data. No UI.

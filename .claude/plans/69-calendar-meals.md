@@ -1,5 +1,7 @@
 # #69 Calendar: 5a month view with Meals
 
+**Status: done** - #69 closed. Kept as the record of decisions; the checklist and Next below are historical.
+
 Branch `feature/cmarques/69-calendar-meals` from develop `e830f44` (after #48 / PR #68). Enhancement ticket #69
 (card In Progress), converted from the "Adding meals to Calendar" idea card on 2026-11-24.
 

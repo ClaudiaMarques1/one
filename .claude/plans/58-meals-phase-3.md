@@ -1,5 +1,7 @@
 # Plan: #58 - Meals phase 3 (Week plan, 1d)
 
+**Status: done** - #58 closed. Kept as the record of decisions; the checklist and Next below are historical.
+
 Issue: https://github.com/ClaudiaMarques1/one/issues/58 (idea #12, phase 3 of 4)
 Branch: `feature/cmarques/58-meals-phase-3` from `develop` (`2909e71`, after #56 phase 2).
 Type: backend + data + front-facing. Builds on #53 / #56 (`.claude/plans/53-…`, `56-…`).

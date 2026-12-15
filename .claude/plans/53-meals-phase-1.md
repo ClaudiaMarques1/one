@@ -1,5 +1,7 @@
 # Plan: #53 - Meals phase 1 (Today checklist, Add meal, water, targets)
 
+**Status: done** - #53 closed. Kept as the record of decisions; the checklist and Next below are historical.
+
 Issue: https://github.com/ClaudiaMarques1/one/issues/53 (idea #12, phase 1 of 4)
 Branch: `feature/cmarques/53-meals-phase-1` from `develop` (`1462faf`, after #51 dark mode).
 Type: backend + data + front-facing.

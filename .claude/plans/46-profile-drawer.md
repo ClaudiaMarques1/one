@@ -1,5 +1,7 @@
 # Plan: #46 - Home redesign, profile drawer, Account details, Settings
 
+**Status: done** - #46 closed. Kept as the record of decisions; the checklist and Next below are historical.
+
 Branch: `feature/cmarques/46-profile-drawer` (from `develop` at `4beb5f1`, after PR #42 merged).
 Issue #46 (idea #11), card In Progress on board "one".
 Handover: `~/Downloads/OneApp-designs/Home/design_handoff_home/` (`README.md` spec,

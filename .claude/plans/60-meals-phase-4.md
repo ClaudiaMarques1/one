@@ -1,5 +1,7 @@
 # Plan: #60 - Meals phase 4 (Recipes - Owned - and Shopping list)
 
+**Status: done** - #60 closed. Kept as the record of decisions; the checklist and Next below are historical.
+
 Issue: https://github.com/ClaudiaMarques1/one/issues/60 (idea #12, phase 4 of 4)
 Branch: `feature/cmarques/60-meals-phase-4` from `develop` (`6619d88`, after #58 phase 3).
 Type: backend + data + front-facing. Builds on #53 / #56 / #58.
