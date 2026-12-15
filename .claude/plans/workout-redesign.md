@@ -1,5 +1,7 @@
 # Plan: Workout section redesign
 
+**Status: done** - #43 closed (PR #42 merged). Kept as the record of decisions; the checklist and Next below are historical.
+
 Branch: `feat/workout-redesign` (from `develop` at `49d9b79`). Issue #43 (In Progress on project board "one").
 Handover: `~/Downloads/OneApp-designs/Workouts/design_handoff_workout/` (`README.md` is the
 spec; `Workout Redesign.dc.html` is the interactive reference). Outside the repo - `/add-dir` it.

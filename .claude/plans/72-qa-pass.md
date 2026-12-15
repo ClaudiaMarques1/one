@@ -1,5 +1,7 @@
 # #72 Automatic QA pass in /verify
 
+**Status: done** - #72 closed. Kept as the record of decisions; the checklist and Next below are historical.
+
 Branch `feature/cmarques/72-qa-pass` from develop `52958eb` (after #69 / PR #70). Enhancement ticket #72 (card
 In Progress), converted from the "Automatic QA pass" idea card on 2026-11-24. No design - tooling only.
 

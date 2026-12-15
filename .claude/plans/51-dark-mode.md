@@ -1,5 +1,7 @@
 # Plan: #51 - dark / light mode toggle (+ dark mode for every section)
 
+**Status: done** - #51 closed. Kept as the record of decisions; the checklist and Next below are historical.
+
 Issue: https://github.com/ClaudiaMarques1/one/issues/51 (idea #3, follows #46 profile drawer + Settings)
 Branch: `feature/cmarques/51-dark-mode` from `develop` (`8eabe71`).
 Type: backend + front-facing (see `rules/test-execution.md`).

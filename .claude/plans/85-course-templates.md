@@ -1,5 +1,7 @@
 # #85 Cardio courses (course templates)
 
+**Status: done** - #85 closed. Kept as the record of decisions; the checklist and Next below are historical.
+
 ## Merged 2026-12-12
 
 PR #107 merged into `develop` on the user's go-ahead (CI green); #85 closed, card Done. Merged without

@@ -1,5 +1,7 @@
 # Plan: #62 - Settings split into sections (Appearance, Workout, Meals)
 
+**Status: done** - #62 closed. Kept as the record of decisions; the checklist and Next below are historical.
+
 Issue: https://github.com/ClaudiaMarques1/one/issues/62 (requested 2026-11-22 during Meals phase 4)
 Branch: `feature/cmarques/62-settings-sections` from `develop` (`1b62362`, after #60).
 Type: front-facing (Settings screens, navigation). No storage change.

@@ -1,5 +1,7 @@
 # #91 Journal: optional cycle tracking
 
+**Status: done** - #91 closed. Kept as the record of decisions; the checklist and Next below are historical.
+
 Branch `feature/cmarques/91-cycle-tracking` (from `develop` at 94919f3, 2026-12-12). Issue #91.
 Handover: `OneApp-designs/Diary/design_handoff_cycle_tracking/` (README + `Home Redesign.dc.html` 1e/1f,
 `Diary Journal Redesign.dc.html` 4b, `Calendar Redesign.dc.html` 6a / 6a dark), 2026-12-12.

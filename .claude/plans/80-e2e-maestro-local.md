@@ -1,5 +1,7 @@
 # Plan: #80 - E2E: Maestro smoke flows against the Firebase emulators (local)
 
+**Status: done** - #80 closed. Kept as the record of decisions; the checklist and Next below are historical.
+
 Issue: https://github.com/ClaudiaMarques1/one/issues/80 (ticket 1 of 2; card In Progress)
 Branch: `feature/cmarques/80-e2e-maestro-local` from `develop` (`06dd2c9`, after #78 / PR #79).
 Type: build / tooling + platform (debug-only emulator switch + debug-only network config).

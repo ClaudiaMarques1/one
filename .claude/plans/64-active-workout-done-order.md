@@ -1,5 +1,7 @@
 # #64 Active workout: move an exercise up once a set is ticked and its rest ends
 
+**Status: done** - #64 closed. Kept as the record of decisions; the checklist and Next below are historical.
+
 Branch `feature/cmarques/64-active-workout-done-order` from develop `99eff84`. Issue #64 (card In Progress).
 #65 (Do Not Disturb) is also In Progress, at the user's request - it gets its own branch after this one.
 

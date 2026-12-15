@@ -1,5 +1,7 @@
 # Plan: #37 - make every feature unit-testable and checked in CI
 
+**Status: done** - #37 closed. Kept as the record of decisions; the checklist and Next below are historical.
+
 Branch: `feature/cmarques/37-testing-environment`, built on `chore/feature-package-structure`
 (PR #38 -> develop: restructure + Diary/Goal groundwork). Remaining #37 work continues here.
 Issue: https://github.com/ClaudiaMarques1/one/issues/37 (Phase 1 checkboxes not yet ticked there).
@@ -60,7 +62,7 @@ Issue: https://github.com/ClaudiaMarques1/one/issues/37 (Phase 1 checkboxes not 
 
 - [ ] Process rule: never merge unless `gh pr checks` is green; feature PRs include ViewModel tests with fakes
 - [x] `test-execution.md`: "no seam for a fake" replaced with the interface + fake pattern
-- [ ] `architecture.md`: interface + `Firestore*` pattern; stale uid-lookup bullet (now
+- [x] `architecture.md`: interface + `Firestore*` pattern; stale uid-lookup bullet (now
       `FirebaseModule.userCollection`); stale "no `runTransaction` exists" bullet
       (`StrengthRepository.addSessionAndUpdateTemplate` uses one)
 - [x] README Status section: "no seam for a fake" line updated (its "No CI pipeline" line is also stale)
