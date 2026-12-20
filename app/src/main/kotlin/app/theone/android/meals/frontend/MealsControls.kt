@@ -66,7 +66,7 @@ internal fun MealsTabRow(labels: List<String>, selected: Int, onSelect: (Int) ->
                     )
                 }
             }
-            GuideInfoButton(GuideSection.MEALS)
+            GuideInfoButton(if (selected == 0) GuideSection.FOOD_DIARY else GuideSection.RECIPES)
         }
         Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(WarmCardBorder))
     }

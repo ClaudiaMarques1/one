@@ -7,9 +7,17 @@ import org.junit.Test
 
 class SectionGuidesTest {
     @Test
-    fun `support lists the five sections in order`() {
+    fun `support lists one guide per tab, in bottom-bar order`() {
         assertEquals(
-            listOf(GuideSection.CALENDAR, GuideSection.WORKOUT, GuideSection.MEALS, GuideSection.DIARY, GuideSection.GOALS),
+            listOf(
+                GuideSection.CALENDAR,
+                GuideSection.STRENGTH,
+                GuideSection.CARDIO,
+                GuideSection.FOOD_DIARY,
+                GuideSection.RECIPES,
+                GuideSection.DIARY,
+                GuideSection.GOALS
+            ),
             sectionGuides.map { it.section }
         )
     }
@@ -30,13 +38,21 @@ class SectionGuidesTest {
 
     @Test
     fun `cycle tracking changes nothing for a guide without a cycle step`() {
-        val workout = sectionGuide(GuideSection.WORKOUT)
-        assertEquals(workout.visibleSteps(cycleTrackingOn = false), workout.visibleSteps(cycleTrackingOn = true))
+        val strength = sectionGuide(GuideSection.STRENGTH)
+        assertEquals(strength.visibleSteps(cycleTrackingOn = false), strength.visibleSteps(cycleTrackingOn = true))
     }
 
     @Test
     fun `the diary and goals guides are separate`() {
         assertEquals(R.string.guide_diary_title, sectionGuide(GuideSection.DIARY).title)
         assertEquals(R.string.guide_goals_title, sectionGuide(GuideSection.GOALS).title)
+    }
+
+    @Test
+    fun `workout and meals have a guide for each tab`() {
+        assertEquals(R.string.guide_strength_title, sectionGuide(GuideSection.STRENGTH).title)
+        assertEquals(R.string.guide_cardio_title, sectionGuide(GuideSection.CARDIO).title)
+        assertEquals(R.string.guide_food_title, sectionGuide(GuideSection.FOOD_DIARY).title)
+        assertEquals(R.string.guide_recipes_title, sectionGuide(GuideSection.RECIPES).title)
     }
 }

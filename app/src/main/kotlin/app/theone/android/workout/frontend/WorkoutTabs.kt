@@ -68,7 +68,7 @@ fun WorkoutTabRow(selected: WorkoutTab, onSelect: (WorkoutTab) -> Unit) {
                     )
                 }
             }
-            GuideInfoButton(GuideSection.WORKOUT)
+            GuideInfoButton(if (selected == WorkoutTab.STRENGTH) GuideSection.STRENGTH else GuideSection.CARDIO)
         }
         Box(
             modifier = Modifier

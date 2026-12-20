@@ -15,6 +15,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.FitnessCenter
@@ -61,8 +63,10 @@ import app.theone.android.ui.theme.WarmOnSurface
 val GuideSection.icon: ImageVector
     get() = when (this) {
         GuideSection.CALENDAR -> Icons.Outlined.CalendarMonth
-        GuideSection.WORKOUT -> Icons.Outlined.FitnessCenter
-        GuideSection.MEALS -> Icons.Outlined.Restaurant
+        GuideSection.STRENGTH -> Icons.Outlined.FitnessCenter
+        GuideSection.CARDIO -> Icons.AutoMirrored.Outlined.DirectionsRun
+        GuideSection.FOOD_DIARY -> Icons.Outlined.Restaurant
+        GuideSection.RECIPES -> Icons.AutoMirrored.Outlined.MenuBook
         GuideSection.DIARY -> Icons.Outlined.Book
         GuideSection.GOALS -> Icons.Outlined.Flag
     }

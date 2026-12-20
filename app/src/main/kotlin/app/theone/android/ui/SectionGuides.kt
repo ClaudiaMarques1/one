@@ -6,7 +6,8 @@ import app.theone.android.R
 // Section guides (#102, design_handoff_section_guides): one list, so the ⓘ sheets and Support always show
 // the same text. The copy lives in strings.xml.
 
-enum class GuideSection { CALENDAR, WORKOUT, MEALS, DIARY, GOALS }
+// One guide per tab: Workout and Meals have two (Strength / Cardio, Food Diary / Recipes), like Diary / Goals.
+enum class GuideSection { CALENDAR, STRENGTH, CARDIO, FOOD_DIARY, RECIPES, DIARY, GOALS }
 
 data class SectionGuide(
     val section: GuideSection,
@@ -22,7 +23,7 @@ data class SectionGuide(
         if (cycleTrackingOn && cycleStep != null) steps + cycleStep else steps
 }
 
-/** Support's order: Calendar, Workout, Meals, Diary, Goals. */
+/** Support's order follows the bottom bar: Calendar, Strength, Cardio, Food Diary, Recipes, Diary, Goals. */
 val sectionGuides: List<SectionGuide> = listOf(
     SectionGuide(
         GuideSection.CALENDAR,
@@ -38,27 +39,52 @@ val sectionGuides: List<SectionGuide> = listOf(
         cycleStep = R.string.guide_calendar_step_cycle
     ),
     SectionGuide(
-        GuideSection.WORKOUT,
-        R.string.guide_workout_title,
-        R.string.guide_workout_short,
-        R.string.guide_workout_intro,
+        GuideSection.STRENGTH,
+        R.string.guide_strength_title,
+        R.string.guide_strength_short,
+        R.string.guide_strength_intro,
         listOf(
-            R.string.guide_workout_step_1,
-            R.string.guide_workout_step_2,
-            R.string.guide_workout_step_3,
-            R.string.guide_workout_step_4
+            R.string.guide_strength_step_1,
+            R.string.guide_strength_step_2,
+            R.string.guide_strength_step_3,
+            R.string.guide_strength_step_4
         )
     ),
     SectionGuide(
-        GuideSection.MEALS,
-        R.string.guide_meals_title,
-        R.string.guide_meals_short,
-        R.string.guide_meals_intro,
+        GuideSection.CARDIO,
+        R.string.guide_cardio_title,
+        R.string.guide_cardio_short,
+        R.string.guide_cardio_intro,
         listOf(
-            R.string.guide_meals_step_1,
-            R.string.guide_meals_step_2,
-            R.string.guide_meals_step_3,
-            R.string.guide_meals_step_4
+            R.string.guide_cardio_step_1,
+            R.string.guide_cardio_step_2,
+            R.string.guide_cardio_step_3,
+            R.string.guide_cardio_step_4,
+            R.string.guide_cardio_step_5
+        )
+    ),
+    SectionGuide(
+        GuideSection.FOOD_DIARY,
+        R.string.guide_food_title,
+        R.string.guide_food_short,
+        R.string.guide_food_intro,
+        listOf(
+            R.string.guide_food_step_1,
+            R.string.guide_food_step_2,
+            R.string.guide_food_step_3,
+            R.string.guide_food_step_4
+        )
+    ),
+    SectionGuide(
+        GuideSection.RECIPES,
+        R.string.guide_recipes_title,
+        R.string.guide_recipes_short,
+        R.string.guide_recipes_intro,
+        listOf(
+            R.string.guide_recipes_step_1,
+            R.string.guide_recipes_step_2,
+            R.string.guide_recipes_step_3,
+            R.string.guide_recipes_step_4
         )
     ),
     SectionGuide(
