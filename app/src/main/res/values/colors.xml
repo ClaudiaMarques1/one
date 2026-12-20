@@ -2,4 +2,6 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <!-- Splash (#105): the Home surface (ui/theme Color.kt warmSurface), shown before Compose starts. -->
+    <color name="splash_background">#FFFFFBFE</color>
 </resources>

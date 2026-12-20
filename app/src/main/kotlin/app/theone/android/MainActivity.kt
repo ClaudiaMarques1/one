@@ -13,6 +13,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import app.theone.android.auth.backend.AuthViewModel
 import app.theone.android.auth.frontend.SignInScreen
@@ -30,6 +31,9 @@ class MainActivity : ComponentActivity() {
     private val authViewModel: AuthViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Splash (#105): before super.onCreate, so the launch theme hands over to Theme.One. It stays up
+        // until the first frame - Sign-in vs Home is already known then (AuthViewModel reads the cached user).
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         // E2E (#80): a debug build started by Maestro with e2e=true uses the local Firebase emulators. This
         // has to happen before Firebase is first used, so it sits here rather than in a repository.
