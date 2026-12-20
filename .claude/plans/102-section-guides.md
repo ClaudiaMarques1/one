@@ -6,7 +6,8 @@ Handover: `OneApp-designs/Home/design_handoff_section_guides/` (README + `Home R
 ## RESUME HERE (2026-12-20, user away at lunch)
 
 PR #117 open (2026-12-20): committed, pushed, /verify ticked Automated + comment, screenshots on the issue.
-Waiting for: CI (user reports it), the user's 8 Manual ticks on #102, review, "merge".
+One guide per tab added after the user's first Manual pass (local, not pushed yet - ask first).
+Waiting for: push, CI (user reports it), the user's Manual ticks on #102, review, "merge".
 
 ## Scope (user, 2026-12-15)
 
@@ -25,6 +26,11 @@ Waiting for: CI (user reports it), the user's 8 Manual ticks on #102, review, "m
   - Diary 1: "Tap New entry"; 3: body map "or in the list below it"; 4: "Save entry", "listed under Journal".
   - Goals rewritten: goals are named habits with reminder times (no target / date / progress). Support line
     "Habits you're building".
+- **One guide per tab (user, 2026-12-20, during the Manual steps):** Workout and Meals each get two guides like
+  Diary / Goals - Strength + Cardio, Food Diary + Recipes - so 7 guides; the ⓘ follows the selected tab and
+  Support lists all 7 in bottom-bar order. New copy written from the app: Strength (templates), Cardio (activity
+  rail, − / + length, Start course, Faster / Slower, Save to Calendar), Recipes (New recipe, Owned, per portion,
+  add from a meal slot's Recipes tab). Food Diary = the old Meals guide.
 - #94 (tips & guides) was set aside by the user on 2026-12-15 ("ignore this card") - not started, no branch.
 
 ## Decisions (mine)
