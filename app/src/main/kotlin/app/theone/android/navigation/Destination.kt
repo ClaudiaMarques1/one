@@ -6,6 +6,7 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CalendarViewWeek
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Settings
@@ -61,6 +62,9 @@ sealed class Destination(
     data object Account : Destination("account", "Account details", Icons.Filled.Person)
 
     data object Settings : Destination("settings", "Settings", Icons.Filled.Settings)
+
+    // The five section guides (#102), opened from the profile drawer under Settings.
+    data object Support : Destination("support", "Support", Icons.Filled.Info)
 
     // One Settings section (Appearance, Workout, Meals) on its own screen, opened from the Settings list.
     data object SettingsSectionPage : Destination("settings/{section}", "Settings section", Icons.Filled.Settings) {

@@ -15,4 +15,53 @@
     <!-- dashboard/DashboardScreen.kt -->
     <string name="dashboard_open_profile">Open profile</string>
 
+    <!-- ui/SectionGuides.kt - section guides (ⓘ sheets + Support, #102). Draft copy from
+         design_handoff_section_guides, corrected to match the app (2026-12-15). -->
+    <string name="guide_got_it">Got it</string>
+    <string name="guide_info_description">How %1$s works</string>
+    <string name="support_title">Support</string>
+    <string name="support_section_label">How each section works</string>
+
+    <string name="guide_calendar_title">Calendar</string>
+    <string name="guide_calendar_short">Your month at a glance</string>
+    <string name="guide_calendar_intro">See every workout you did, planned or missed, plus rest days, all on one month view.</string>
+    <string name="guide_calendar_step_1">Tap a day to see what you did or have planned.</string>
+    <string name="guide_calendar_step_2">Use the arrows to change month. Today jumps back.</string>
+    <string name="guide_calendar_step_3">The legend under the month explains the marks. A dashed blue outline means planned; a dashed grey one means missed.</string>
+    <string name="guide_calendar_step_4">Set your weekly routine from Training plan in the day sheet.</string>
+    <string name="guide_calendar_step_cycle">With cycle tracking on, tap a day and choose Period started.</string>
+
+    <string name="guide_workout_title">Workout</string>
+    <string name="guide_workout_short">Templates and cardio courses</string>
+    <string name="guide_workout_intro">Start a strength template or a cardio course, and log it as you go.</string>
+    <string name="guide_workout_step_1">Pick Strength or Cardio at the top.</string>
+    <string name="guide_workout_step_2">Tap a template or course to see the details, then Start.</string>
+    <string name="guide_workout_step_3">Log sets, reps and weight. The rest timer starts when you tick a set.</string>
+    <string name="guide_workout_step_4">Tap Finish to save. It shows in Recent and on the Calendar.</string>
+
+    <string name="guide_meals_title">Meals</string>
+    <string name="guide_meals_short">Food and water against your targets</string>
+    <string name="guide_meals_intro">Log what you eat and drink and see how the day adds up against your calorie and macro targets.</string>
+    <string name="guide_meals_step_1">Tap a meal slot, like Plan breakfast, to add food.</string>
+    <string name="guide_meals_step_2">Check calories and macros at the top. Targets change on training days.</string>
+    <string name="guide_meals_step_3">Tap a glass to log water.</string>
+    <string name="guide_meals_step_4">Change slots and targets in Settings › Meals.</string>
+
+    <string name="guide_diary_title">Diary</string>
+    <string name="guide_diary_short">Daily journal</string>
+    <string name="guide_diary_intro">A quick daily check-in on mood, energy, sleep and how your body feels.</string>
+    <string name="guide_diary_step_1">Tap New entry to start today\'s entry.</string>
+    <string name="guide_diary_step_2">Rate your mood and energy, and add hours slept.</string>
+    <string name="guide_diary_step_3">Mark anything sore on the body map or in the list below it.</string>
+    <string name="guide_diary_step_4">Add a note, then Save entry. Past entries are listed under Journal.</string>
+    <string name="guide_diary_step_5">Turn on cycle tracking in Settings › Diary to log period and symptoms.</string>
+
+    <string name="guide_goals_title">Goals</string>
+    <string name="guide_goals_short">Habits you\'re building</string>
+    <string name="guide_goals_intro">Build goals out of daily habits, with reminders to keep you on track.</string>
+    <string name="guide_goals_step_1">Tap New goal to start one.</string>
+    <string name="guide_goals_step_2">Name the goal and add its habits.</string>
+    <string name="guide_goals_step_3">Add reminder times to a habit if you want a nudge.</string>
+    <string name="guide_goals_step_4">Tap Save goal. Use the ⋮ menu on a goal to edit it.</string>
+
 </resources>

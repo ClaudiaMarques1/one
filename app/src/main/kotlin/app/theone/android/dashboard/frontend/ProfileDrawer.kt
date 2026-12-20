@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Settings
@@ -51,7 +52,7 @@ import app.theone.android.ui.theme.WarmSecondaryText
 // 1b in the home handoff: the sheet inside OneNavHost's ModalNavigationDrawer.
 
 @Composable
-fun ProfileDrawerSheet(profile: UserProfile?, onAccountDetails: () -> Unit, onSettings: () -> Unit) {
+fun ProfileDrawerSheet(profile: UserProfile?, onAccountDetails: () -> Unit, onSettings: () -> Unit, onSupport: () -> Unit = {}) {
     ModalDrawerSheet(
         modifier = Modifier.width(320.dp),
         drawerShape = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp),
@@ -92,6 +93,7 @@ fun ProfileDrawerSheet(profile: UserProfile?, onAccountDetails: () -> Unit, onSe
             HorizontalDivider(color = WarmCardBorder, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
             DrawerItem(icon = Icons.Outlined.Person, label = "Account details", onClick = onAccountDetails)
             DrawerItem(icon = Icons.Outlined.Settings, label = "Settings", onClick = onSettings)
+            DrawerItem(icon = Icons.AutoMirrored.Outlined.HelpOutline, label = "Support", onClick = onSupport)
         }
     }
 }
