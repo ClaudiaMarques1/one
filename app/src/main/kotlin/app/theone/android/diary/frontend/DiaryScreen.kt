@@ -56,6 +56,8 @@ import app.theone.android.diary.journal.backend.DiaryViewModel
 import app.theone.android.diary.journal.frontend.DiaryEntryComposerDialog
 import app.theone.android.diary.journal.frontend.JournalContent
 import app.theone.android.ui.ErrorBanner
+import app.theone.android.ui.GuideInfoButton
+import app.theone.android.ui.GuideSection
 import app.theone.android.ui.theme.DiaryAccent
 import app.theone.android.ui.theme.DiaryInk
 import app.theone.android.ui.theme.WarmCardBorder
@@ -294,6 +296,8 @@ private fun DiaryTabRow(selectedTab: Int, onSelect: (Int) -> Unit) {
                 )
             }
         }
+        // The Journal tab explains Diary; the Goals tab explains Goals (#102).
+        GuideInfoButton(if (selectedTab == 0) GuideSection.DIARY else GuideSection.GOALS)
     }
     Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(TabDivider))
 }

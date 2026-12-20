@@ -24,6 +24,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.theone.android.ui.GuideInfoButton
+import app.theone.android.ui.GuideSection
 import app.theone.android.ui.theme.MealsColors
 import app.theone.android.ui.theme.WarmButtonOutline
 import app.theone.android.ui.theme.WarmCardBorder
@@ -64,6 +66,7 @@ internal fun MealsTabRow(labels: List<String>, selected: Int, onSelect: (Int) ->
                     )
                 }
             }
+            GuideInfoButton(if (selected == 0) GuideSection.FOOD_DIARY else GuideSection.RECIPES)
         }
         Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(WarmCardBorder))
     }

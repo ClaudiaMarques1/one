@@ -95,6 +95,8 @@ import app.theone.android.diary.journal.backend.DiaryEntry
 import app.theone.android.diary.journal.frontend.bodyPartLabels
 import app.theone.android.meals.backend.PlannedMeal
 import app.theone.android.ui.ErrorBanner
+import app.theone.android.ui.GuideInfoButton
+import app.theone.android.ui.GuideSection
 import app.theone.android.ui.LocalWeekStart
 import app.theone.android.ui.theme.CalendarColors
 import app.theone.android.ui.theme.DiaryInk
@@ -250,7 +252,8 @@ private fun CalendarScreenContent(
                 todayKey = todayKey,
                 onPrevious = onPrevious,
                 onNext = onNext,
-                onToday = onToday
+                onToday = onToday,
+                cycleTrackingOn = cycle != null
             )
 
             ViewSwitcher(view = view, onViewChange = onViewChange)
@@ -353,7 +356,8 @@ private fun HeaderRow(
     todayKey: String,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
-    onToday: () -> Unit
+    onToday: () -> Unit,
+    cycleTrackingOn: Boolean = false
 ) {
     val title = when (view) {
         CalendarView.MONTH, CalendarView.WEEK -> CalendarDateLabels.monthTitle(selectedDate)
@@ -420,6 +424,7 @@ private fun HeaderRow(
                     modifier = Modifier.size(24.dp)
                 )
             }
+            GuideInfoButton(GuideSection.CALENDAR, tint = C.IconTint, cycleTrackingOn = cycleTrackingOn)
         }
     }
 }

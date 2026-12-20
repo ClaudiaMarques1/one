@@ -15,4 +15,70 @@
     <!-- dashboard/DashboardScreen.kt -->
     <string name="dashboard_open_profile">Open profile</string>
 
+    <!-- ui/SectionGuides.kt - section guides (ⓘ sheets + Support, #102). Draft copy from
+         design_handoff_section_guides, corrected to match the app (2026-12-15). -->
+    <string name="guide_got_it">Got it</string>
+    <string name="guide_info_description">How %1$s works</string>
+    <string name="support_title">Support</string>
+    <string name="support_section_label">How each section works</string>
+
+    <string name="guide_calendar_title">Calendar</string>
+    <string name="guide_calendar_short">Your month at a glance</string>
+    <string name="guide_calendar_intro">See every workout you did, planned or missed, plus rest days, all on one month view.</string>
+    <string name="guide_calendar_step_1">Tap a day to see what you did or have planned.</string>
+    <string name="guide_calendar_step_2">Use the arrows to change month. Today jumps back.</string>
+    <string name="guide_calendar_step_3">The legend under the month explains the marks. A dashed blue outline means planned; a dashed grey one means missed.</string>
+    <string name="guide_calendar_step_4">Set your weekly routine from Training plan in the day sheet.</string>
+    <string name="guide_calendar_step_cycle">With cycle tracking on, tap a day and choose Period started.</string>
+
+    <string name="guide_strength_title">Strength</string>
+    <string name="guide_strength_short">Lift with your own templates</string>
+    <string name="guide_strength_intro">Build workout templates, then log your sets as you lift.</string>
+    <string name="guide_strength_step_1">Tap Template to build one: name it and add exercises.</string>
+    <string name="guide_strength_step_2">Tap Start on a template to begin.</string>
+    <string name="guide_strength_step_3">Log sets, reps and weight. The rest timer starts when you tick a set.</string>
+    <string name="guide_strength_step_4">Tap Finish to save. It shows in Recent and on the Calendar.</string>
+
+    <string name="guide_cardio_title">Cardio</string>
+    <string name="guide_cardio_short">Guided courses, from walks to a 5K</string>
+    <string name="guide_cardio_intro">Pick a guided course, like a steady walk, intervals or a 5K, and follow it as you go.</string>
+    <string name="guide_cardio_step_1">Pick an activity on the left, like Running or Walking.</string>
+    <string name="guide_cardio_step_2">Use − and + to change the length, then tap a course.</string>
+    <string name="guide_cardio_step_3">Check the details, then Start course.</string>
+    <string name="guide_cardio_step_4">Follow the target. Use Faster or Slower, and Pause or end any time.</string>
+    <string name="guide_cardio_step_5">At the end, tap Save to Calendar.</string>
+
+    <string name="guide_food_title">Food Diary</string>
+    <string name="guide_food_short">Food and water against your targets</string>
+    <string name="guide_food_intro">Log what you eat and drink and see how the day adds up against your calorie and macro targets.</string>
+    <string name="guide_food_step_1">Tap a meal slot, like Plan breakfast, to add food.</string>
+    <string name="guide_food_step_2">Check calories and macros at the top. Targets change on training days.</string>
+    <string name="guide_food_step_3">Tap a glass to log water.</string>
+    <string name="guide_food_step_4">Change slots and targets in Settings › Meals.</string>
+
+    <string name="guide_recipes_title">Recipes</string>
+    <string name="guide_recipes_short">Meals you cook, saved</string>
+    <string name="guide_recipes_intro">Save the meals you cook. Calories and macros per portion are worked out for you.</string>
+    <string name="guide_recipes_step_1">Tap New recipe and add its name, portions and ingredients.</string>
+    <string name="guide_recipes_step_2">Tap Save. Your recipes are listed under Owned.</string>
+    <string name="guide_recipes_step_3">Tap a recipe to see it per portion. Use its menu to edit or delete it.</string>
+    <string name="guide_recipes_step_4">To eat one, tap a meal slot in Food Diary and pick it from the Recipes tab.</string>
+
+    <string name="guide_diary_title">Diary</string>
+    <string name="guide_diary_short">Daily journal</string>
+    <string name="guide_diary_intro">A quick daily check-in on mood, energy, sleep and how your body feels.</string>
+    <string name="guide_diary_step_1">Tap New entry to start today\'s entry.</string>
+    <string name="guide_diary_step_2">Rate your mood and energy, and add hours slept.</string>
+    <string name="guide_diary_step_3">Mark anything sore on the body map or in the list below it.</string>
+    <string name="guide_diary_step_4">Add a note, then Save entry. Past entries are listed under Journal.</string>
+    <string name="guide_diary_step_5">Turn on cycle tracking in Settings › Diary to log period and symptoms.</string>
+
+    <string name="guide_goals_title">Goals</string>
+    <string name="guide_goals_short">Habits you\'re building</string>
+    <string name="guide_goals_intro">Build goals out of daily habits, with reminders to keep you on track.</string>
+    <string name="guide_goals_step_1">Tap New goal to start one.</string>
+    <string name="guide_goals_step_2">Name the goal and add its habits.</string>
+    <string name="guide_goals_step_3">Add reminder times to a habit if you want a nudge.</string>
+    <string name="guide_goals_step_4">Tap Save goal. Use the ⋮ menu on a goal to edit it.</string>
+
 </resources>

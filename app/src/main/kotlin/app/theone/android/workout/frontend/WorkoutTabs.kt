@@ -20,6 +20,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.theone.android.ui.GuideInfoButton
+import app.theone.android.ui.GuideSection
 import app.theone.android.ui.theme.CardioColors
 import app.theone.android.ui.theme.WarmIcon
 import app.theone.android.ui.theme.WarmSurface
@@ -66,6 +68,7 @@ fun WorkoutTabRow(selected: WorkoutTab, onSelect: (WorkoutTab) -> Unit) {
                     )
                 }
             }
+            GuideInfoButton(if (selected == WorkoutTab.STRENGTH) GuideSection.STRENGTH else GuideSection.CARDIO)
         }
         Box(
             modifier = Modifier

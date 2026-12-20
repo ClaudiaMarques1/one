@@ -36,6 +36,7 @@ import app.theone.android.auth.frontend.AccountDetailsScreen
 import app.theone.android.calendar.frontend.CalendarScreen
 import app.theone.android.dashboard.frontend.DashboardScreen
 import app.theone.android.dashboard.frontend.ProfileDrawerSheet
+import app.theone.android.dashboard.support.frontend.SupportScreen
 import app.theone.android.diary.frontend.DiaryScreen
 import app.theone.android.meals.frontend.MealsScreen
 import app.theone.android.meals.frontend.MealsWeekScreen
@@ -103,6 +104,10 @@ fun OneNavHost(authViewModel: AuthViewModel) {
                     onSettings = {
                         scope.launch { drawerState.close() }
                         navController.navigate(Destination.Settings.route)
+                    },
+                    onSupport = {
+                        scope.launch { drawerState.close() }
+                        navController.navigate(Destination.Support.route)
                     }
                 )
             }
@@ -320,6 +325,9 @@ fun OneNavHost(authViewModel: AuthViewModel) {
                             onSignOut = authViewModel::signOut
                         )
                     }
+                }
+                composable(Destination.Support.route) {
+                    NeutralTheme { SupportScreen(onBack = { navController.popBackStack() }) }
                 }
                 composable(Destination.Settings.route) {
                     NeutralTheme {
