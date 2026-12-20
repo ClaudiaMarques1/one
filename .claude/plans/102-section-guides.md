@@ -5,8 +5,8 @@ Handover: `OneApp-designs/Home/design_handoff_section_guides/` (README + `Home R
 
 ## RESUME HERE (2026-12-20, user away at lunch)
 
-Code done, all checks green, QA pass done - **nothing committed or pushed yet** (all changes are uncommitted
-on this branch). Next: show the user the result, then the outward batch below once they confirm.
+PR #117 open (2026-12-20): committed, pushed, /verify ticked Automated + comment, screenshots on the issue.
+Waiting for: CI (user reports it), the user's 8 Manual ticks on #102, review, "merge".
 
 ## Scope (user, 2026-12-15)
 
@@ -53,7 +53,7 @@ Changed: `res/values/strings.xml`, `navigation/Destination.kt` (`Support`), `nav
 - [x] Build: guides data + sheet + ⓘ in 4 top rows + Support screen + drawer row + route; unit tests
 - [x] `./gradlew test lint assembleDebug` green; installed on the emulator
 - [x] QA pass (below); screenshots checked for personal data (drawer redacted)
-- [ ] Outward batch, ask the user first: commit (feat + docs), push, PR to develop `Closes #102`, /verify
+- [x] Outward batch (user OK 2026-12-20): commit, push, PR #117 `Closes #102`, /verify
       ticks Automated + results comment, screenshots comment (raw URLs pinned to the commit SHA)
 - [ ] User: Manual steps on #102, CI, review, "merge"
 
@@ -73,6 +73,6 @@ indicator sit a little left of centre (see `01`); the corrected copy.
 
 ## Next
 
-Tell the user it's ready; on their OK run the outward batch above. Then: #111 Mobility tab (handover
+PR #117 waits on CI, the Manual ticks and "merge". Then: #111 Mobility tab (handover
 `Workouts/design_handoff_workout_mobility`) or #104 help/feedback/about - ask which. #86 PR #116 still waits
 on Gym visual's permission. At the end: full E2E (`scripts/e2e.sh`), then the debug APK for the phone.
