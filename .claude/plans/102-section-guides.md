@@ -3,11 +3,10 @@
 Branch `feature/cmarques/102-section-guides` (from `develop` at b45605b, 2026-12-15). Issue #102.
 Handover: `OneApp-designs/Home/design_handoff_section_guides/` (README + `Home Redesign.dc.html` 4a-4f).
 
-## RESUME HERE (2026-12-20, user away at lunch)
+## Status
 
-PR #117 open (2026-12-20): committed, pushed, /verify ticked Automated + comment, screenshots on the issue.
-One guide per tab added after the user's first Manual pass (local, not pushed yet - ask first).
-Waiting for: push, CI (user reports it), the user's Manual ticks on #102, review, "merge".
+Merged 2026-12-20 (PR #117, 34e435b). Card Done. Done - nothing left on this ticket.
+One guide per tab (7 guides) was added after the user's first Manual pass (bedcb9c).
 
 ## Scope (user, 2026-12-15)
 
