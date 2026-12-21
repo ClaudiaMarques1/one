@@ -4,7 +4,7 @@ Branch `feature/cmarques/105-splash-screen` (from `develop` at 34e435b, 2026-12-
 
 ## Status
 
-Simple version built, QA'd (light + dark) and PR opened (2026-12-20). The handover restyle is a
+Simple version built, QA'd (light + dark) and merged 2026-12-20 (PR #118, 8159597). The handover restyle is a
 separate Ideas card ("Splash screen: restyle to the design handover", user 2026-12-20) - not part of #105.
 
 ## Decisions (user, 2026-12-20)
