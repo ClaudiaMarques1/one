@@ -51,4 +51,14 @@ interface SettingsRepository {
     fun observeCycleSettings(): Flow<CycleSettings>
 
     suspend fun setCycleSettings(settings: CycleSettings)
+
+    /** Home tips the user saved (#94). Defaults to none. */
+    fun observeSavedTipIds(): Flow<Set<String>>
+
+    suspend fun setSavedTipIds(ids: Set<String>)
+
+    /** Nutrition guides the user bookmarked (#94). Defaults to none. */
+    fun observeSavedGuideIds(): Flow<Set<String>>
+
+    suspend fun setSavedGuideIds(ids: Set<String>)
 }

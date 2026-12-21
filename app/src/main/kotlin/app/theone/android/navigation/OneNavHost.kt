@@ -41,6 +41,7 @@ import app.theone.android.auth.backend.AuthViewModel
 import app.theone.android.auth.frontend.AccountDetailsScreen
 import app.theone.android.calendar.frontend.CalendarScreen
 import app.theone.android.dashboard.frontend.DashboardScreen
+import app.theone.android.dashboard.guides.frontend.GuideScreen
 import app.theone.android.dashboard.frontend.ProfileDrawerSheet
 import app.theone.android.dashboard.support.frontend.ComingSoonScreen
 import app.theone.android.dashboard.support.frontend.ContactScreen
@@ -203,6 +204,24 @@ fun OneNavHost(authViewModel: AuthViewModel) {
                             onOpenGoals = {
                                 switchTab(Destination.Diary.route)
                                 navController.currentBackStackEntry?.savedStateHandle?.set(Destination.Diary.KEY_OPEN_GOALS, true)
+                            },
+                            onOpenGuide = { guideId -> navController.navigate(Destination.Guide.routeFor(guideId)) }
+                        )
+                    }
+                }
+                composable(
+                    Destination.Guide.route,
+                    arguments = listOf(navArgument(Destination.Guide.ARG_GUIDE_ID) { type = NavType.StringType })
+                ) { entry ->
+                    NeutralTheme {
+                        GuideScreen(
+                            guideId = entry.arguments?.getString(Destination.Guide.ARG_GUIDE_ID),
+                            onBack = { navController.popBackStack() },
+                            onPlanMeals = { dateKey ->
+                                // Leave the guide first, so the Home tab comes back on Home, not on this page.
+                                navController.popBackStack()
+                                switchTab(Destination.Meals.route)
+                                navController.currentBackStackEntry?.savedStateHandle?.set(Destination.Meals.KEY_OPEN_DATE, dateKey)
                             }
                         )
                     }

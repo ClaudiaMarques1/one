@@ -81,6 +81,14 @@ import app.theone.android.dashboard.backend.UpNextUi
 import app.theone.android.dashboard.backend.WeekCell
 import app.theone.android.dashboard.backend.WeekCellLook
 import app.theone.android.dashboard.backend.WeekUi
+import app.theone.android.dashboard.guides.backend.GuideAccent
+import app.theone.android.dashboard.guides.backend.GuideCardUi
+import app.theone.android.dashboard.guides.backend.NutritionText
+import app.theone.android.dashboard.guides.backend.NutritionViewModel
+import app.theone.android.dashboard.guides.backend.TipCardUi
+import app.theone.android.dashboard.guides.frontend.GuidesSection
+import app.theone.android.dashboard.guides.frontend.TipCard
+import app.theone.android.dashboard.guides.frontend.nutritionViewModel
 import app.theone.android.diary.goals.backend.GoalViewModel
 import app.theone.android.diary.journal.backend.DiaryViewModel
 import app.theone.android.meals.backend.MealsViewModel
@@ -94,6 +102,7 @@ import app.theone.android.workout.frontend.strengthViewModel
 import app.theone.android.workout.planner.backend.TrainingPlanViewModel
 import app.theone.android.workout.planner.frontend.trainingPlanViewModel
 import app.theone.android.workout.sessions.backend.StrengthViewModel
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 // Home dashboard (#82, design_handoff_home_dashboard 3a / 3b). Reads each section through its own ViewModel;
@@ -107,11 +116,13 @@ fun DashboardScreen(
     onOpenMeals: (dateKey: String) -> Unit = {},
     onOpenDiary: () -> Unit = {},
     onOpenGoals: () -> Unit = {},
+    onOpenGuide: (guideId: String) -> Unit = {},
     mealsViewModel: MealsViewModel = mealsViewModel(),
     planViewModel: TrainingPlanViewModel = trainingPlanViewModel(),
     strengthViewModel: StrengthViewModel = strengthViewModel(),
     diaryViewModel: DiaryViewModel = viewModel(),
-    goalViewModel: GoalViewModel = viewModel()
+    goalViewModel: GoalViewModel = viewModel(),
+    nutritionViewModel: NutritionViewModel = nutritionViewModel()
 ) {
     val mealsDay by mealsViewModel.day.collectAsState()
     val mealSettings by mealsViewModel.mealSettings.collectAsState()
@@ -135,8 +146,25 @@ fun DashboardScreen(
         )
     }
 
+    // Tips and guides (#94): a training day for the tip order is a planned workout (the date line's "Training day")
+    // or a Meals training day (a logged workout, or the day switched off rest).
+    val trainingDay = plan?.plannedToday == true || mealsDay.isTrainingDay
+    val tipIndex by nutritionViewModel.tipIndex.collectAsState()
+    val savedTips by nutritionViewModel.savedTipIds.collectAsState()
+    val nutrition = remember(tipIndex, savedTips, trainingDay, onOpenGuide) {
+        val content = nutritionViewModel.content
+        NutritionCards(
+            tip = NutritionText.tipCard(content.tips, LocalDate.now(), trainingDay, tipIndex, savedTips),
+            guides = NutritionText.guideCards(content.guides),
+            onToggleTip = nutritionViewModel::toggleTipSaved,
+            onNextTip = nutritionViewModel::nextTip,
+            onOpenGuide = onOpenGuide
+        )
+    }
+
     DashboardScreenContent(
         ui = ui,
+        nutrition = nutrition,
         profile = profile,
         onAvatarClick = onAvatarClick,
         onTapGlass = mealsViewModel::tapWaterGlass,
@@ -147,11 +175,21 @@ fun DashboardScreen(
     )
 }
 
+/** The tip card and guides row with their actions - kept together so the column's signature stays short. */
+private class NutritionCards(
+    val tip: TipCardUi?,
+    val guides: List<GuideCardUi>,
+    val onToggleTip: (String) -> Unit,
+    val onNextTip: () -> Unit,
+    val onOpenGuide: (String) -> Unit
+)
+
 private val CardShape = RoundedCornerShape(20.dp)
 
 @Composable
 private fun DashboardScreenContent(
     ui: DashboardUi,
+    nutrition: NutritionCards,
     profile: UserProfile?,
     onAvatarClick: () -> Unit,
     onTapGlass: (Int) -> Unit,
@@ -163,13 +201,14 @@ private fun DashboardScreenContent(
     // Texts here set only fontSize; without this they'd keep bodyLarge's 24sp line height, which spreads
     // the 13sp macro rows and tile summaries far wider than the handover. Unspecified = the font's own.
     CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(lineHeight = TextUnit.Unspecified)) {
-        DashboardColumn(ui, profile, onAvatarClick, onTapGlass, onStartWorkout, onOpenMeals, onOpenDiary, onOpenGoals)
+        DashboardColumn(ui, nutrition, profile, onAvatarClick, onTapGlass, onStartWorkout, onOpenMeals, onOpenDiary, onOpenGoals)
     }
 }
 
 @Composable
 private fun DashboardColumn(
     ui: DashboardUi,
+    nutrition: NutritionCards,
     profile: UserProfile?,
     onAvatarClick: () -> Unit,
     onTapGlass: (Int) -> Unit,
@@ -197,6 +236,19 @@ private fun DashboardColumn(
                 }
             }
             item { GoalsCard(ui.goals, onOpenGoals) }
+            nutrition.tip?.let { tip ->
+                item { TipCard(tip, onToggleSave = { nutrition.onToggleTip(tip.id) }, onNext = nutrition.onNextTip) }
+            }
+            if (nutrition.guides.isNotEmpty()) {
+                item {
+                    // See all opens the first guide until a guide list is designed (handover).
+                    GuidesSection(
+                        cards = nutrition.guides,
+                        onOpenGuide = nutrition.onOpenGuide,
+                        onSeeAll = { nutrition.onOpenGuide(nutrition.guides.first().id) }
+                    )
+                }
+            }
         }
     }
 }
@@ -593,6 +645,13 @@ private fun DashboardScreenPreview() {
     NeutralTheme {
         DashboardScreenContent(
             ui = previewUi(),
+            nutrition = NutritionCards(
+                tip = TipCardUi("p", "Tip · Protein", "Spread protein across the day.", "1 of 5", saved = false),
+                guides = listOf(GuideCardUi("g", "Protein basics", "4 min read", GuideAccent.MEALS, "restaurant")),
+                onToggleTip = {},
+                onNextTip = {},
+                onOpenGuide = {}
+            ),
             profile = UserProfile(name = "Claudia Marques", email = "claudia@example.com"),
             onAvatarClick = {},
             onTapGlass = {},

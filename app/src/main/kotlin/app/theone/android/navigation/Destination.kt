@@ -77,6 +77,13 @@ sealed class Destination(
 
     data object Privacy : Destination("privacy", "Privacy policy", Icons.Filled.Info)
 
+    // A nutrition guide (#94, handover 3c), opened from Home's Nutrition guides row; outside the bottom nav.
+    data object Guide : Destination("guide/{guideId}", "Guide", Icons.Filled.Info) {
+        const val ARG_GUIDE_ID = "guideId"
+
+        fun routeFor(guideId: String) = "guide/$guideId"
+    }
+
     // One Settings section (Appearance, Workout, Meals) on its own screen, opened from the Settings list.
     data object SettingsSectionPage : Destination("settings/{section}", "Settings section", Icons.Filled.Settings) {
         const val ARG_SECTION = "section"

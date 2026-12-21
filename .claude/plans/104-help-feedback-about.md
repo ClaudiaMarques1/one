@@ -3,7 +3,7 @@
 Branch `feature/cmarques/104-help-feedback-about` (from `develop` at 8159597, 2026-12-20). Issue #104.
 Handover: `OneApp-designs/Home/design_handoff_help_feedback/` (README + `Home Redesign.dc.html` 1e, 4a/4d, 5a-5j).
 
-## RESUME HERE (2026-12-20, stopped for the day)
+## Status: merged 2026-12-21 (PR #119, 92a3f6e). Notes below are history.
 
 Code done, `./gradlew test lint assembleDebug` green (ContactViewModelTest 6, ReportProblemViewModelTest 6),
 installed on the emulator - **nothing committed or pushed yet**. QA pass half done (below). Next:
@@ -62,8 +62,10 @@ Changed: `strings.xml`, `app/build.gradle.kts` (buildConfig), `keepRules/rules.k
 - [x] Real test send (user OK 2026-12-21): Contact us, Question, reply on, "QA test from Claude for 104 -
       safe to delete" -> "Thanks for writing", no Firestore errors in logcat. Saved to Firestore only - no
       email is sent until the inbox Ideas card is built. The doc is in the user's `supportMessages`.
-- [ ] Outward, ask first: commit, push, PR `Closes #104`, /verify, screenshots comment
-- [ ] User: Manual steps (5-8 send real messages), CI, review, "merge"
+- [x] Outward (user OK 2026-12-21): commits e1be916 (feat) + c776f31 (docs), pushed, draft PR #119,
+      Automated items ticked, /verify + screenshots comments on #104
+- [x] CI green; user ticked all Manual steps (2026-12-21); PR #119 ready, card In Review
+- [x] Merged 2026-12-21 (PR #119, 92a3f6e); issue closed, card Done
 
 ## Also pending
 
