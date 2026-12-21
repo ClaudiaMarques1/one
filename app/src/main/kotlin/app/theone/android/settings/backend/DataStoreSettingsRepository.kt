@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.theone.android.diary.cycle.backend.CycleSettings
+import app.theone.android.meals.backend.MacroSplit
 import app.theone.android.meals.backend.MealSettings
 import app.theone.android.meals.backend.MealSlot
 import app.theone.android.meals.backend.MealTargets
@@ -144,11 +145,17 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
 
     private fun slotTimeKey(slot: MealSlot) = intPreferencesKey("slotTime_${slot.name}")
 
-    private fun Preferences.readTargets(prefix: String, defaults: MealTargets) = MealTargets(
-        kcal = this[intPreferencesKey("${prefix}Kcal")] ?: defaults.kcal,
-        proteinG = this[intPreferencesKey("${prefix}ProteinG")] ?: defaults.proteinG,
-        carbsG = this[intPreferencesKey("${prefix}CarbsG")] ?: defaults.carbsG,
-        fatG = this[intPreferencesKey("${prefix}FatG")] ?: defaults.fatG
+    /** Targets saved before #121 have no % keys: [MacroSplit.normalized] turns their grams into a 5% split. */
+    private fun Preferences.readTargets(prefix: String, defaults: MealTargets) = MacroSplit.normalized(
+        MealTargets(
+            kcal = this[intPreferencesKey("${prefix}Kcal")] ?: defaults.kcal,
+            proteinG = this[intPreferencesKey("${prefix}ProteinG")] ?: defaults.proteinG,
+            carbsG = this[intPreferencesKey("${prefix}CarbsG")] ?: defaults.carbsG,
+            fatG = this[intPreferencesKey("${prefix}FatG")] ?: defaults.fatG,
+            carbsPct = this[intPreferencesKey("${prefix}CarbsPct")] ?: 0,
+            fatPct = this[intPreferencesKey("${prefix}FatPct")] ?: 0,
+            proteinPct = this[intPreferencesKey("${prefix}ProteinPct")] ?: 0
+        )
     )
 
     private fun MutablePreferences.writeTargets(prefix: String, targets: MealTargets) {
@@ -156,6 +163,9 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         this[intPreferencesKey("${prefix}ProteinG")] = targets.proteinG
         this[intPreferencesKey("${prefix}CarbsG")] = targets.carbsG
         this[intPreferencesKey("${prefix}FatG")] = targets.fatG
+        this[intPreferencesKey("${prefix}CarbsPct")] = targets.carbsPct
+        this[intPreferencesKey("${prefix}FatPct")] = targets.fatPct
+        this[intPreferencesKey("${prefix}ProteinPct")] = targets.proteinPct
     }
 
     private companion object {
