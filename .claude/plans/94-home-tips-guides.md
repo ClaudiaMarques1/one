@@ -5,12 +5,11 @@ Branch `feature/cmarques/94-home-tips-guides` (from `develop` at 92a3f6e, 2026-1
 Handover: `OneApp-designs/Home/design_handoff_home_dashboard/` (README "Tip card", "Nutrition guides",
 "3c Guide page", "Data and wiring"; `Home Redesign.dc.html` 3a-3d).
 
-## RESUME HERE (2026-12-21)
+## Status
 
 Built, `./gradlew test lint assembleDebug` green (NutritionTextTest 9, NutritionViewModelTest 4), installed,
-QA pass done (below), screenshots 01-06 redacted + README - **nothing committed since `docs(plan): #104 merged`**.
-Next: ask the user for the outward batch (commit feat + docs, push, PR `Closes #94`, /verify ticks +
-results comment, screenshots comment).
+QA pass done (below), screenshots 01-06 redacted + README, committed.
+**Merged 2026-12-21** (PR #120, 42d8662); issue closed, card Done.
 
 ## Scope
 
@@ -60,5 +59,5 @@ results comment, screenshots comment).
       back on Home - pass; 10 See all -> Protein basics - pass; 11 dark + light - pass. Test tip / guide
       un-saved after; theme put back to Dark.
 - [x] Screenshots 01-06 (greeting name + Diary summary painted over) + README
-- [ ] Outward: commit, push, PR `Closes #94`, /verify, screenshots comment
-- [ ] User: Manual steps, CI, review, "merge"
+- [x] Outward (2026-12-21): 18a9f2b feat + 236dd5e docs pushed; draft PR #120; /verify ticks + comment; screenshots comment
+- [x] User: Manual steps, CI, review, "merge" - merged 2026-12-21 (PR #120, 42d8662)
