@@ -17,16 +17,22 @@ enum class MealSlot(val label: String, val defaultMinutes: Int, val optional: Bo
     }
 }
 
-/** Daily targets: kcal and grams of protein, carbs and fat. */
+/**
+ * Daily targets: kcal, and grams of protein, carbs and fat. Since #121 the grams are worked out from kcal
+ * and a % split in 5% steps ([MacroSplit]); the % fields are 0 on targets saved before that.
+ */
 data class MealTargets(
     val kcal: Int = 0,
     val proteinG: Int = 0,
     val carbsG: Int = 0,
-    val fatG: Int = 0
+    val fatG: Int = 0,
+    val carbsPct: Int = 0,
+    val fatPct: Int = 0,
+    val proteinPct: Int = 0
 )
 
-val DEFAULT_TRAINING_TARGETS = MealTargets(kcal = 2500, proteinG = 160, carbsG = 280, fatG = 80)
-val DEFAULT_REST_TARGETS = MealTargets(kcal = 2300, proteinG = 150, carbsG = 250, fatG = 75)
+val DEFAULT_TRAINING_TARGETS = MacroSplit.DEFAULT.targetsFor(kcal = 2500)
+val DEFAULT_REST_TARGETS = MacroSplit.DEFAULT.targetsFor(kcal = 2300)
 
 /** One glass is 0.25 L; the default target is 2.5 L. */
 const val DEFAULT_WATER_GLASSES = 10

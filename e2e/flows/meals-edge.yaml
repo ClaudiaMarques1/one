@@ -1,6 +1,6 @@
 # Blank protein / carbs / fat count as 0 (parseAmount): a meal with only calories is added as
 # "P 0 · C 0 · F 0", counts its calories as planned and leaves the macros at the full target.
-# Fresh account: rest-day targets 2,300 kcal / 150 g protein / 250 g carbs / 75 g fat.
+# Fresh account: rest-day targets 2,300 kcal at 45 / 30 / 25 % (#121): 259 g carbs / 77 g fat / 144 g protein.
 appId: app.theone.android
 name: meals-edge
 tags:
@@ -25,6 +25,6 @@ tags:
 # The blanks were stored as 0, and an added meal counts as planned until it's marked eaten.
 - assertVisible: "300 kcal · P 0 · C 0 · F 0"
 - assertVisible: "0 eaten of 2,300 · 300 more planned"
-- assertVisible: "150 g left"
-- assertVisible: "250 g left"
-- assertVisible: "75 g left"
+- assertVisible: "144 g left"
+- assertVisible: "259 g left"
+- assertVisible: "77 g left"

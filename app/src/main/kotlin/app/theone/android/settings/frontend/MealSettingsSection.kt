@@ -29,6 +29,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
@@ -56,6 +57,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.theone.android.meals.backend.MAX_WATER_GLASSES
+import app.theone.android.meals.backend.MacroSplit
 import app.theone.android.meals.backend.MealSettings
 import app.theone.android.meals.backend.MealSlot
 import app.theone.android.meals.backend.MealTargets
@@ -263,21 +265,62 @@ private fun SwitchRow(
     }
 }
 
+/**
+ * Calories, then each macro as a % of them in 5% steps with its grams (#121). The split is only saved
+ * while it adds up to 100%; until then the total line says what's left and the last saved split stays.
+ */
 @Composable
 private fun TargetsBlock(title: String, targets: MealTargets, onChange: (MealTargets) -> Unit) {
+    val saved = MacroSplit.of(targets)
+    var split by remember(saved) { mutableStateOf(saved) }
+
+    fun update(next: MacroSplit) {
+        split = next
+        if (next.isComplete && next != saved) onChange(next.targetsFor(targets.kcal))
+    }
     Column(
         modifier = Modifier.padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(title, fontSize = 16.sp, color = WarmOnSurface)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TargetField("Calories", "kcal", targets.kcal, { onChange(targets.copy(kcal = it)) }, Modifier.weight(1f))
-            TargetField("Protein", "g", targets.proteinG, { onChange(targets.copy(proteinG = it)) }, Modifier.weight(1f))
+        TargetField("Calories", "kcal", targets.kcal, { onChange(saved.targetsFor(it)) }, Modifier.fillMaxWidth())
+        MacroRow("Carbohydrates", split.carbsPct, MacroSplit.grams(targets.kcal, split.carbsPct, MacroSplit.KCAL_PER_G_CARBS)) {
+            update(split.withCarbs(it))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TargetField("Carbs", "g", targets.carbsG, { onChange(targets.copy(carbsG = it)) }, Modifier.weight(1f))
-            TargetField("Fat", "g", targets.fatG, { onChange(targets.copy(fatG = it)) }, Modifier.weight(1f))
+        MacroRow("Fat", split.fatPct, MacroSplit.grams(targets.kcal, split.fatPct, MacroSplit.KCAL_PER_G_FAT)) {
+            update(split.withFat(it))
         }
+        MacroRow("Protein", split.proteinPct, MacroSplit.grams(targets.kcal, split.proteinPct, MacroSplit.KCAL_PER_G_PROTEIN)) {
+            update(split.withProtein(it))
+        }
+        Text(
+            split.totalLine(),
+            fontSize = 13.sp,
+            fontWeight = if (split.isComplete) FontWeight.Normal else FontWeight.SemiBold,
+            color = if (split.isComplete) WarmSecondaryText else MaterialTheme.colorScheme.error
+        )
+    }
+}
+
+/** A macro's name and grams, then - n% + in [MacroSplit.STEP]s. */
+@Composable
+private fun MacroRow(label: String, pct: Int, grams: Int, onPct: (Int) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(label, fontSize = 16.sp, color = WarmOnSurface)
+            Text("$grams g", fontSize = 13.sp, color = WarmSecondaryText, style = TextStyle(fontFeatureSettings = "tnum"))
+        }
+        StepButton(Icons.Filled.Remove, "Less ${label.lowercase()}", enabled = pct > 0) { onPct(pct - MacroSplit.STEP) }
+        Text(
+            "$pct%",
+            fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = WarmOnSurface,
+            textAlign = TextAlign.Center,
+            style = TextStyle(fontFeatureSettings = "tnum"),
+            modifier = Modifier.widthIn(min = 64.dp)
+        )
+        StepButton(Icons.Filled.Add, "More ${label.lowercase()}", enabled = pct < 100) { onPct(pct + MacroSplit.STEP) }
     }
 }
 
