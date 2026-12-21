@@ -63,8 +63,19 @@ sealed class Destination(
 
     data object Settings : Destination("settings", "Settings", Icons.Filled.Settings)
 
-    // The five section guides (#102), opened from the profile drawer under Settings.
+    // The section guides (#102), opened from the profile drawer under Settings.
     data object Support : Destination("support", "Support", Icons.Filled.Info)
+
+    // Help (#104): from the drawer under Support (FAQ, Contact us, Report a problem) and Settings › About.
+    data object Faq : Destination("faq", "FAQ", Icons.Filled.Info)
+
+    data object Contact : Destination("contact", "Contact us", Icons.Filled.Info)
+
+    data object ReportProblem : Destination("report-problem", "Report a problem", Icons.Filled.Info)
+
+    data object Terms : Destination("terms", "Terms and conditions", Icons.Filled.Info)
+
+    data object Privacy : Destination("privacy", "Privacy policy", Icons.Filled.Info)
 
     // One Settings section (Appearance, Workout, Meals) on its own screen, opened from the Settings list.
     data object SettingsSectionPage : Destination("settings/{section}", "Settings section", Icons.Filled.Settings) {

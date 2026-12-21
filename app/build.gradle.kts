@@ -38,6 +38,8 @@ android {
     }
     buildFeatures {
         compose = true
+        // BuildConfig.VERSION_NAME / VERSION_CODE for Settings › About and the support forms (#104).
+        buildConfig = true
     }
 }
 

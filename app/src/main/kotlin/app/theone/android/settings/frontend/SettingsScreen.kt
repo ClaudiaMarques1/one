@@ -43,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -53,6 +54,7 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import app.theone.android.R
 import app.theone.android.diary.cycle.backend.CycleSettings
 import app.theone.android.diary.cycle.backend.CycleViewModel
 import app.theone.android.diary.cycle.backend.cycleSummary
@@ -99,6 +101,8 @@ fun settingsViewModel(): SettingsViewModel = viewModel(
 fun SettingsScreen(
     onBack: () -> Unit,
     onOpenSection: (SettingsSection) -> Unit,
+    onOpenTerms: () -> Unit = {},
+    onOpenPrivacy: () -> Unit = {},
     viewModel: SettingsViewModel = settingsViewModel(),
     cycleViewModel: CycleViewModel = cycleViewModel()
 ) {
@@ -123,7 +127,9 @@ fun SettingsScreen(
                 SettingsSection.DIARY to cycleSummary(cycle.settings)
             ),
             onBack = onBack,
-            onOpenSection = onOpenSection
+            onOpenSection = onOpenSection,
+            onOpenTerms = onOpenTerms,
+            onOpenPrivacy = onOpenPrivacy
         )
         ErrorBanner(message = settingsError, onDismiss = viewModel::clearSettingsError, modifier = Modifier.align(Alignment.TopCenter))
     }
@@ -203,7 +209,9 @@ private fun SettingsListContent(
     onWeekStartChange: (WeekStart) -> Unit,
     summaries: Map<SettingsSection, String>,
     onBack: () -> Unit,
-    onOpenSection: (SettingsSection) -> Unit
+    onOpenSection: (SettingsSection) -> Unit,
+    onOpenTerms: () -> Unit = {},
+    onOpenPrivacy: () -> Unit = {}
 ) {
     Column(modifier = Modifier.fillMaxSize().background(WarmSurface)) {
         BackTopBar(title = "Settings", onBack = onBack)
@@ -220,6 +228,9 @@ private fun SettingsListContent(
             WeekStartCard(weekStart = weekStart, onChange = onWeekStartChange)
             SectionLabel("Sections", top = 12.dp)
             SettingsSectionList(summaries = summaries, onOpen = onOpenSection)
+            // About (#104, handover 1e): last.
+            SectionLabel(stringResource(R.string.about_label), top = 12.dp)
+            AboutCard(onOpenTerms = onOpenTerms, onOpenPrivacy = onOpenPrivacy)
         }
     }
 }

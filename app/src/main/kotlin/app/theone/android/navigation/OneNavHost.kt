@@ -4,6 +4,10 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Quiz
+import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalNavigationDrawer
@@ -22,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -31,11 +36,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import app.theone.android.R
 import app.theone.android.auth.backend.AuthViewModel
 import app.theone.android.auth.frontend.AccountDetailsScreen
 import app.theone.android.calendar.frontend.CalendarScreen
 import app.theone.android.dashboard.frontend.DashboardScreen
 import app.theone.android.dashboard.frontend.ProfileDrawerSheet
+import app.theone.android.dashboard.support.frontend.ComingSoonScreen
+import app.theone.android.dashboard.support.frontend.ContactScreen
+import app.theone.android.dashboard.support.frontend.ReportProblemScreen
 import app.theone.android.dashboard.support.frontend.SupportScreen
 import app.theone.android.diary.frontend.DiaryScreen
 import app.theone.android.meals.frontend.MealsScreen
@@ -108,6 +117,18 @@ fun OneNavHost(authViewModel: AuthViewModel) {
                     onSupport = {
                         scope.launch { drawerState.close() }
                         navController.navigate(Destination.Support.route)
+                    },
+                    onFaq = {
+                        scope.launch { drawerState.close() }
+                        navController.navigate(Destination.Faq.route)
+                    },
+                    onContact = {
+                        scope.launch { drawerState.close() }
+                        navController.navigate(Destination.Contact.route)
+                    },
+                    onReportProblem = {
+                        scope.launch { drawerState.close() }
+                        navController.navigate(Destination.ReportProblem.route)
                     }
                 )
             }
@@ -329,11 +350,51 @@ fun OneNavHost(authViewModel: AuthViewModel) {
                 composable(Destination.Support.route) {
                     NeutralTheme { SupportScreen(onBack = { navController.popBackStack() }) }
                 }
+                // Help and About (#104).
+                composable(Destination.Faq.route) {
+                    NeutralTheme {
+                        ComingSoonScreen(
+                            title = stringResource(R.string.help_faq),
+                            icon = Icons.Outlined.Quiz,
+                            text = stringResource(R.string.faq_text),
+                            onBack = { navController.popBackStack() },
+                            onContact = { navController.navigate(Destination.Contact.route) }
+                        )
+                    }
+                }
+                composable(Destination.Terms.route) {
+                    NeutralTheme {
+                        ComingSoonScreen(
+                            title = stringResource(R.string.about_terms),
+                            icon = Icons.Outlined.Description,
+                            text = stringResource(R.string.terms_text),
+                            onBack = { navController.popBackStack() }
+                        )
+                    }
+                }
+                composable(Destination.Privacy.route) {
+                    NeutralTheme {
+                        ComingSoonScreen(
+                            title = stringResource(R.string.about_privacy),
+                            icon = Icons.Outlined.Shield,
+                            text = stringResource(R.string.privacy_text),
+                            onBack = { navController.popBackStack() }
+                        )
+                    }
+                }
+                composable(Destination.Contact.route) {
+                    NeutralTheme { ContactScreen(email = profile?.email.orEmpty(), onBack = { navController.popBackStack() }) }
+                }
+                composable(Destination.ReportProblem.route) {
+                    NeutralTheme { ReportProblemScreen(onBack = { navController.popBackStack() }) }
+                }
                 composable(Destination.Settings.route) {
                     NeutralTheme {
                         SettingsScreen(
                             onBack = { navController.popBackStack() },
-                            onOpenSection = { navController.navigate(Destination.SettingsSectionPage.routeFor(it.key)) }
+                            onOpenSection = { navController.navigate(Destination.SettingsSectionPage.routeFor(it.key)) },
+                            onOpenTerms = { navController.navigate(Destination.Terms.route) },
+                            onOpenPrivacy = { navController.navigate(Destination.Privacy.route) }
                         )
                     }
                 }
