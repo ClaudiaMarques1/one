@@ -18,7 +18,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.Mail
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -32,11 +35,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.theone.android.R
 import app.theone.android.auth.backend.UserProfile
 import app.theone.android.ui.ProfileAvatar
 import app.theone.android.ui.profileInitials
@@ -52,7 +57,15 @@ import app.theone.android.ui.theme.WarmSecondaryText
 // 1b in the home handoff: the sheet inside OneNavHost's ModalNavigationDrawer.
 
 @Composable
-fun ProfileDrawerSheet(profile: UserProfile?, onAccountDetails: () -> Unit, onSettings: () -> Unit, onSupport: () -> Unit = {}) {
+fun ProfileDrawerSheet(
+    profile: UserProfile?,
+    onAccountDetails: () -> Unit,
+    onSettings: () -> Unit,
+    onSupport: () -> Unit = {},
+    onFaq: () -> Unit = {},
+    onContact: () -> Unit = {},
+    onReportProblem: () -> Unit = {}
+) {
     ModalDrawerSheet(
         modifier = Modifier.width(320.dp),
         drawerShape = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp),
@@ -94,6 +107,10 @@ fun ProfileDrawerSheet(profile: UserProfile?, onAccountDetails: () -> Unit, onSe
             DrawerItem(icon = Icons.Outlined.Person, label = "Account details", onClick = onAccountDetails)
             DrawerItem(icon = Icons.Outlined.Settings, label = "Settings", onClick = onSettings)
             DrawerItem(icon = Icons.AutoMirrored.Outlined.HelpOutline, label = "Support", onClick = onSupport)
+            // Help (#104, handover 4a): under Support.
+            DrawerItem(icon = Icons.Outlined.Quiz, label = stringResource(R.string.help_faq), onClick = onFaq)
+            DrawerItem(icon = Icons.Outlined.Mail, label = stringResource(R.string.help_contact_row), onClick = onContact)
+            DrawerItem(icon = Icons.Outlined.BugReport, label = stringResource(R.string.help_report_row), onClick = onReportProblem)
         }
     }
 }

@@ -16,6 +16,8 @@
 -keep class app.theone.android.workout.templates.backend.WorkoutTemplate { *; }
 -keep class app.theone.android.workout.templates.backend.TemplateExercise { *; }
 -keep class app.theone.android.workout.templates.backend.TemplateSet { *; }
+-keep class app.theone.android.dashboard.support.backend.SupportMessage { *; }
+-keep class app.theone.android.dashboard.support.backend.DeviceInfo { *; }
 
 # Room databases are created by reflection through their generated *_Impl no-arg constructor.
 # WorkManager's WorkDatabase_Impl had it stripped under R8 (WorkManager 2.10.0), crashing the

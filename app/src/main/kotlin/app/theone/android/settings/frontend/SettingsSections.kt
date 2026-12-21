@@ -13,10 +13,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.FitnessCenter
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Restaurant
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,13 +29,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.theone.android.R
 import app.theone.android.meals.backend.MealSettings
+import app.theone.android.ui.appVersionLabel
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.NeutralIconTile
 import app.theone.android.ui.theme.WarmCardBorder
+import app.theone.android.ui.theme.WarmDivider
+import app.theone.android.ui.theme.WarmIcon
 import app.theone.android.ui.theme.WarmMutedIcon
 import app.theone.android.ui.theme.WarmOnSurface
 import app.theone.android.ui.theme.WarmSecondaryText
@@ -104,5 +115,51 @@ private fun SectionRow(section: SettingsSection, summary: String, onClick: () ->
             Text(summary, fontSize = 13.sp, color = WarmSecondaryText, modifier = Modifier.padding(top = 2.dp))
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = WarmMutedIcon)
+    }
+}
+
+/** Settings › About (#104, handover 1e): Terms, Privacy and the app version, in one card. */
+@Composable
+internal fun AboutCard(onOpenTerms: () -> Unit, onOpenPrivacy: () -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(CardSurface)
+            .border(1.dp, WarmCardBorder, shape)
+    ) {
+        AboutRow(Icons.Outlined.Description, stringResource(R.string.about_terms), onClick = onOpenTerms)
+        HorizontalDivider(color = WarmDivider)
+        AboutRow(Icons.Outlined.Shield, stringResource(R.string.about_privacy), onClick = onOpenPrivacy)
+        HorizontalDivider(color = WarmDivider)
+        AboutRow(Icons.Outlined.Info, stringResource(R.string.about_version), trailing = appVersionLabel)
+    }
+}
+
+/** A link row (chevron) when [onClick] is set, else a plain row showing [trailing]. */
+@Composable
+private fun AboutRow(icon: ImageVector, label: String, trailing: String? = null, onClick: (() -> Unit)? = null) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, contentDescription = null, tint = WarmIcon, modifier = Modifier.size(24.dp))
+        Text(label, fontSize = 16.sp, color = WarmOnSurface, modifier = Modifier.weight(1f))
+        if (trailing != null) {
+            Text(
+                trailing,
+                fontSize = 15.sp,
+                color = WarmSecondaryText,
+                style = TextStyle(fontFeatureSettings = "tnum")
+            )
+        }
+        if (onClick != null) {
+            Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = WarmMutedIcon, modifier = Modifier.size(22.dp))
+        }
     }
 }

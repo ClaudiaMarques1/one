@@ -81,4 +81,38 @@
     <string name="guide_goals_step_3">Add reminder times to a habit if you want a nudge.</string>
     <string name="guide_goals_step_4">Tap Save goal. Use the ⋮ menu on a goal to edit it.</string>
 
+
+    <!-- Help, feedback and About (#104, design_handoff_help_feedback). -->
+    <string name="help_faq">FAQ</string>
+    <string name="help_contact_row">Contact us / Send feedback</string>
+    <string name="help_report_row">Report a problem</string>
+    <string name="about_label">About</string>
+    <string name="about_terms">Terms and conditions</string>
+    <string name="about_privacy">Privacy policy</string>
+    <string name="about_version">App version</string>
+    <string name="coming_soon">Coming soon</string>
+    <string name="faq_text">Answers to common questions are on the way. Until then, ask us directly.</string>
+    <string name="terms_text">The full terms will be published here before launch.</string>
+    <string name="privacy_text">How we collect, use and protect your data will be explained here before launch.</string>
+    <string name="contact_title">Contact us</string>
+    <string name="contact_intro">Questions, ideas or something you like. It goes straight to the team.</string>
+    <string name="contact_about_label">About</string>
+    <string name="contact_message_label">Message</string>
+    <string name="contact_message_hint">Tell us what\'s on your mind</string>
+    <string name="contact_reply_title">I\'d like a reply</string>
+    <string name="contact_reply_subtitle">We\'ll write back to %1$s</string>
+    <string name="contact_sent_title">Thanks for writing</string>
+    <string name="contact_sent_reply">We read every message and will reply to %1$s.</string>
+    <string name="contact_sent_no_reply">We read every message. Thanks for helping us improve.</string>
+    <string name="report_title">Report a problem</string>
+    <string name="report_where_label">Where did it happen?</string>
+    <string name="report_what_label">What happened?</string>
+    <string name="report_what_hint">What did you expect, and what happened instead?</string>
+    <string name="report_device_title">Include device info</string>
+    <string name="report_sent_title">Thanks, we\'re on it</string>
+    <string name="report_sent_text">Your report is with the team. We\'ll fix it in an upcoming update.</string>
+    <string name="support_send">Send</string>
+    <string name="support_send_another">Send another</string>
+    <string name="support_send_failed">Couldn\'t send. Check your connection and try again.</string>
+    <string name="support_retry">Retry</string>
 </resources>
