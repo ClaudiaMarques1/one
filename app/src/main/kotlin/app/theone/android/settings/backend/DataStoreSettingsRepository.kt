@@ -130,6 +130,18 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         }
     }
 
+    override fun observeSavedTipIds(): Flow<Set<String>> = dataStore.data.map { it[KEY_SAVED_TIPS] ?: emptySet() }
+
+    override suspend fun setSavedTipIds(ids: Set<String>) {
+        dataStore.edit { it[KEY_SAVED_TIPS] = ids }
+    }
+
+    override fun observeSavedGuideIds(): Flow<Set<String>> = dataStore.data.map { it[KEY_SAVED_GUIDES] ?: emptySet() }
+
+    override suspend fun setSavedGuideIds(ids: Set<String>) {
+        dataStore.edit { it[KEY_SAVED_GUIDES] = ids }
+    }
+
     private fun slotTimeKey(slot: MealSlot) = intPreferencesKey("slotTime_${slot.name}")
 
     private fun Preferences.readTargets(prefix: String, defaults: MealTargets) = MealTargets(
@@ -162,6 +174,8 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         val KEY_CYCLE_ENABLED = booleanPreferencesKey("cycleTrackingEnabled")
         val KEY_CYCLE_LENGTH = intPreferencesKey("typicalCycleLength")
         val KEY_PERIOD_LENGTH = intPreferencesKey("typicalPeriodLength")
+        val KEY_SAVED_TIPS = stringSetPreferencesKey("savedTipIds")
+        val KEY_SAVED_GUIDES = stringSetPreferencesKey("savedGuideIds")
         const val TRAINING = "trainingTarget"
         const val REST = "restTarget"
     }

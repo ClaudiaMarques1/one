@@ -117,6 +117,28 @@ class FakeSettingsRepository(
         cycle.value = settings
     }
 
+    private val savedTips = MutableStateFlow<Set<String>>(emptySet())
+
+    val storedSavedTipIds: Set<String> get() = savedTips.value
+
+    override fun observeSavedTipIds(): Flow<Set<String>> = savedTips
+
+    override suspend fun setSavedTipIds(ids: Set<String>) {
+        throwIfFailing()
+        savedTips.value = ids
+    }
+
+    private val savedGuides = MutableStateFlow<Set<String>>(emptySet())
+
+    val storedSavedGuideIds: Set<String> get() = savedGuides.value
+
+    override fun observeSavedGuideIds(): Flow<Set<String>> = savedGuides
+
+    override suspend fun setSavedGuideIds(ids: Set<String>) {
+        throwIfFailing()
+        savedGuides.value = ids
+    }
+
     private fun throwIfFailing() {
         failNext?.let {
             failNext = null
