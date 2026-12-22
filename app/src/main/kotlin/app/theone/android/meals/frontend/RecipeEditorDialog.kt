@@ -75,13 +75,17 @@ private fun RecipeIngredient.toDraft() = IngredientDraft(
  */
 @Composable
 fun RecipeEditorDialog(recipe: Recipe?, onSave: (Recipe) -> Unit, onDismiss: () -> Unit) {
+    // A recipe with no id is a new one prefilled from Search Recipe (#87): its 0 calories / macros start blank.
+    val isNew = recipe == null || recipe.id.isEmpty()
+
+    fun numberText(value: Int?) = value?.takeUnless { isNew && it == 0 }?.toString().orEmpty()
     var name by rememberSaveable { mutableStateOf(recipe?.name.orEmpty()) }
     var portions by rememberSaveable { mutableStateOf(recipe?.portions?.toString() ?: "1") }
     var cookMinutes by rememberSaveable { mutableStateOf(recipe?.cookMinutes?.takeIf { it > 0 }?.toString().orEmpty()) }
-    var kcal by rememberSaveable { mutableStateOf(recipe?.kcal?.toString().orEmpty()) }
-    var protein by rememberSaveable { mutableStateOf(recipe?.proteinG?.toString().orEmpty()) }
-    var carbs by rememberSaveable { mutableStateOf(recipe?.carbsG?.toString().orEmpty()) }
-    var fat by rememberSaveable { mutableStateOf(recipe?.fatG?.toString().orEmpty()) }
+    var kcal by rememberSaveable { mutableStateOf(numberText(recipe?.kcal)) }
+    var protein by rememberSaveable { mutableStateOf(numberText(recipe?.proteinG)) }
+    var carbs by rememberSaveable { mutableStateOf(numberText(recipe?.carbsG)) }
+    var fat by rememberSaveable { mutableStateOf(numberText(recipe?.fatG)) }
     val ingredients = remember {
         mutableStateListOf<IngredientDraft>().apply {
             addAll(recipe?.ingredients?.map { it.toDraft() }.orEmpty())
@@ -117,7 +121,7 @@ fun RecipeEditorDialog(recipe: Recipe?, onSave: (Recipe) -> Unit, onDismiss: () 
                     Icon(Icons.Filled.Close, contentDescription = "Close", tint = WarmOnSurface)
                 }
                 Text(
-                    if (recipe == null) "New recipe" else "Edit recipe",
+                    if (isNew) "New recipe" else "Edit recipe",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = WarmOnSurface,
