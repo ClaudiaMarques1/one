@@ -1,0 +1,127 @@
+package app.theone.android.meals.search.frontend
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import app.theone.android.meals.search.backend.RecipeIdea
+import app.theone.android.meals.search.backend.RecipeIdeaText
+import app.theone.android.ui.theme.MealsColors
+import app.theone.android.ui.theme.WarmDivider
+import app.theone.android.ui.theme.WarmOnSurface
+import app.theone.android.ui.theme.WarmSecondaryText
+import app.theone.android.ui.theme.WarmSurface
+
+/**
+ * A Search Recipe result (#87), full screen like the recipe editor: ingredients with TheMealDB's amounts,
+ * the instructions, its source link, and "Save to my recipes" (opens the editor prefilled).
+ */
+@Composable
+fun RecipeIdeaDialog(idea: RecipeIdea, onSave: () -> Unit, onDismiss: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(modifier = Modifier.fillMaxSize().background(WarmSurface)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Filled.Close, contentDescription = "Close", tint = WarmOnSurface)
+                }
+                Text(
+                    "Recipe idea",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = WarmOnSurface,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            HorizontalDivider(color = WarmDivider)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(idea.name, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = WarmOnSurface)
+                RecipeIdeaText.subtitle(idea).takeIf { it.isNotEmpty() }?.let {
+                    Text(it, fontSize = 14.sp, color = WarmSecondaryText)
+                }
+                if (idea.ingredients.isNotEmpty()) {
+                    Heading("Ingredients")
+                    idea.ingredients.forEach { ingredient ->
+                        Row {
+                            Text(
+                                ingredient.measure,
+                                fontSize = 15.sp,
+                                color = WarmSecondaryText,
+                                modifier = Modifier.width(120.dp)
+                            )
+                            Text(ingredient.name, fontSize = 15.sp, color = WarmOnSurface, modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+                if (idea.instructions.isNotBlank()) {
+                    Heading("Instructions")
+                    idea.instructions.split(Regex("""\r?\n""")).filter { it.isNotBlank() }.forEach { paragraph ->
+                        Text(paragraph.trim(), fontSize = 15.sp, lineHeight = 22.sp, color = WarmOnSurface)
+                    }
+                }
+                if (idea.sourceUrl.isNotBlank()) {
+                    TextButton(onClick = { uriHandler.openUri(idea.sourceUrl) }, contentPadding = PaddingValues(0.dp)) {
+                        Text("View original recipe", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MealsColors.Accent)
+                    }
+                }
+                Text(
+                    "Calories and macros aren't included - you add them when you save.",
+                    fontSize = 13.sp,
+                    color = WarmSecondaryText
+                )
+            }
+            HorizontalDivider(color = WarmDivider)
+            Button(
+                onClick = onSave,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 16.dp)
+                    .height(48.dp)
+            ) {
+                Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(20.dp))
+                Text("  Save to my recipes", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Heading(text: String) {
+    Text(text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = WarmOnSurface, modifier = Modifier.padding(top = 8.dp))
+}

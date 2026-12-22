@@ -3,7 +3,6 @@ package app.theone.android.meals.frontend
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,7 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.TravelExplore
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -32,12 +30,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.theone.android.meals.backend.Recipe
 import app.theone.android.ui.theme.CardSurface
-import app.theone.android.ui.theme.MealsColors
 import app.theone.android.ui.theme.WarmCardBorder
 import app.theone.android.ui.theme.WarmDivider
 import app.theone.android.ui.theme.WarmMutedIcon
@@ -45,10 +41,15 @@ import app.theone.android.ui.theme.WarmOnSurface
 import app.theone.android.ui.theme.WarmSecondaryText
 import app.theone.android.ui.theme.WarmSurface
 
-// Meals -> Recipes (#60): Owned (your recipes) | Search Recipe (placeholder; the lookup has its own card).
+// Meals -> Recipes (#60): Owned (your recipes) | Search Recipe (TheMealDB lookup, #87 - [searchContent]).
 
 @Composable
-fun RecipesContent(recipes: List<Recipe>, onNewRecipe: () -> Unit, onOpenRecipe: (Recipe) -> Unit) {
+fun RecipesContent(
+    recipes: List<Recipe>,
+    onNewRecipe: () -> Unit,
+    onOpenRecipe: (Recipe) -> Unit,
+    searchContent: @Composable (Modifier) -> Unit
+) {
     var section by rememberSaveable { mutableIntStateOf(0) }
     Column(modifier = Modifier.fillMaxSize().background(WarmSurface)) {
         MealsSegmentedControl(
@@ -59,7 +60,7 @@ fun RecipesContent(recipes: List<Recipe>, onNewRecipe: () -> Unit, onOpenRecipe:
         )
         when (section) {
             0 -> OwnedRecipes(recipes, onNewRecipe, onOpenRecipe, Modifier.weight(1f))
-            else -> SearchRecipesComingSoon(Modifier.weight(1f))
+            else -> searchContent(Modifier.weight(1f))
         }
     }
 }
@@ -133,24 +134,6 @@ private fun RecipeRow(recipe: Recipe, onClick: () -> Unit) {
             Text(recipeServingLine(recipe.portions, recipe.ingredients.size), fontSize = 12.sp, color = WarmSecondaryText)
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = WarmMutedIcon)
-    }
-}
-
-@Composable
-private fun SearchRecipesComingSoon(modifier: Modifier) {
-    Column(
-        modifier = modifier.fillMaxWidth().padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
-    ) {
-        Icon(Icons.Outlined.TravelExplore, contentDescription = null, tint = MealsColors.Accent, modifier = Modifier.size(40.dp))
-        Text("Search recipes is coming soon", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = WarmOnSurface)
-        Text(
-            "Look up recipes for ideas and save the ones you like to Owned.",
-            fontSize = 14.sp,
-            color = WarmSecondaryText,
-            textAlign = TextAlign.Center
-        )
     }
 }
 
