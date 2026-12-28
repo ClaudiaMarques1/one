@@ -1,5 +1,6 @@
 package app.theone.android.workout.frontend
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +25,7 @@ import app.theone.android.exercise.backend.Exercise
 import app.theone.android.exercise.frontend.ExercisePickerDialog
 import app.theone.android.notifications.WorkoutDoNotDisturb
 import app.theone.android.settings.backend.SettingsViewModel
+import app.theone.android.settings.frontend.WorkoutSettingsSection
 import app.theone.android.settings.frontend.settingsViewModel
 import app.theone.android.ui.ErrorBanner
 import app.theone.android.workout.backend.lastDoneByTemplate
@@ -33,6 +35,9 @@ import app.theone.android.workout.cardio.frontend.cardioViewModel
 import app.theone.android.workout.sessions.backend.StrengthSession
 import app.theone.android.workout.sessions.backend.StrengthViewModel
 import app.theone.android.workout.sessions.frontend.ActiveWorkoutContent
+import app.theone.android.workout.sessions.frontend.ActiveWorkoutPanel
+import app.theone.android.workout.sessions.frontend.ActiveWorkoutSheet
+import app.theone.android.workout.sessions.frontend.NotesCard
 import app.theone.android.workout.templates.backend.WorkoutTemplate
 import app.theone.android.workout.templates.backend.WorkoutTemplateViewModel
 import app.theone.android.workout.templates.frontend.TemplateBuilderContent
@@ -64,7 +69,11 @@ fun WorkoutScreen(
     settingsViewModel: SettingsViewModel = settingsViewModel(),
     // Cardio tab (#85): opens a course detail.
     onOpenCourse: (String) -> Unit = {},
-    cardioViewModel: CardioViewModel = cardioViewModel()
+    cardioViewModel: CardioViewModel = cardioViewModel(),
+    // The workout bar (#124) sits in OneNavHost, in the main bar's place; the sheet it opens is shown here.
+    activePanel: ActiveWorkoutPanel? = null,
+    onClosePanel: () -> Unit = {},
+    onBackDuringWorkout: () -> Unit = {}
 ) {
     val cardioList by cardioViewModel.list.collectAsState()
     val cardioError by cardioViewModel.cardioError.collectAsState()
@@ -100,6 +109,9 @@ fun WorkoutScreen(
     val context = LocalContext.current
     val workoutDnd = remember(context) { WorkoutDoNotDisturb(context) }
     val workoutActive = activeTemplateName.isNotEmpty()
+
+    // A plain Back would drop this tab's entry and the running workout with it.
+    BackHandler(enabled = workoutActive, onBack = onBackDuringWorkout)
 
     // Waits for the templates to load; a workout already running is kept, never replaced.
     LaunchedEffect(startTemplateId, templates) {
@@ -140,8 +152,6 @@ fun WorkoutScreen(
                     onAddExerciseClick = { showActiveWorkoutPicker = true },
                     onFinish = strengthViewModel::finishSession,
                     onDiscard = strengthViewModel::discardSession,
-                    notes = notes,
-                    onNotesChange = strengthViewModel::updateNotes,
                     hasTemplate = activeTemplateId.isNotEmpty()
                 )
             }
@@ -204,6 +214,18 @@ fun WorkoutScreen(
             },
             modifier = Modifier.align(Alignment.TopCenter)
         )
+    }
+
+    if (workoutActive) {
+        when (activePanel) {
+            ActiveWorkoutPanel.NOTES -> ActiveWorkoutSheet(title = "Notes", onDismiss = onClosePanel) {
+                NotesCard(notes = notes, onNotesChange = strengthViewModel::updateNotes, showTitle = false, minLines = 5)
+            }
+            ActiveWorkoutPanel.SETTINGS -> ActiveWorkoutSheet(title = "Workout settings", onDismiss = onClosePanel) {
+                WorkoutSettingsSection(settingsViewModel)
+            }
+            null -> Unit
+        }
     }
 
     if (showPicker) {

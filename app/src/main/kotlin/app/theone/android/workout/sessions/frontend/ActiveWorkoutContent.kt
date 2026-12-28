@@ -155,8 +155,6 @@ fun ActiveWorkoutContent(
     onAddExerciseClick: () -> Unit,
     onFinish: (TemplateUpdate) -> Unit,
     onDiscard: () -> Unit,
-    notes: String = "",
-    onNotesChange: (String) -> Unit = {},
     hasTemplate: Boolean = false
 ) {
     var restSheetFor by rememberSaveable { mutableStateOf<String?>(null) }
@@ -221,9 +219,6 @@ fun ActiveWorkoutContent(
                         onRemove = { onRemoveExercise(exercise.instanceId) },
                         onRestClick = { restSheetFor = exercise.instanceId }
                     )
-                }
-                item {
-                    NotesCard(notes = notes, onNotesChange = onNotesChange)
                 }
                 item {
                     AddExerciseButton(onClick = onAddExerciseClick)
@@ -664,9 +659,9 @@ private fun SetField(
     )
 }
 
-/** The workout's notes (#48): shown on its session detail. Also used by session detail's Edit sets. */
+/** The workout's notes (#48), in the workout bar's Notes sheet (#124) and session detail's Edit sets. */
 @Composable
-internal fun NotesCard(notes: String, onNotesChange: (String) -> Unit) {
+internal fun NotesCard(notes: String, onNotesChange: (String) -> Unit, showTitle: Boolean = true, minLines: Int = 1) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -676,13 +671,14 @@ internal fun NotesCard(notes: String, onNotesChange: (String) -> Unit) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Text("Notes", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = WarmSecondaryText)
+        if (showTitle) Text("Notes", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = WarmSecondaryText)
         BasicTextField(
             value = notes,
             onValueChange = onNotesChange,
             textStyle = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, color = WarmBodyText),
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            minLines = minLines,
             modifier = Modifier.fillMaxWidth(),
             decorationBox = { field ->
                 if (notes.isEmpty()) Text("How did it go?", fontSize = 14.sp, color = WarmHint)
