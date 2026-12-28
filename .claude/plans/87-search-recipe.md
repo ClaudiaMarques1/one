@@ -8,7 +8,7 @@ tab: reuse the Meals handover's search field + list rows (Recipes tab) and the e
 
 v1 (973ad74 feat + 0fb5827 docs) reopened 2026-12-28 at the user's request: a saved recipe already has calories / macros per
 serving ("Nutrition estimate" below). Pushed to draft PR #123 with the issue, PR text, /verify and screenshots updated.
-Next: user Manual steps (10) + CI; then tick PR items, `gh pr ready 123`, card In Review.
+Manual steps + CI done, PR #123 ready, card In Review (2026-12-28). Next: user review on GitHub, then their "merge".
 
 ## Decisions (user, 2026-12-21)
 
@@ -59,7 +59,8 @@ Next: user Manual steps (10) + CI; then tick PR items, `gh pr ready 123`, card I
 - [x] Nutrition estimate: table, `IngredientNutrition` (8 tests), loader, editor, THIRD_PARTY_NOTICES
 - [x] QA of the estimate (portions 4 -> 2 recalculates, a typed value sticks, Not counted, saved + deleted), screenshots
 - [x] Outward batch for the estimate (user OK 2026-12-28)
-- [ ] User: Manual steps, CI, review, "merge"
+- [x] User: Manual steps, CI
+- [ ] User: review, "merge"
 
 ## QA pass (2026-12-22, live TheMealDB)
 

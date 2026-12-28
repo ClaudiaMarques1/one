@@ -17,6 +17,11 @@ interface SettingsRepository {
 
     suspend fun setDefaultRestSeconds(seconds: Int)
 
+    /** Settings -> Workout -> Music app (#124): the chosen player's package name, "" = the phone's default. */
+    fun observeMusicApp(): Flow<String>
+
+    suspend fun setMusicApp(packageName: String)
+
     /** Whether a workout turns on Do Not Disturb (Priority only) while it runs (#65). Defaults to false. */
     fun observeDndDuringWorkout(): Flow<Boolean>
 

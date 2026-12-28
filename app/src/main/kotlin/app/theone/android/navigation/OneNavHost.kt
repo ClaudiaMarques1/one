@@ -22,8 +22,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -41,8 +44,8 @@ import app.theone.android.auth.backend.AuthViewModel
 import app.theone.android.auth.frontend.AccountDetailsScreen
 import app.theone.android.calendar.frontend.CalendarScreen
 import app.theone.android.dashboard.frontend.DashboardScreen
-import app.theone.android.dashboard.guides.frontend.GuideScreen
 import app.theone.android.dashboard.frontend.ProfileDrawerSheet
+import app.theone.android.dashboard.guides.frontend.GuideScreen
 import app.theone.android.dashboard.support.frontend.ComingSoonScreen
 import app.theone.android.dashboard.support.frontend.ContactScreen
 import app.theone.android.dashboard.support.frontend.ReportProblemScreen
@@ -70,9 +73,11 @@ import app.theone.android.workout.cardio.frontend.cardioViewModel
 import app.theone.android.workout.cardio.frontend.courseRunViewModel
 import app.theone.android.workout.frontend.WorkoutScreen
 import app.theone.android.workout.frontend.strengthViewModel
+import app.theone.android.workout.sessions.frontend.ActiveWorkoutBar
+import app.theone.android.workout.sessions.frontend.ActiveWorkoutPanel
 import app.theone.android.workout.sessions.frontend.SessionDetailScreen
-import kotlinx.coroutines.launch
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 @Composable
 fun OneNavHost(authViewModel: AuthViewModel) {
@@ -91,6 +96,12 @@ fun OneNavHost(authViewModel: AuthViewModel) {
             restoreState = true
         }
     }
+
+    // While a workout runs, the Workout tab shows its own bar (#124). Same ViewModel as WorkoutScreen's.
+    val workoutEntry = backStackEntry?.takeIf { it.destination.route == Destination.Workout.route }
+    val activeWorkout = workoutEntry?.let { strengthViewModel(owner = it).activeTemplateName.collectAsState().value }
+    val workoutActive = !activeWorkout.isNullOrEmpty()
+    var workoutPanel by rememberSaveable { mutableStateOf<ActiveWorkoutPanel?>(null) }
 
     // The profile drawer covers the whole screen, bottom nav included (handoff 1b), so it wraps the
     // Scaffold. Opened only from Home's avatar; gestures are on while open so a swipe left closes it.
@@ -143,7 +154,9 @@ fun OneNavHost(authViewModel: AuthViewModel) {
                 ScaffoldDefaults.contentWindowInsets
             },
             bottomBar = {
-                if (bottomNavDestinations.any { it.route == currentDestination?.route }) {
+                if (workoutActive) {
+                    ActiveWorkoutBar(onOpen = { workoutPanel = it })
+                } else if (bottomNavDestinations.any { it.route == currentDestination?.route }) {
                     NavigationBar(containerColor = NeutralNavBar) {
                         bottomNavDestinations.forEach { destination ->
                             val selected = currentDestination?.hierarchy?.any { it.route == destination.route } == true
@@ -254,7 +267,10 @@ fun OneNavHost(authViewModel: AuthViewModel) {
                             onOpenSession = { navController.navigate(Destination.WorkoutSession.routeFor(it.id)) },
                             startTemplateId = startTemplate,
                             onStartHandled = { entry.savedStateHandle[Destination.Workout.KEY_START_TEMPLATE] = null },
-                            onOpenCourse = { navController.navigate(Destination.WorkoutCourse.routeFor(it)) }
+                            onOpenCourse = { navController.navigate(Destination.WorkoutCourse.routeFor(it)) },
+                            activePanel = workoutPanel,
+                            onClosePanel = { workoutPanel = null },
+                            onBackDuringWorkout = { switchTab(Destination.Home.route) }
                         )
                     }
                 }

@@ -3,6 +3,7 @@ package app.theone.android.settings.backend
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.theone.android.meals.backend.MealSettings
+import app.theone.android.workout.sessions.backend.DEFAULT_MUSIC_APP
 import app.theone.android.workout.templates.backend.DEFAULT_REST_SECONDS
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -36,6 +37,18 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
     fun setDefaultRestSeconds(seconds: Int) {
         viewModelScope.launch {
             runCatching { repository.setDefaultRestSeconds(seconds) }
+                .onFailure { _settingsError.value = it.message }
+        }
+    }
+
+    /** Settings -> Workout -> Music app (#124). */
+    val musicApp: StateFlow<String> = repository.observeMusicApp()
+        .catch { e -> _settingsError.value = e.message }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DEFAULT_MUSIC_APP)
+
+    fun setMusicApp(packageName: String) {
+        viewModelScope.launch {
+            runCatching { repository.setMusicApp(packageName) }
                 .onFailure { _settingsError.value = it.message }
         }
     }
