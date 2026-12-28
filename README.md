@@ -93,6 +93,7 @@ belongs in `ui/`; features must not import each other's repositories. See
 | Core KTX             | androidx.core:core-ktx                  | 1.13.1           |
 | Auth                 | Firebase Authentication                 | BOM 33.7.0       |
 | Google Sign-In       | Credential Manager + googleid           | 1.3.0 + 1.1.1    |
+| Barcode scanner      | Google code scanner (Play services)     | 16.1.0           |
 | Database             | Cloud Firestore                         | BOM 33.7.0       |
 | Coroutines interop   | kotlinx-coroutines-play-services        | 1.9.0            |
 | Image / GIF loading  | Coil 3                                  | 3.0.4            |
@@ -301,9 +302,11 @@ Runtime permissions declared in `app/src/main/AndroidManifest.xml`:
 ### Meals
 
 - **Food Diary** - a weekly timeline with a Rest day switch, a Week plan (copy days or the whole week,
-  clear a day), Add meal (favourites, your recipes or a new meal), eaten ticks, water, and a shopping
+  clear a day), Add meal (favourites, your recipes, your foods or a new meal), eaten ticks, water, and a shopping
   list built from planned recipes
-- **Recipes** - the recipes you write (Search Recipe is still to come)
+- **Recipes** - the recipes you write, Search Recipe (TheMealDB), and Foods
+- **Foods** - your own foods with calories and macros per 100 g / 100 ml (worked out per 1 g / 1 ml and per pack), added
+  by hand, by word search or by barcode (both Open Food Facts). Recipes suggest the foods you saved for their ingredients
 - Training / rest-day targets, slots and slot times live in Settings -> Meals. A training day is a day
   with a logged workout (decided in #80: Meals doesn't read training days from the plan)
 
@@ -342,6 +345,7 @@ All app data is per-user and lives under `users/{uid}/`:
 | `users/{uid}/trainingOverrides`     | `workout/planner/backend/FirestoreTrainingPlanRepository.kt` | `DayOverride` (keyed by the original date) |
 | `users/{uid}/meals`, `favourites`, `water`, `mealDays` | `meals/backend/FirestoreMealsRepository.kt` | planned / eaten meals, favourites, water, rest-day choice |
 | `users/{uid}/recipes`, `shopping`   | `meals/backend/FirestoreRecipesRepository.kt` | recipes, shopping list |
+| `users/{uid}/foods`                 | `meals/foods/backend/FirestoreFoodsRepository.kt` | your foods: values per 100 g / ml, pack size, barcode |
 
 Settings (theme, week start, rest-timer vibration, Do Not Disturb, meal slots and targets) are stored
 on the device with DataStore, not in Firestore.
@@ -520,8 +524,8 @@ Auth, the navigation shell, Home (with the profile drawer and Settings), Calenda
 session -> history) are functional end-to-end with Firestore. Diary's Journal and Goals/Habits, with
 reminder notifications, are also functional. Meals has two tabs.
 Food Diary plans the week: a weekly timeline with a Rest day switch, a Week plan (copy days or the
-whole week, clear a day), Add meal (favourites, your recipes or a new meal), water, and a shopping list
-built from planned recipes. Recipes holds the recipes you write (Search Recipe is still to come).
+whole week, clear a day), Add meal (favourites, your recipes, your foods or a new meal), water, and a shopping list
+built from planned recipes. Recipes holds the recipes you write, Search Recipe and your foods (by hand, search or barcode).
 Training / rest-day targets and slot times are in Settings -> Meals. The whole app has a
 dark mode: Settings -> Appearance -> Theme (Light / Dark / System, default System).
 Units of measure: kg / lb and km / miles (Settings -> Workout), litres / UK fl oz and kcal / kJ (Settings -> Meals),

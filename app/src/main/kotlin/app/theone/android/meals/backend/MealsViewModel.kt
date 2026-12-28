@@ -2,6 +2,8 @@ package app.theone.android.meals.backend
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.theone.android.meals.foods.backend.FoodPortion
+import app.theone.android.meals.foods.backend.toPlannedMeal
 import app.theone.android.settings.backend.SettingsRepository
 import app.theone.android.workout.cardio.backend.CardioRepository
 import app.theone.android.workout.cardio.backend.FirestoreCardioRepository
@@ -119,9 +121,15 @@ class MealsViewModel(
     /**
      * Adds picks from the Add sheet's Favourites and Recipes tabs to [slot] as planned (not eaten), in
      * one write. A recipe adds its [servings] (default 1, #88) and keeps its id, so the shopping list can use its
-     * ingredients.
+     * ingredients. Picked [foods] come with their amount (#89).
      */
-    fun addPicks(slot: MealSlot, favourites: List<FavouriteMeal>, recipes: List<Recipe>, servings: Map<String, Double> = emptyMap()) {
+    fun addPicks(
+        slot: MealSlot,
+        favourites: List<FavouriteMeal>,
+        recipes: List<Recipe>,
+        servings: Map<String, Double> = emptyMap(),
+        foods: List<FoodPortion> = emptyList()
+    ) {
         val dateKey = date.value
         val meals = favourites.map {
             PlannedMeal(
@@ -133,7 +141,8 @@ class MealsViewModel(
                 carbsG = it.carbsG,
                 fatG = it.fatG
             )
-        } + recipes.map { it.toPlannedMeal(dateKey, slot, servings[it.id] ?: DEFAULT_SERVINGS) }
+        } + recipes.map { it.toPlannedMeal(dateKey, slot, servings[it.id] ?: DEFAULT_SERVINGS) } +
+            foods.map { it.toPlannedMeal(dateKey, slot) }
         if (meals.isEmpty()) return
         launchCatching { repository.addMeals(meals) }
     }

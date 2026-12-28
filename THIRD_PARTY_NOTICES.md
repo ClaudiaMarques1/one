@@ -57,3 +57,9 @@ Gym visual.
 Source: U.S. Department of Agriculture, Agricultural Research Service, FoodData Central (SR Legacy) -
 https://fdc.nal.usda.gov/. Public domain, published under CC0 1.0. Calories, protein, carbohydrates and fat
 per 100 g and most cup weights come from it; the name matching and typical piece / pack weights are ours.
+
+## Product search and barcode lookup - Open Food Facts
+
+Source: Open Food Facts - https://world.openfoodfacts.org/. Looked up live, not bundled. The database is available under
+the Open Database License (ODbL) 1.0 - https://opendatacommons.org/licenses/odbl/1-0/ - and its contents under the
+Database Contents License - https://opendatacommons.org/licenses/dbcl/1-0/. Product images are not used.

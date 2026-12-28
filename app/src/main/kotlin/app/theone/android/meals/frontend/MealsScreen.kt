@@ -24,6 +24,8 @@ import app.theone.android.meals.backend.MealSlot
 import app.theone.android.meals.backend.MealsViewModel
 import app.theone.android.meals.backend.Recipe
 import app.theone.android.meals.backend.RecipesViewModel
+import app.theone.android.meals.foods.backend.FoodsViewModel
+import app.theone.android.meals.foods.frontend.FoodsPane
 import app.theone.android.meals.search.backend.IngredientNutrition
 import app.theone.android.meals.search.backend.IngredientNutritionLoader
 import app.theone.android.meals.search.backend.RecipeIdea
@@ -58,6 +60,7 @@ fun MealsScreen(
     viewModel: MealsViewModel = mealsViewModel(),
     recipesViewModel: RecipesViewModel = viewModel(),
     searchViewModel: RecipeSearchViewModel = viewModel(),
+    foodsViewModel: FoodsViewModel = viewModel(),
     // Opened from Calendar on a day (#69): show that date in the Food Diary once, then hand it back.
     openDate: String? = null,
     onOpenDateHandled: () -> Unit = {}
@@ -69,6 +72,8 @@ fun MealsScreen(
     val week by viewModel.week.collectAsState()
     val recipes by recipesViewModel.recipes.collectAsState()
     val recipesError by recipesViewModel.recipesError.collectAsState()
+    val foods by foodsViewModel.foods.collectAsState()
+    val foodsError by foodsViewModel.foodsError.collectAsState()
     val search by searchViewModel.state.collectAsState()
     val searchError by searchViewModel.searchError.collectAsState()
     var tab by rememberSaveable { mutableIntStateOf(0) }
@@ -127,16 +132,18 @@ fun MealsScreen(
                                 onOpenIdea = { viewingIdea = it },
                                 modifier = modifier
                             )
-                        }
+                        },
+                        foodsContent = { modifier -> FoodsPane(foodsViewModel, modifier) }
                     )
                 }
             }
         }
         ErrorBanner(
-            message = mealsError ?: recipesError,
+            message = mealsError ?: recipesError ?: foodsError,
             onDismiss = {
                 viewModel.clearMealsError()
                 recipesViewModel.clearRecipesError()
+                foodsViewModel.clearFoodsError()
             },
             modifier = Modifier.align(Alignment.TopCenter)
         )
@@ -147,8 +154,12 @@ fun MealsScreen(
             slot = slot,
             favourites = favourites,
             recipes = recipes,
-            onAddPicks = { pickedFavourites, pickedRecipes, servings ->
-                viewModel.addPicks(slot, pickedFavourites, pickedRecipes, servings)
+            foods = foods,
+            foodsContent = { amounts, onAmountsChange ->
+                FoodsPane(foodsViewModel, amounts = amounts, onAmountsChange = onAmountsChange)
+            },
+            onAddPicks = { pickedFavourites, pickedRecipes, servings, portions ->
+                viewModel.addPicks(slot, pickedFavourites, pickedRecipes, servings, portions)
                 addingTo = null
             },
             onAddNew = { meal ->
@@ -184,6 +195,8 @@ fun MealsScreen(
         } else {
             RecipeEditorDialog(
                 recipe = recipe,
+                nutrition = nutrition,
+                foods = foods,
                 onSave = {
                     recipesViewModel.saveRecipe(it)
                     editing = null
@@ -208,6 +221,7 @@ fun MealsScreen(
         RecipeEditorDialog(
             recipe = draft,
             nutrition = nutrition,
+            foods = foods,
             onSave = {
                 recipesViewModel.saveRecipe(it)
                 savingIdea = null

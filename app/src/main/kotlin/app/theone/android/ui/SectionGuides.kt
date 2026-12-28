@@ -84,7 +84,8 @@ val sectionGuides: List<SectionGuide> = listOf(
             R.string.guide_recipes_step_1,
             R.string.guide_recipes_step_2,
             R.string.guide_recipes_step_3,
-            R.string.guide_recipes_step_4
+            R.string.guide_recipes_step_4,
+            R.string.guide_recipes_step_5
         )
     ),
     SectionGuide(

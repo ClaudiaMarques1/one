@@ -1,6 +1,8 @@
 package app.theone.android.meals.search.backend
 
 import app.theone.android.meals.backend.RecipeIngredient
+import app.theone.android.meals.foods.backend.SavedFood
+import app.theone.android.meals.foods.backend.toIngredientFood
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -46,8 +48,11 @@ class IngredientNutrition(foods: List<IngredientFood>) {
         return best?.third
     }
 
-    /** Values per portion, rounded; null when there are no portions or nothing could be counted. */
-    fun estimate(ingredients: List<RecipeIngredient>, portions: Int): NutritionEstimate? {
+    /**
+     * Values per portion, rounded; null when there are no portions or nothing could be counted. An ingredient linked to
+     * one of the user's [savedFoods] uses that food's values (#89).
+     */
+    fun estimate(ingredients: List<RecipeIngredient>, portions: Int, savedFoods: List<SavedFood> = emptyList()): NutritionEstimate? {
         if (portions < 1) return null
         var kcal = 0.0
         var protein = 0.0
@@ -56,7 +61,9 @@ class IngredientNutrition(foods: List<IngredientFood>) {
         var counted = false
         val notCounted = mutableListOf<String>()
         ingredients.filter { it.name.isNotBlank() }.forEach { ingredient ->
-            val food = find(ingredient.name)
+            val generic = find(ingredient.name)
+            val saved = savedFoods.firstOrNull { it.id == ingredient.foodId && ingredient.foodId.isNotEmpty() }
+            val food = saved?.toIngredientFood(generic) ?: generic
             val grams = food?.let { grams(ingredient.qty, ingredient.unit, it) }
             if (food == null || grams == null) {
                 if (food?.trace != true) notCounted += ingredient.name.trim()

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -73,6 +74,9 @@ import app.theone.android.meals.backend.Recipe
 import app.theone.android.meals.backend.formatServings
 import app.theone.android.meals.backend.nextServings
 import app.theone.android.meals.backend.previousServings
+import app.theone.android.meals.foods.backend.FoodPortion
+import app.theone.android.meals.foods.backend.SavedFood
+import app.theone.android.meals.foods.backend.parsePortion
 import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.MealsColors
@@ -87,9 +91,9 @@ import app.theone.android.ui.theme.WarmOnSurface
 import app.theone.android.ui.theme.WarmSecondaryText
 import app.theone.android.ui.theme.WarmSurface
 
-// 1c in the meals handoff: Favourites, Recipes (your owned recipes, #60) and New.
+// 1c in the meals handoff: Favourites, Recipes (your owned recipes, #60) and New; Foods since #89.
 
-private enum class AddTab(val label: String) { FAVOURITES("Favourites"), RECIPES("Recipes"), NEW("New") }
+private enum class AddTab(val label: String) { FAVOURITES("Favourites"), RECIPES("Recipes"), FOODS("Foods"), NEW("New") }
 
 /** What the New tab hands back: a meal to add, and whether to save it as a favourite too. */
 data class NewMeal(
@@ -107,8 +111,10 @@ fun AddMealSheet(
     slot: MealSlot,
     favourites: List<FavouriteMeal>,
     recipes: List<Recipe>,
-    // Picked favourites, picked recipes and each picked recipe's servings (#88; missing = 1).
-    onAddPicks: (List<FavouriteMeal>, List<Recipe>, Map<String, Double>) -> Unit,
+    foods: List<SavedFood>,
+    foodsContent: @Composable (amounts: Map<String, String>, onAmountsChange: (Map<String, String>) -> Unit) -> Unit,
+    // Picked favourites, picked recipes with each one's servings (#88; missing = 1), and foods with their amount (#89).
+    onAddPicks: (List<FavouriteMeal>, List<Recipe>, Map<String, Double>, List<FoodPortion>) -> Unit,
     onAddNew: (NewMeal) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -117,6 +123,7 @@ fun AddMealSheet(
     var picks by rememberSaveable { mutableStateOf(listOf<String>()) }
     var recipePicks by rememberSaveable { mutableStateOf(listOf<String>()) }
     var recipeServings by rememberSaveable { mutableStateOf(mapOf<String, Double>()) }
+    var foodAmounts by rememberSaveable { mutableStateOf(mapOf<String, String>()) }
     var query by rememberSaveable { mutableStateOf("") }
     var recipeQuery by rememberSaveable { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf("") }
@@ -135,11 +142,16 @@ fun AddMealSheet(
         if (name.isBlank() || k == null || p == null || c == null || f == null) null else NewMeal(name.trim(), k, p, c, f, saveToFavourites)
     }
     val newTab = tab == AddTab.NEW
-    val pickCount = picks.size + recipePicks.size
-    val enabled = if (newTab) newMeal != null else pickCount > 0
+    val pickedFoods = foods.filter { it.id in foodAmounts }
+    val portions = pickedFoods.mapNotNull { food -> parsePortion(foodAmounts[food.id].orEmpty())?.let { FoodPortion(food, it) } }
+    val pickCount = picks.size + recipePicks.size + pickedFoods.size
+    // A picked food without a readable amount has to be fixed first, not dropped.
+    val enabled = if (newTab) newMeal != null else pickCount > 0 && portions.size == pickedFoods.size
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        // A long list makes the sheet full height: keep its title below the status bar.
+        modifier = Modifier.statusBarsPadding(),
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = WarmSurface,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
@@ -177,6 +189,7 @@ fun AddMealSheet(
                         servings = recipeServings,
                         onServingsChange = { id, value -> recipeServings = recipeServings + (id to value) }
                     )
+                    AddTab.FOODS -> foodsContent(foodAmounts) { foodAmounts = it }
                     AddTab.NEW -> NewTab(
                         name = name, onName = { name = it },
                         kcal = kcal, onKcal = { kcal = it },
@@ -193,7 +206,7 @@ fun AddMealSheet(
                     if (newTab) {
                         newMeal?.let(onAddNew)
                     } else {
-                        onAddPicks(favourites.filter { it.id in picks }, recipes.filter { it.id in recipePicks }, recipeServings)
+                        onAddPicks(favourites.filter { it.id in picks }, recipes.filter { it.id in recipePicks }, recipeServings, portions)
                     }
                 },
                 enabled = enabled,
@@ -342,7 +355,7 @@ private fun PickList(
 }
 
 @Composable
-private fun PickToggle(picked: Boolean) {
+internal fun PickToggle(picked: Boolean) {
     Box(
         modifier = Modifier
             .size(40.dp)

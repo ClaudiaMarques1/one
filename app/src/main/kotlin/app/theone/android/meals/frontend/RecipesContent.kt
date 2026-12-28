@@ -42,26 +42,29 @@ import app.theone.android.ui.theme.WarmOnSurface
 import app.theone.android.ui.theme.WarmSecondaryText
 import app.theone.android.ui.theme.WarmSurface
 
-// Meals -> Recipes (#60): Owned (your recipes) | Search Recipe (TheMealDB lookup, #87 - [searchContent]).
+// Meals -> Recipes (#60): Owned (your recipes) | Search Recipe (TheMealDB lookup, #87 - [searchContent]) | Foods (your
+// saved foods, #89 - [foodsContent]).
 
 @Composable
 fun RecipesContent(
     recipes: List<Recipe>,
     onNewRecipe: () -> Unit,
     onOpenRecipe: (Recipe) -> Unit,
-    searchContent: @Composable (Modifier) -> Unit
+    searchContent: @Composable (Modifier) -> Unit,
+    foodsContent: @Composable (Modifier) -> Unit
 ) {
     var section by rememberSaveable { mutableIntStateOf(0) }
     Column(modifier = Modifier.fillMaxSize().background(WarmSurface)) {
         MealsSegmentedControl(
-            labels = listOf("Owned", "Search Recipe"),
+            labels = listOf("Owned", "Search Recipe", "Foods"),
             selected = section,
             onSelect = { section = it },
             modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 4.dp)
         )
         when (section) {
             0 -> OwnedRecipes(recipes, onNewRecipe, onOpenRecipe, Modifier.weight(1f))
-            else -> searchContent(Modifier.weight(1f))
+            1 -> searchContent(Modifier.weight(1f))
+            else -> foodsContent(Modifier.weight(1f))
         }
     }
 }

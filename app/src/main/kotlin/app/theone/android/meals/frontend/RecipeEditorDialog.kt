@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,6 +50,8 @@ import app.theone.android.meals.backend.OTHER_AISLE
 import app.theone.android.meals.backend.Recipe
 import app.theone.android.meals.backend.RecipeIngredient
 import app.theone.android.meals.backend.recipeFromDraft
+import app.theone.android.meals.foods.backend.SavedFood
+import app.theone.android.meals.foods.backend.suggestFoods
 import app.theone.android.meals.search.backend.IngredientNutrition
 import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.theme.MealsColors
@@ -61,24 +64,38 @@ import app.theone.android.ui.theme.WarmSurface
 import java.math.BigDecimal
 
 /** One editable ingredient row; quantity stays text until saving. */
-private data class IngredientDraft(val name: String = "", val qty: String = "", val unit: String = "", val aisle: String = OTHER_AISLE)
+private data class IngredientDraft(
+    val name: String = "",
+    val qty: String = "",
+    val unit: String = "",
+    val aisle: String = OTHER_AISLE,
+    val foodId: String = ""
+)
 
 private fun RecipeIngredient.toDraft() = IngredientDraft(
     name = name,
     qty = if (qty == 0.0) "" else BigDecimal(qty).stripTrailingZeros().toPlainString(),
     unit = unit,
-    aisle = aisle
+    aisle = aisle,
+    foodId = foodId
 )
 
 /**
  * Meals -> Recipes -> Owned: create or edit a recipe (not in the handoff - #60; Delete is in the
  * read-only view's menu). Calories and macros
  * are per portion; ingredient quantities are for the whole recipe, and feed the shopping list.
- * With [nutrition] (a recipe from Search Recipe, #87) they're estimated from the ingredients and follow the
- * portions and quantities until the user types one of them.
+ * With [nutrition] a new recipe's are estimated from the ingredients (#87) and follow the portions and quantities until
+ * the user types one of them; a saved recipe keeps its own until the user asks for an estimate. An ingredient can be linked
+ * to one of the user's [foods] (#89), whose values the estimate then uses.
  */
 @Composable
-fun RecipeEditorDialog(recipe: Recipe?, onSave: (Recipe) -> Unit, onDismiss: () -> Unit, nutrition: IngredientNutrition? = null) {
+fun RecipeEditorDialog(
+    recipe: Recipe?,
+    onSave: (Recipe) -> Unit,
+    onDismiss: () -> Unit,
+    nutrition: IngredientNutrition? = null,
+    foods: List<SavedFood> = emptyList()
+) {
     // A recipe with no id is a new one prefilled from Search Recipe (#87): its 0 calories / macros start blank.
     val isNew = recipe == null || recipe.id.isEmpty()
 
@@ -100,11 +117,14 @@ fun RecipeEditorDialog(recipe: Recipe?, onSave: (Recipe) -> Unit, onDismiss: () 
     }
 
     val qtyOk = ingredients.all { it.qty.isBlank() || it.qty.trim().toDoubleOrNull()?.let { q -> q >= 0 } == true }
-    val recipeIngredients = ingredients.map { RecipeIngredient(it.name, it.qty.trim().toDoubleOrNull() ?: 0.0, it.unit, it.aisle) }
-    var macrosTyped by rememberSaveable { mutableStateOf(false) }
-    val estimate = remember(nutrition, recipeIngredients, portions, macrosTyped) {
-        if (macrosTyped) null else nutrition?.estimate(recipeIngredients, portions.trim().toIntOrNull() ?: 0)
+    val recipeIngredients = ingredients.map {
+        RecipeIngredient(it.name, it.qty.trim().toDoubleOrNull() ?: 0.0, it.unit, it.aisle, it.foodId)
     }
+    var macrosTyped by rememberSaveable { mutableStateOf(!isNew) }
+    val available = remember(nutrition, recipeIngredients, portions, foods) {
+        nutrition?.estimate(recipeIngredients, portions.trim().toIntOrNull() ?: 0, foods)
+    }
+    val estimate = available.takeUnless { macrosTyped }
     val shownKcal = estimate?.kcal?.let(energy::fromKcal)?.toString() ?: kcal
     val shownProtein = estimate?.proteinG?.toString() ?: protein
     val shownCarbs = estimate?.carbsG?.toString() ?: carbs
@@ -201,6 +221,16 @@ fun RecipeEditorDialog(recipe: Recipe?, onSave: (Recipe) -> Unit, onDismiss: () 
                         Text("Not counted: ${estimate.notCounted.joinToString(", ")}", fontSize = 13.sp, color = WarmSecondaryText)
                     }
                 }
+                if (macrosTyped && available != null) {
+                    TextButton(onClick = { macrosTyped = false }, contentPadding = PaddingValues(0.dp)) {
+                        Text(
+                            "Estimate from the ingredients",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MealsColors.Accent
+                        )
+                    }
+                }
                 Text(
                     "Ingredients (for the whole recipe)",
                     fontSize = 13.sp,
@@ -211,6 +241,7 @@ fun RecipeEditorDialog(recipe: Recipe?, onSave: (Recipe) -> Unit, onDismiss: () 
                 ingredients.forEachIndexed { index, ingredient ->
                     IngredientRow(
                         ingredient = ingredient,
+                        foods = foods,
                         onChange = { ingredients[index] = it },
                         onRemove = { ingredients.removeAt(index) }
                     )
@@ -225,11 +256,22 @@ fun RecipeEditorDialog(recipe: Recipe?, onSave: (Recipe) -> Unit, onDismiss: () 
 }
 
 @Composable
-private fun IngredientRow(ingredient: IngredientDraft, onChange: (IngredientDraft) -> Unit, onRemove: () -> Unit) {
+private fun IngredientRow(
+    ingredient: IngredientDraft,
+    foods: List<SavedFood>,
+    onChange: (IngredientDraft) -> Unit,
+    onRemove: () -> Unit
+) {
     var aisleMenu by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            EditorField("Ingredient", ingredient.name, { onChange(ingredient.copy(name = it)) }, Modifier.weight(1f), numeric = false)
+            EditorField(
+                "Ingredient",
+                ingredient.name,
+                { onChange(ingredient.copy(name = it, foodId = "")) },
+                Modifier.weight(1f),
+                numeric = false
+            )
             IconButton(onClick = onRemove, modifier = Modifier.size(40.dp)) {
                 Icon(Icons.Filled.Close, contentDescription = "Remove ingredient", tint = WarmIcon)
             }
@@ -262,11 +304,36 @@ private fun IngredientRow(ingredient: IngredientDraft, onChange: (IngredientDraf
                 }
             }
         }
+        FoodLink(ingredient.name, ingredient.foodId, foods) { onChange(ingredient.copy(foodId = it)) }
     }
 }
 
+/** Under an ingredient (#89): the saved food it uses, or the ones that could be it. */
 @Composable
-private fun EditorField(
+private fun FoodLink(name: String, foodId: String, foods: List<SavedFood>, onLink: (String) -> Unit) {
+    val linked = foods.firstOrNull { it.id == foodId }
+    val padding = PaddingValues(horizontal = 0.dp, vertical = 4.dp)
+    if (linked != null) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Using ${foodTitle(linked)}", fontSize = 13.sp, color = WarmSecondaryText, modifier = Modifier.weight(1f))
+            TextButton(onClick = { onLink("") }, contentPadding = padding) {
+                Text("Undo", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MealsColors.Accent)
+            }
+        }
+        return
+    }
+    val suggestions = remember(name, foods) { suggestFoods(name, foods) }
+    suggestions.forEach { food ->
+        TextButton(onClick = { onLink(food.id) }, contentPadding = padding) {
+            Text("Use your ${foodTitle(food)}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MealsColors.Accent)
+        }
+    }
+}
+
+private fun foodTitle(food: SavedFood): String = listOf(food.name, food.brand).filter { it.isNotEmpty() }.joinToString(" · ")
+
+@Composable
+internal fun EditorField(
     label: String,
     value: String,
     onValueChange: (String) -> Unit,
