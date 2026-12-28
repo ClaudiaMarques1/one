@@ -6,9 +6,9 @@ tab: reuse the Meals handover's search field + list rows (Recipes tab) and the e
 
 ## Status
 
-Built, `test lint assembleDebug` green (RecipeIdeaTextTest 5, RecipeSearchViewModelTest 5), installed, QA pass done
-(below), screenshots 01-09 + README - uncommitted since `docs(plan): #121 merged` (42399e1). Next: ask for the outward
-batch (commit feat + docs, push, PR `Closes #87`, /verify, screenshots comment).
+v1 (973ad74 feat + 0fb5827 docs) reopened 2026-12-28 at the user's request: a saved recipe already has calories / macros per
+serving ("Nutrition estimate" below). Pushed to draft PR #123 with the issue, PR text, /verify and screenshots updated.
+Next: user Manual steps (10) + CI; then tick PR items, `gh pr ready 123`, card In Review.
 
 ## Decisions (user, 2026-12-21)
 
@@ -37,6 +37,17 @@ batch (commit feat + docs, push, PR `Closes #87`, /verify, screenshots comment).
 - Offline / error: message + Try again; empty results: "No recipes found for ...".
 - `Recipe` has no steps field: instructions are shown in the search detail only, not saved (say so in the PR).
 
+## Nutrition estimate (user, 2026-12-28)
+
+- Estimated in the app from the ingredients, not a new recipe source (Spoonacular / Edamam need a secret key; public repo).
+- `assets/ingredient_nutrition.tsv`: 310 foods, values from USDA FoodData Central SR Legacy (CC0), FDC id on each row; piece /
+  pack weights are typical values, partly ours. `IngredientNutrition` (pure, tested) matches names + reads amounts.
+- Portions start at 4 (TheMealDB has none). The editor's values follow portions and quantities until one is typed.
+- What can't be read is listed as "Not counted". Deep-frying oil (500 g up, or "for frying") isn't counted.
+- Checked against all 791 TheMealDB recipes: 587 fully counted, 146 with one ingredient missing, 58 with more; median 532 kcal
+  per portion at 4. Known high: big cakes (they serve more than 4), "4 lamb legs".
+- Saved foods (by hand, word search, barcode) and suggesting them in recipes are #89, not here.
+
 ## Checklist
 
 - [x] Start batch (user OK 2026-12-21): issue title `feat(meals): search recipes (TheMealDB) and save to my recipes`,
@@ -44,7 +55,10 @@ batch (commit feat + docs, push, PR `Closes #87`, /verify, screenshots comment).
 - [x] Backend: `meals/search/backend/` RecipeIdea, RecipeIdeaText (+5 tests), TheMealDbRepository, RecipeSearchViewModel (+Fake, 5 tests)
 - [x] `meals/search/frontend/` RecipeSearchContent + RecipeIdeaDialog; RecipesContent slot; MealsSearchField `onSearch`; editor blank 0s for a prefilled new recipe
 - [x] `./gradlew test lint assembleDebug`; installed; QA pass; screenshots + README
-- [ ] Outward: commit, push, PR `Closes #87`, /verify, screenshots comment
+- [x] Outward: 973ad74 + 0fb5827, draft PR #123, /verify, screenshots comment
+- [x] Nutrition estimate: table, `IngredientNutrition` (8 tests), loader, editor, THIRD_PARTY_NOTICES
+- [x] QA of the estimate (portions 4 -> 2 recalculates, a typed value sticks, Not counted, saved + deleted), screenshots
+- [x] Outward batch for the estimate (user OK 2026-12-28)
 - [ ] User: Manual steps, CI, review, "merge"
 
 ## QA pass (2026-12-22, live TheMealDB)
