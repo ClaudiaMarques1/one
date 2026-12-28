@@ -2,6 +2,7 @@ package app.theone.android.workout.cardio.backend
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.theone.android.settings.backend.DistanceUnit
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -80,9 +81,9 @@ class CourseRunViewModel(
     fun addCoolDownMinutes() = change { it.addCoolDownMinutes() }
 
     /** The − / + beside the Target: the current step's speed, one notch. */
-    fun adjustSpeed(faster: Boolean) = change {
+    fun adjustSpeed(faster: Boolean, distance: DistanceUnit = DistanceUnit.KM) = change {
         val intensity = it.step.intensity
-        it.withSpeed(intensity, it.activity.stepSpeed(intensity, it.speed(intensity), faster))
+        it.withSpeed(intensity, it.activity.stepSpeed(intensity, it.speed(intensity), faster, distance))
     }
 
     /** End (or system back): pauses the timer and asks. */

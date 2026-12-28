@@ -27,6 +27,11 @@ interface SettingsRepository {
 
     suspend fun setDndDuringWorkout(enabled: Boolean)
 
+    /** Units of measure (#83). Defaults to metric. */
+    fun observeUnits(): Flow<Units>
+
+    suspend fun setUnits(units: Units)
+
     /** Light, dark, or follow the phone. Defaults to [ThemeMode.SYSTEM]. */
     fun observeThemeMode(): Flow<ThemeMode>
 

@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DoNotDisturbOn
 import androidx.compose.material.icons.outlined.Vibration
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -37,12 +38,15 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.theone.android.notifications.WorkoutDoNotDisturb
 import app.theone.android.notifications.dndAccessSettingsIntent
+import app.theone.android.settings.backend.DistanceUnit
 import app.theone.android.settings.backend.SettingsViewModel
+import app.theone.android.settings.backend.WeightUnit
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.NeutralSwitchOff
 import app.theone.android.ui.theme.NeutralSwitchOnThumb
 import app.theone.android.ui.theme.WarmCardBorder
 import app.theone.android.ui.theme.WarmDisabledFill
+import app.theone.android.ui.theme.WarmDivider
 import app.theone.android.ui.theme.WarmIcon
 import app.theone.android.ui.theme.WarmOnSurface
 import app.theone.android.ui.theme.WarmSecondaryText
@@ -58,6 +62,7 @@ internal fun WorkoutSettingsSection(viewModel: SettingsViewModel) {
     val vibrateOnRestEnd by viewModel.vibrateOnRestEnd.collectAsState()
     val dndDuringWorkout by viewModel.dndDuringWorkout.collectAsState()
     val defaultRestSeconds by viewModel.defaultRestSeconds.collectAsState()
+    val units by viewModel.units.collectAsState()
     val musicApp by viewModel.musicApp.collectAsState()
 
     // Do Not Disturb needs access the user grants in system settings (#65): turning the switch on without
@@ -101,6 +106,15 @@ internal fun WorkoutSettingsSection(viewModel: SettingsViewModel) {
             onCheckedChange = onDndDuringWorkoutChange
         )
         DefaultRestCard(seconds = defaultRestSeconds, onChange = viewModel::setDefaultRestSeconds)
+        SettingsCard {
+            ChoiceRow("Weight unit", WeightUnit.entries.map { it to it.label }, units.weight) {
+                viewModel.setUnits(units.copy(weight = it))
+            }
+            HorizontalDivider(color = WarmDivider)
+            ChoiceRow("Distance unit", listOf(DistanceUnit.KM to "km", DistanceUnit.MILES to "Miles"), units.distance) {
+                viewModel.setUnits(units.copy(distance = it))
+            }
+        }
         MusicAppCard(stored = musicApp, apps = musicApps, onChange = viewModel::setMusicApp)
     }
 }

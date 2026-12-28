@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.theone.android.R
 import app.theone.android.meals.backend.MealSettings
+import app.theone.android.settings.backend.WaterUnit
 import app.theone.android.ui.appVersionLabel
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.NeutralIconTile
@@ -73,10 +74,9 @@ internal fun workoutSummary(vibrateOnRestEnd: Boolean, dndDuringWorkout: Boolean
 private fun onOff(value: Boolean) = if (value) "On" else "Off"
 
 /** Meals' row summary: "4 slots · 2.5 L water". */
-internal fun mealsSummary(settings: MealSettings): String {
+internal fun mealsSummary(settings: MealSettings, unit: WaterUnit = WaterUnit.LITRES): String {
     val slots = settings.enabledSlots.size
-    val litres = settings.waterGlasses * 0.25
-    val water = if (litres % 1.0 == 0.0) "${litres.toInt()} L" else "$litres L"
+    val water = "${unit.ofGlasses(settings.waterGlasses)} ${unit.label}"
     return "${if (slots == 1) "1 slot" else "$slots slots"} · $water water"
 }
 

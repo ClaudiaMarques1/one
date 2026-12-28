@@ -1,5 +1,6 @@
 package app.theone.android.workout.sessions.frontend
 
+import app.theone.android.settings.backend.WeightUnit
 import app.theone.android.workout.sessions.backend.Comparison
 import app.theone.android.workout.sessions.backend.SetLog
 import app.theone.android.workout.sessions.backend.formatWeightInput
@@ -40,10 +41,17 @@ internal fun durationLabel(minutes: Long?): String = if (minutes == null) "—" 
 internal fun minutesLabel(minutes: Long): String = if (minutes < 1) "<1 min" else "$minutes min"
 
 /** "+5 kg vs 1 Oct", "−2.5 kg vs 1 Oct", "+1 rep vs 1 Oct", "−2 reps vs 1 Oct", "Same as 1 Oct". */
-internal fun comparisonLabel(comparison: Comparison, locale: Locale = Locale.getDefault()): String {
+internal fun comparisonLabel(
+    comparison: Comparison,
+    locale: Locale = Locale.getDefault(),
+    unit: WeightUnit = WeightUnit.KG
+): String {
     val since = comparison.since.format(DateTimeFormatter.ofPattern("d MMM", locale))
     return when (comparison) {
-        is Comparison.Weight -> "${sign(comparison.deltaKg > 0)}${formatWeightInput(comparison.deltaKg.absoluteValue)} kg vs $since"
+        is Comparison.Weight -> {
+            val delta = formatWeightInput(comparison.deltaKg.absoluteValue, unit)
+            "${sign(comparison.deltaKg > 0)}$delta ${unit.label} vs $since"
+        }
         is Comparison.Reps -> {
             val reps = comparison.deltaReps.absoluteValue
             "${sign(comparison.deltaReps > 0)}$reps ${if (reps == 1) "rep" else "reps"} vs $since"
@@ -55,11 +63,11 @@ internal fun comparisonLabel(comparison: Comparison, locale: Locale = Locale.get
 private fun sign(up: Boolean) = if (up) "+" else MINUS
 
 /** A set row's load: "80 kg × 6"; bodyweight exercises "Bodyweight × 10" / "Bodyweight + 10 kg × 10". */
-internal fun loadLabel(set: SetLog, bodyweight: Boolean): String {
-    val kg = formatWeightInput(set.weightKg)
+internal fun loadLabel(set: SetLog, bodyweight: Boolean, unit: WeightUnit = WeightUnit.KG): String {
+    val load = "${formatWeightInput(set.weightKg, unit)} ${unit.label}"
     return when {
-        !bodyweight -> "$kg kg × ${set.reps}"
+        !bodyweight -> "$load × ${set.reps}"
         set.weightKg == 0.0 -> "Bodyweight × ${set.reps}"
-        else -> "Bodyweight + $kg kg × ${set.reps}"
+        else -> "Bodyweight + $load × ${set.reps}"
     }
 }

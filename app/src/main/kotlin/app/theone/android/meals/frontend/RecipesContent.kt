@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.theone.android.meals.backend.Recipe
+import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.WarmCardBorder
 import app.theone.android.ui.theme.WarmDivider
@@ -126,7 +127,7 @@ private fun RecipeRow(recipe: Recipe, onClick: () -> Unit) {
         Column(modifier = Modifier.weight(1f)) {
             Text(recipe.name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = WarmOnSurface)
             Text(
-                recipeLine(recipe.kcal, recipe.proteinG, recipe.carbsG, recipe.fatG, recipe.cookMinutes),
+                recipeLine(recipe.kcal, recipe.proteinG, recipe.carbsG, recipe.fatG, recipe.cookMinutes, LocalUnits.current.energy),
                 fontSize = 12.sp,
                 color = WarmSecondaryText,
                 modifier = Modifier.padding(top = 2.dp)

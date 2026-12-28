@@ -4,6 +4,9 @@ import app.theone.android.diary.goals.backend.Goal
 import app.theone.android.diary.journal.backend.DiaryEntry
 import app.theone.android.meals.backend.MealSettings
 import app.theone.android.meals.backend.MealsDay
+import app.theone.android.settings.backend.EnergyUnit
+import app.theone.android.settings.backend.Units
+import app.theone.android.settings.backend.WeightUnit
 import app.theone.android.workout.planner.backend.PlanSnapshot
 import app.theone.android.workout.planner.backend.TrainingWeek
 import app.theone.android.workout.sessions.backend.StrengthSession
@@ -67,7 +70,8 @@ data class DashboardUi(
             sessions: List<StrengthSession>,
             diaryEntries: List<DiaryEntry>,
             goals: List<Goal>,
-            is24Hour: Boolean = true
+            is24Hour: Boolean = true,
+            units: Units = Units()
         ): DashboardUi {
             val today = now.toLocalDate()
             val weekStart = plan?.days?.firstOrNull()?.date ?: today
@@ -75,16 +79,16 @@ data class DashboardUi(
             return DashboardUi(
                 greeting = DashboardText.greeting(now.toLocalTime(), displayName),
                 dateLine = DashboardText.dateLine(today, plan?.plannedToday == true),
-                today = today(mealsDay, mealSettings),
+                today = today(mealsDay, mealSettings, units.energy),
                 upNext = upNext(plan, sessions, today, is24Hour),
-                week = week(plan, sessions, diaryEntries, today, weekStart, weekEnd),
+                week = week(plan, sessions, diaryEntries, today, weekStart, weekEnd, units.weight),
                 mealsLine = DashboardText.mealsLine(mealsDay.slots),
                 diaryLine = DashboardText.diaryLine(diaryEntries, today),
                 goals = DashboardText.goalRows(goals)
             )
         }
 
-        private fun today(day: MealsDay, settings: MealSettings): TodayUi {
+        private fun today(day: MealsDay, settings: MealSettings, energy: EnergyUnit): TodayUi {
             val target = day.targets
             val eaten = day.eaten
 
@@ -95,8 +99,13 @@ data class DashboardUi(
             )
             return TodayUi(
                 ring = DashboardText.ring(eaten.kcal, target.kcal),
-                eatenLine = DashboardText.eatenLine(eaten.kcal, target.kcal),
-                note = DashboardText.trainingNote(day.isTrainingDay, settings.trainingTargets.kcal, settings.restTargets.kcal),
+                eatenLine = DashboardText.eatenLine(eaten.kcal, target.kcal, energy),
+                note = DashboardText.trainingNote(
+                    day.isTrainingDay,
+                    settings.trainingTargets.kcal,
+                    settings.restTargets.kcal,
+                    energy
+                ),
                 macros = listOf(
                     macro("Protein", eaten.proteinG, target.proteinG),
                     macro("Carbs", eaten.carbsG, target.carbsG),
@@ -125,7 +134,8 @@ data class DashboardUi(
             entries: List<DiaryEntry>,
             today: LocalDate,
             from: LocalDate,
-            to: LocalDate
+            to: LocalDate,
+            weightUnit: WeightUnit
         ): WeekUi {
             val prs = weekPrs(sessions, from, to)
             return WeekUi(
@@ -134,7 +144,7 @@ data class DashboardUi(
                 workouts = DashboardText.workoutsStat(plan?.week ?: TrainingWeek()),
                 prs = prs.count.toString(),
                 sleep = DashboardText.avgSleep(entries, from, to),
-                newBest = prs.latest?.let(DashboardText::newBest)
+                newBest = prs.latest?.let { DashboardText.newBest(it, weightUnit) }
             )
         }
     }

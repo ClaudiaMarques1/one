@@ -82,6 +82,7 @@ import app.theone.android.meals.backend.kcalMorePlanned
 import app.theone.android.meals.backend.lineAboveEaten
 import app.theone.android.meals.backend.weekOf
 import app.theone.android.settings.backend.WeekStart
+import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.dashedBorder
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.DeleteRed
@@ -214,6 +215,7 @@ private fun WeekStrip(week: MealsWeek, selected: String, onSelect: (String) -> U
 
 @Composable
 private fun TimelineSummary(day: MealsDay, isToday: Boolean) {
+    val energy = LocalUnits.current.energy
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -226,16 +228,16 @@ private fun TimelineSummary(day: MealsDay, isToday: Boolean) {
             Text(
                 buildAnnotatedString {
                     withStyle(BigNumberStyle.copy(color = MealsColors.Deep)) {
-                        append(formatKcal(day.kcalLeft()))
+                        append(formatKcal(day.kcalLeft(), energy))
                     }
                     withStyle(SpanStyle(fontSize = 15.sp, fontWeight = FontWeight.Medium, color = MealsColors.Accent)) {
-                        append(if (isToday) "  kcal left today" else "  kcal left")
+                        append(if (isToday) "  ${energy.label} left today" else "  ${energy.label} left")
                     }
                 },
                 style = TextStyle(fontFeatureSettings = TabularNumbers)
             )
             Text(
-                timelineSummary(day.eaten.kcal, day.targets.kcal, day.kcalMorePlanned()),
+                timelineSummary(day.eaten.kcal, day.targets.kcal, day.kcalMorePlanned(), energy),
                 fontSize = 13.sp,
                 color = WarmBodyText
             )
@@ -357,7 +359,7 @@ private fun TimelineMealCard(row: TimelineRow.Meal, onToggleEaten: (PlannedMeal,
                 )
                 Text(meal.name, fontSize = 15.sp, color = if (meal.eaten) WarmSecondaryText else WarmOnSurface)
                 Text(
-                    mealLine(meal),
+                    mealLine(meal, LocalUnits.current.energy),
                     fontSize = 12.sp,
                     color = WarmSecondaryText,
                     style = TextStyle(fontFeatureSettings = TabularNumbers)
@@ -487,7 +489,7 @@ private fun RestDayRow(day: MealsDay, onChange: (Boolean) -> Unit) {
         Column(modifier = Modifier.weight(1f)) {
             Text("Rest day", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = WarmOnSurface)
             Text(
-                restDaySubtitle(rest, locked, formatKcal(day.targets.kcal)),
+                restDaySubtitle(rest, locked, formatKcal(day.targets.kcal, LocalUnits.current.energy), LocalUnits.current.energy.label),
                 fontSize = 13.sp,
                 color = WarmSecondaryText
             )

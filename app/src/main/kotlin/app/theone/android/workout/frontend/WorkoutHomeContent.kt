@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.theone.android.ui.EditDeleteMenu
+import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.LocalWeekStart
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.DeleteRed
@@ -330,7 +331,7 @@ private fun CardioRecentRow(session: CardioSession) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         RecentDateBlock(runCatching { LocalDate.parse(session.date) }.getOrNull())
-        RecentText(session.courseName, session.summary(), Modifier.weight(1f))
+        RecentText(session.courseName, session.summary(LocalUnits.current.distance), Modifier.weight(1f))
     }
 }
 

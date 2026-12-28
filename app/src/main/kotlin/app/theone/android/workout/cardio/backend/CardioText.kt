@@ -1,5 +1,6 @@
 package app.theone.android.workout.cardio.backend
 
+import app.theone.android.settings.backend.DistanceUnit
 import kotlin.math.roundToInt
 
 /** `m:ss`, e.g. 65 -> `1:05`, 2400 -> `40:00`; `h:mm:ss` from an hour (step courses, #108): 5406 -> `1:30:06`. */
@@ -44,9 +45,9 @@ data class CourseStep(
     val parts: List<CourseStep> = emptyList()
 )
 
-fun CardioCourse.steps(activity: CardioActivity, plan: CoursePlan): List<CourseStep> {
-    val warm = CourseStep("Warm-up", activity.target(Intensity.WARM), formatClock(WARM_UP_SECONDS), Intensity.WARM)
-    val cool = CourseStep("Cool-down", activity.target(Intensity.WARM), formatClock(COOL_DOWN_SECONDS), Intensity.WARM)
+fun CardioCourse.steps(activity: CardioActivity, plan: CoursePlan, distance: DistanceUnit = DistanceUnit.KM): List<CourseStep> {
+    val warm = CourseStep("Warm-up", activity.target(Intensity.WARM, distance), formatClock(WARM_UP_SECONDS), Intensity.WARM)
+    val cool = CourseStep("Cool-down", activity.target(Intensity.WARM, distance), formatClock(COOL_DOWN_SECONDS), Intensity.WARM)
     val cycle = cycle
     val main = if (cycle != null) {
         CourseStep(
@@ -55,7 +56,7 @@ fun CardioCourse.steps(activity: CardioActivity, plan: CoursePlan): List<CourseS
             time = formatClock(plan.mainSeconds),
             intensity = Intensity.HARD,
             parts = cycle.map {
-                CourseStep(it.intensity.label, activity.target(it.intensity), formatClock(it.seconds), it.intensity)
+                CourseStep(it.intensity.label, activity.target(it.intensity, distance), formatClock(it.seconds), it.intensity)
             }
         )
     } else {
@@ -65,7 +66,7 @@ fun CardioCourse.steps(activity: CardioActivity, plan: CoursePlan): List<CourseS
                 steps != null -> "${steady.label} until ${formatSteps(steps)} steps"
                 else -> steady.label
             },
-            target = activity.target(steady),
+            target = activity.target(steady, distance),
             time = formatClock(plan.mainSeconds),
             intensity = steady
         )

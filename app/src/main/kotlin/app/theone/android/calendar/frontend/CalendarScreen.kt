@@ -94,9 +94,11 @@ import app.theone.android.diary.cycle.frontend.cycleViewModel
 import app.theone.android.diary.journal.backend.DiaryEntry
 import app.theone.android.diary.journal.frontend.bodyPartLabels
 import app.theone.android.meals.backend.PlannedMeal
+import app.theone.android.settings.backend.WeightUnit
 import app.theone.android.ui.ErrorBanner
 import app.theone.android.ui.GuideInfoButton
 import app.theone.android.ui.GuideSection
+import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.LocalWeekStart
 import app.theone.android.ui.theme.CalendarColors
 import app.theone.android.ui.theme.DiaryInk
@@ -915,7 +917,7 @@ private fun AgendaRow(
                     icon = Icons.AutoMirrored.Filled.DirectionsRun,
                     iconTint = C.WorkoutInk,
                     title = cardio.courseName,
-                    subtitle = cardio.summary()
+                    subtitle = cardio.summary(LocalUnits.current.distance)
                 )
             }
             if (diary != null) {
@@ -933,7 +935,7 @@ private fun AgendaRow(
                     icon = Icons.Filled.Restaurant,
                     iconTint = C.MealInk,
                     title = mealCountLabel(meals.size),
-                    subtitle = kcalLabel(meals.sumOf { it.kcal })
+                    subtitle = kcalLabel(meals.sumOf { it.kcal }, energy = LocalUnits.current.energy)
                 )
             }
             if (!hasItems) {
@@ -1106,7 +1108,8 @@ private fun DaySheet(
 private fun WorkoutCard(session: StrengthSession, onClick: () -> Unit) {
     val totalSets = session.exercises.sumOf { it.sets.size }
     val volumeKg = session.exercises.sumOf { exercise -> exercise.sets.sumOf { it.reps * it.weightKg } }
-    val volumeLabel = NumberFormat.getIntegerInstance(Locale.getDefault()).format(volumeKg.roundToLong())
+    val unit = LocalUnits.current.weight
+    val volumeLabel = NumberFormat.getIntegerInstance(Locale.getDefault()).format(unit.fromKg(volumeKg).roundToLong())
 
     Column(
         modifier = Modifier
@@ -1129,7 +1132,7 @@ private fun WorkoutCard(session: StrengthSession, onClick: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(session.templateName, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = C.OnSurface))
                 Text(
-                    "${session.exercises.size} exercises · $totalSets sets · $volumeLabel kg",
+                    "${session.exercises.size} exercises · $totalSets sets · $volumeLabel ${unit.label}",
                     style = TextStyle(fontSize = 13.sp, color = C.SecondaryText)
                 )
             }
@@ -1147,6 +1150,7 @@ private fun WorkoutCard(session: StrengthSession, onClick: () -> Unit) {
 /** A saved cardio course (#85). No detail screen is designed for it, so it doesn't open anything. */
 @Composable
 private fun CardioCard(session: CardioSession) {
+    val units = LocalUnits.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1163,7 +1167,7 @@ private fun CardioCard(session: CardioSession) {
         Column(modifier = Modifier.weight(1f)) {
             Text(session.courseName, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = C.OnSurface))
             Text(
-                "${session.summary()} · ${session.kcal} kcal",
+                "${session.summary(units.distance)} · ${units.energy.fromKcal(session.kcal)} ${units.energy.label}",
                 style = TextStyle(fontSize = 13.sp, color = C.SecondaryText)
             )
         }
@@ -1177,27 +1181,27 @@ private fun ExerciseRow(exercise: StrengthExercise) {
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(exercise.name, style = TextStyle(fontSize = 14.sp, color = C.OnSurface))
-        Text(exerciseSummaryLabel(exercise.sets), style = TextStyle(fontSize = 14.sp, color = C.SecondaryText))
+        Text(exerciseSummaryLabel(exercise.sets, LocalUnits.current.weight), style = TextStyle(fontSize = 14.sp, color = C.SecondaryText))
     }
 }
 
-internal fun exerciseSummaryLabel(sets: List<StrengthSet>): String {
+internal fun exerciseSummaryLabel(sets: List<StrengthSet>, unit: WeightUnit = WeightUnit.KG): String {
     if (sets.isEmpty()) return "0 × 0"
     val reps = sets.map { it.reps }
     val repsLabel = if (reps.distinct().size == 1) reps.first().toString() else "${reps.min()}-${reps.max()}"
-    val weightLabel = weightRangeLabel(sets.map { it.weightKg })
+    val weightLabel = weightRangeLabel(sets.map { it.weightKg }, unit)
     val base = "${sets.size} × $repsLabel"
-    return if (weightLabel == null) base else "$base · $weightLabel kg"
+    return if (weightLabel == null) base else "$base · $weightLabel ${unit.label}"
 }
 
-internal fun weightRangeLabel(weights: List<Double>): String? {
+internal fun weightRangeLabel(weights: List<Double>, unit: WeightUnit = WeightUnit.KG): String? {
     if (weights.all { it == 0.0 }) return null
     val distinct = weights.distinct()
-    return if (distinct.size == 1) formatWeight(distinct.first()) else "${formatWeight(weights.min())}-${formatWeight(weights.max())}"
+    if (distinct.size == 1) return formatWeight(distinct.first(), unit)
+    return "${formatWeight(weights.min(), unit)}-${formatWeight(weights.max(), unit)}"
 }
 
-internal fun formatWeight(weightKg: Double): String =
-    if (weightKg == weightKg.toLong().toDouble()) weightKg.toLong().toString() else weightKg.toString()
+internal fun formatWeight(weightKg: Double, unit: WeightUnit = WeightUnit.KG): String = unit.format(weightKg)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

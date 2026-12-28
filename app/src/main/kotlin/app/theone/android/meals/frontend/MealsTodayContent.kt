@@ -62,6 +62,7 @@ import app.theone.android.meals.backend.MealsDay
 import app.theone.android.meals.backend.PlannedMeal
 import app.theone.android.meals.backend.SlotMeals
 import app.theone.android.meals.backend.buildMealsDay
+import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.dashedBorder
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.DeleteRed
@@ -192,6 +193,7 @@ private fun TrainingBanner(workoutName: String) {
 
 @Composable
 private fun SummaryCard(day: MealsDay) {
+    val energy = LocalUnits.current.energy
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -203,16 +205,16 @@ private fun SummaryCard(day: MealsDay) {
             Text(
                 buildAnnotatedString {
                     withStyle(SpanStyle(fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = WarmOnSurface)) {
-                        append(formatKcal(day.eaten.kcal))
+                        append(formatKcal(day.eaten.kcal, energy))
                     }
                     withStyle(SpanStyle(fontSize = 14.sp, color = WarmSecondaryText)) {
-                        append(" / ${formatKcal(day.targets.kcal)} kcal")
+                        append(" / ${formatKcal(day.targets.kcal, energy)} ${energy.label}")
                     }
                 },
                 style = TextStyle(fontFeatureSettings = TabularNumbers),
                 modifier = Modifier.weight(1f)
             )
-            Text("${formatKcal(day.planned.kcal)} planned", fontSize = 13.sp, color = WarmSecondaryText)
+            Text("${formatKcal(day.planned.kcal, energy)} planned", fontSize = 13.sp, color = WarmSecondaryText)
         }
         KcalBar(eaten = day.eaten.kcal, planned = day.planned.kcal, target = day.targets.kcal)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -295,7 +297,8 @@ private fun SlotCard(
         ) {
             Text(slot.slot.label, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = WarmOnSurface)
             if (slot.meals.isNotEmpty()) {
-                Text("${formatKcal(slot.kcal)} kcal", fontSize = 13.sp, color = WarmSecondaryText)
+                val energy = LocalUnits.current.energy
+                Text("${formatKcal(slot.kcal, energy)} ${energy.label}", fontSize = 13.sp, color = WarmSecondaryText)
             }
             Spacer(Modifier.weight(1f))
             IconButton(onClick = onAdd, modifier = Modifier.size(40.dp)) {
@@ -365,7 +368,7 @@ private fun MealRow(meal: PlannedMeal, onToggleEaten: () -> Unit, onRemove: () -
             Column(modifier = Modifier.weight(1f)) {
                 Text(meal.name, fontSize = 15.sp, color = if (meal.eaten) WarmSecondaryText else WarmOnSurface)
                 Text(
-                    mealLine(meal),
+                    mealLine(meal, LocalUnits.current.energy),
                     fontSize = 12.sp,
                     color = WarmSecondaryText,
                     style = TextStyle(fontFeatureSettings = TabularNumbers),

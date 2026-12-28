@@ -1,5 +1,7 @@
 package app.theone.android.workout.cardio.backend
 
+import app.theone.android.settings.backend.DistanceUnit
+
 /**
  * A finished cardio course saved with "Save to Calendar" (#85). [activity] is a [CardioActivity]
  * name; distance and kcal are estimates (see [CourseRun]); [avgHeartRate] stays null until a sensor
@@ -30,10 +32,10 @@ val CardioSession.activityLabel: String
  * `Treadmill · 32 min · 4.21 km` (`Jumping · 25 min`: no distance; `· 10,050 steps` added for a step course)
  * - Calendar and Workout -> Recent.
  */
-fun CardioSession.summary(): String {
+fun CardioSession.summary(distance: DistanceUnit = DistanceUnit.KM): String {
     val minutes = (durationSeconds + 30) / 60
-    val km = String.format(java.util.Locale.US, "%.2f", distanceKm)
+    val km = String.format(java.util.Locale.US, "%.2f", distance.fromKm(distanceKm))
     val hasDistance = CardioActivity.entries.firstOrNull { it.name == activity }?.hasDistance ?: true
-    val base = if (hasDistance) "$activityLabel · $minutes min · $km km" else "$activityLabel · $minutes min"
+    val base = if (hasDistance) "$activityLabel · $minutes min · $km ${distance.label}" else "$activityLabel · $minutes min"
     return if (steps > 0) "$base · ${formatSteps(steps)} steps" else base
 }

@@ -3,6 +3,7 @@ package app.theone.android.workout.sessions.backend
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.theone.android.settings.backend.WeightUnit
 import app.theone.android.workout.templates.backend.DEFAULT_REST_SECONDS
 import app.theone.android.workout.templates.backend.FirestoreWorkoutTemplateRepository
 import app.theone.android.workout.templates.backend.TemplateExercise
@@ -78,7 +79,8 @@ class SessionDetailViewModel(
 
     fun updateSetReps(instanceId: String, setIndex: Int, text: String) = updateSet(instanceId, setIndex) { it.copy(repsText = text) }
 
-    fun updateSetWeight(instanceId: String, setIndex: Int, text: String) = updateSet(instanceId, setIndex) { it.copy(weightText = text) }
+    fun updateSetWeight(instanceId: String, setIndex: Int, text: String, unit: WeightUnit = WeightUnit.KG) =
+        updateSet(instanceId, setIndex) { it.copy(weightText = text, weightUnit = unit) }
 
     fun addSet(instanceId: String) = updateExercise(instanceId) { it.withAddedSet() }
 

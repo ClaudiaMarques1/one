@@ -1,5 +1,7 @@
 package app.theone.android.workout.cardio.backend
 
+import app.theone.android.settings.backend.DistanceUnit
+
 /**
  * A cardio activity and its placeholder targets (handover "Targets per activity"). [targets] is the
  * text shown on steps, [metricLabel]/[metricUnit]/[metricValues] the first column of the 5e metric
@@ -90,7 +92,23 @@ enum class CardioActivity(
         met = byIntensity(4.0, 8.8, 11.0, 12.3)
     );
 
-    fun target(intensity: Intensity): String = targets.getValue(intensity)
+    /** The step's target; pace and speed in [distance]'s unit (#83). Rowing's /500m split is the same everywhere. */
+    fun target(intensity: Intensity, distance: DistanceUnit = DistanceUnit.KM): String {
+        val text = targets.getValue(intensity)
+        if (distance == DistanceUnit.KM) return text
+        return when {
+            text.endsWith("/km") -> "${text.substringBefore(" · ")} · ${paceOrSpeed(speed(intensity), distance)} ${distance.paceLabel}"
+            "km/h" in text -> "${paceOrSpeed(speed(intensity), distance)} ${distance.speedLabel} · ${text.substringAfter(" · ")}"
+            else -> text
+        }
+    }
+
+    /** [metricUnit] in [distance]'s unit. */
+    fun metricUnit(distance: DistanceUnit): String = when (metricUnit) {
+        "/km" -> distance.paceLabel
+        "km/h" -> distance.speedLabel
+        else -> metricUnit
+    }
 
     fun speed(intensity: Intensity): Double = speedKmh.getValue(intensity)
 

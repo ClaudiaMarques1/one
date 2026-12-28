@@ -1,6 +1,7 @@
 package app.theone.android.dashboard.guides.backend
 
 import app.theone.android.dashboard.backend.DashboardText
+import app.theone.android.settings.backend.EnergyUnit
 import java.time.LocalDate
 
 /** What the tip card shows (#94, handover 3a "Tip card"). */
@@ -59,12 +60,14 @@ object NutritionText {
     fun tagLine(minutes: Int): String = "Guide · ${readTime(minutes)}"
 
     /** The guide page's Today card line, from today's Meals targets (training targets on a training day). */
-    fun todayLine(isTrainingDay: Boolean, kcal: Int, proteinG: Int): String =
-        if (isTrainingDay) {
-            "Today is a training day, so your targets are raised to ${DashboardText.kcal(kcal)}\u00A0kcal and $proteinG\u00A0g protein."
+    fun todayLine(isTrainingDay: Boolean, kcal: Int, proteinG: Int, energy: EnergyUnit = EnergyUnit.KCAL): String {
+        val target = "${DashboardText.kcal(kcal, energy)}\u00A0${energy.label}"
+        return if (isTrainingDay) {
+            "Today is a training day, so your targets are raised to $target and $proteinG\u00A0g protein."
         } else {
-            "Today is a rest day. Your targets are ${DashboardText.kcal(kcal)}\u00A0kcal and $proteinG\u00A0g protein."
+            "Today is a rest day. Your targets are $target and $proteinG\u00A0g protein."
         }
+    }
 
     /** Adds or removes [id] - the Save / Saved and bookmark toggles. */
     fun toggle(ids: Set<String>, id: String): Set<String> = if (id in ids) ids - id else ids + id

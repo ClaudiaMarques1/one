@@ -50,6 +50,7 @@ import app.theone.android.meals.backend.Recipe
 import app.theone.android.meals.backend.RecipeIngredient
 import app.theone.android.meals.backend.recipeFromDraft
 import app.theone.android.meals.search.backend.IngredientNutrition
+import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.theme.MealsColors
 import app.theone.android.ui.theme.WarmButtonOutline
 import app.theone.android.ui.theme.WarmDivider
@@ -85,7 +86,9 @@ fun RecipeEditorDialog(recipe: Recipe?, onSave: (Recipe) -> Unit, onDismiss: () 
     var name by rememberSaveable { mutableStateOf(recipe?.name.orEmpty()) }
     var portions by rememberSaveable { mutableStateOf(recipe?.portions?.toString() ?: "1") }
     var cookMinutes by rememberSaveable { mutableStateOf(recipe?.cookMinutes?.takeIf { it > 0 }?.toString().orEmpty()) }
-    var kcal by rememberSaveable { mutableStateOf(numberText(recipe?.kcal)) }
+    // Typed and shown in the chosen energy unit; saved in kcal.
+    val energy = LocalUnits.current.energy
+    var kcal by rememberSaveable { mutableStateOf(numberText(recipe?.kcal?.let(energy::fromKcal))) }
     var protein by rememberSaveable { mutableStateOf(numberText(recipe?.proteinG)) }
     var carbs by rememberSaveable { mutableStateOf(numberText(recipe?.carbsG)) }
     var fat by rememberSaveable { mutableStateOf(numberText(recipe?.fatG)) }
@@ -102,7 +105,7 @@ fun RecipeEditorDialog(recipe: Recipe?, onSave: (Recipe) -> Unit, onDismiss: () 
     val estimate = remember(nutrition, recipeIngredients, portions, macrosTyped) {
         if (macrosTyped) null else nutrition?.estimate(recipeIngredients, portions.trim().toIntOrNull() ?: 0)
     }
-    val shownKcal = estimate?.kcal?.toString() ?: kcal
+    val shownKcal = estimate?.kcal?.let(energy::fromKcal)?.toString() ?: kcal
     val shownProtein = estimate?.proteinG?.toString() ?: protein
     val shownCarbs = estimate?.carbsG?.toString() ?: carbs
     val shownFat = estimate?.fatG?.toString() ?: fat
@@ -124,7 +127,7 @@ fun RecipeEditorDialog(recipe: Recipe?, onSave: (Recipe) -> Unit, onDismiss: () 
             name = name,
             portions = portions,
             cookMinutes = cookMinutes,
-            kcal = shownKcal,
+            kcal = shownKcal.trim().toIntOrNull()?.let(energy::toKcal)?.toString() ?: shownKcal,
             protein = shownProtein,
             carbs = shownCarbs,
             fat = shownFat,
@@ -185,7 +188,7 @@ fun RecipeEditorDialog(recipe: Recipe?, onSave: (Recipe) -> Unit, onDismiss: () 
                     modifier = Modifier.padding(top = 4.dp)
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    EditorField("Calories", shownKcal, { typeMacro { kcal = it } }, Modifier.weight(1f), suffix = "kcal")
+                    EditorField("Calories", shownKcal, { typeMacro { kcal = it } }, Modifier.weight(1f), suffix = energy.label)
                     EditorField("Protein", shownProtein, { typeMacro { protein = it } }, Modifier.weight(1f), suffix = "g")
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

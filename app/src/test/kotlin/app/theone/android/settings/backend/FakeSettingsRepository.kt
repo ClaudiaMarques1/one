@@ -107,6 +107,17 @@ class FakeSettingsRepository(
         music.value = packageName
     }
 
+    private val units = MutableStateFlow(Units())
+
+    val storedUnits: Units get() = units.value
+
+    override fun observeUnits(): Flow<Units> = units
+
+    override suspend fun setUnits(units: Units) {
+        throwIfFailing()
+        this.units.value = units
+    }
+
     private val cardio = MutableStateFlow(CardioPrefs())
 
     val storedCardioPrefs: CardioPrefs get() = cardio.value

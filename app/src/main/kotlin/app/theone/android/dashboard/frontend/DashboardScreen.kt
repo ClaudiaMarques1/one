@@ -93,6 +93,7 @@ import app.theone.android.diary.goals.backend.GoalViewModel
 import app.theone.android.diary.journal.backend.DiaryViewModel
 import app.theone.android.meals.backend.MealsViewModel
 import app.theone.android.meals.frontend.mealsViewModel
+import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.ProfileAvatar
 import app.theone.android.ui.profileInitials
 import app.theone.android.ui.theme.HomeAccent
@@ -132,7 +133,8 @@ fun DashboardScreen(
     val goals by goalViewModel.goals.collectAsState()
     val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
 
-    val ui = remember(mealsDay, mealSettings, plan, sessions, entries, goals, profile, is24Hour) {
+    val units = LocalUnits.current
+    val ui = remember(mealsDay, mealSettings, plan, sessions, entries, goals, profile, is24Hour, units) {
         DashboardUi.build(
             now = LocalDateTime.now(),
             displayName = profile?.name.orEmpty(),
@@ -142,7 +144,8 @@ fun DashboardScreen(
             sessions = sessions,
             diaryEntries = entries,
             goals = goals,
-            is24Hour = is24Hour
+            is24Hour = is24Hour,
+            units = units
         )
     }
 
@@ -346,12 +349,12 @@ private fun CalorieRingView(ring: CalorieRing) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             val over = ring.over > 0
             Text(
-                DashboardText.kcal(if (over) ring.over else ring.left),
+                DashboardText.kcal(if (over) ring.over else ring.left, LocalUnits.current.energy),
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = HomeColors.OnSurface
             )
-            Text(if (over) "over" else "kcal left", fontSize = 12.sp, color = HomeColors.SecondaryText)
+            Text(if (over) "over" else "${LocalUnits.current.energy.label} left", fontSize = 12.sp, color = HomeColors.SecondaryText)
         }
     }
 }

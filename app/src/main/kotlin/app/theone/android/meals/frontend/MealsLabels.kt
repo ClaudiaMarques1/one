@@ -4,6 +4,8 @@ import app.theone.android.meals.backend.DayState
 import app.theone.android.meals.backend.PlannedMeal
 import app.theone.android.meals.backend.ShoppingGroup
 import app.theone.android.meals.backend.servingsLabel
+import app.theone.android.settings.backend.EnergyUnit
+import app.theone.android.settings.backend.WaterUnit
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
@@ -34,24 +36,21 @@ internal fun dayDateLabel(date: LocalDate, today: LocalDate, locale: Locale = Lo
     return date.format(DateTimeFormatter.ofPattern(if (nearby) "EEEE, d MMM" else "d MMM", locale))
 }
 
-/** "2,500". */
-internal fun formatKcal(kcal: Int): String = Grouping.format(kcal)
+/** "2,500", in [energy]'s unit. */
+internal fun formatKcal(kcal: Int, energy: EnergyUnit = EnergyUnit.KCAL): String = Grouping.format(energy.fromKcal(kcal))
 
 /** "640 kcal · P 48 · C 70 · F 16". */
-internal fun macroLine(kcal: Int, proteinG: Int, carbsG: Int, fatG: Int): String =
-    "${formatKcal(kcal)} kcal · P $proteinG · C $carbsG · F $fatG"
+internal fun macroLine(kcal: Int, proteinG: Int, carbsG: Int, fatG: Int, energy: EnergyUnit = EnergyUnit.KCAL): String =
+    "${formatKcal(kcal, energy)} ${energy.label} · P $proteinG · C $carbsG · F $fatG"
 
 /** A meal row's line: macros, plus `· 2 servings` for a recipe eaten at other than one serving (#88). */
-internal fun mealLine(meal: PlannedMeal): String =
-    macroLine(meal.kcal, meal.proteinG, meal.carbsG, meal.fatG) +
+internal fun mealLine(meal: PlannedMeal, energy: EnergyUnit = EnergyUnit.KCAL): String =
+    macroLine(meal.kcal, meal.proteinG, meal.carbsG, meal.fatG, energy) +
         if (meal.recipeId.isNotEmpty() && meal.servings != 1.0) " · ${servingsLabel(meal.servings)}" else ""
 
-/** Litres for a glass count (0.25 L each), without trailing zeros: 5 -> "1.25", 4 -> "1", 10 -> "2.5". */
-internal fun litres(glasses: Int): String =
-    BigDecimal(glasses).multiply(BigDecimal("0.25")).stripTrailingZeros().toPlainString()
-
-/** "1.25 of 2.5 L". */
-internal fun waterLabel(glasses: Int, targetGlasses: Int): String = "${litres(glasses)} of ${litres(targetGlasses)} L"
+/** "1.25 of 2.5 L", "44 of 88 fl oz". */
+internal fun waterLabel(glasses: Int, targetGlasses: Int, unit: WaterUnit = WaterUnit.LITRES): String =
+    "${unit.ofGlasses(glasses)} of ${unit.ofGlasses(targetGlasses)} ${unit.label}"
 
 /** Footer of the Add sheet: "Pick a meal", "Add 2 to Snacks", or "Add to Snacks" on the New tab. */
 internal fun addButtonLabel(slotLabel: String, picks: Int, newTab: Boolean): String = when {
@@ -72,8 +71,8 @@ internal fun formatMinutes(minutes: Int, is24Hour: Boolean, locale: Locale = Loc
     LocalTime.of(minutes / 60, minutes % 60).format(DateTimeFormatter.ofPattern(if (is24Hour) "HH:mm" else "h:mm a", locale))
 
 /** Under the big "kcal left" number: "1,060 eaten of 2,500 · 900 more planned". */
-internal fun timelineSummary(eatenKcal: Int, targetKcal: Int, morePlannedKcal: Int): String =
-    "${formatKcal(eatenKcal)} eaten of ${formatKcal(targetKcal)} · ${formatKcal(morePlannedKcal)} more planned"
+internal fun timelineSummary(eatenKcal: Int, targetKcal: Int, morePlannedKcal: Int, energy: EnergyUnit = EnergyUnit.KCAL): String =
+    "${formatKcal(eatenKcal, energy)} eaten of ${formatKcal(targetKcal, energy)} · ${formatKcal(morePlannedKcal, energy)} more planned"
 
 /** A macro tile: "108 g left" (never negative). */
 internal fun gramsLeft(eaten: Int, target: Int): String = "${(target - eaten).coerceAtLeast(0)} g left"
@@ -90,10 +89,10 @@ internal fun shortWeekday(date: LocalDate, locale: Locale = Locale.getDefault())
 internal fun planSlotLabel(slotLabel: String): String = "Plan ${slotLabel.lowercase()}"
 
 /** Under the Rest day switch: "Workout logged · training-day targets · 2,500 kcal" when locked. */
-internal fun restDaySubtitle(rest: Boolean, workoutLogged: Boolean, kcal: String): String = when {
-    workoutLogged -> "Workout logged · training-day targets · $kcal kcal"
-    rest -> "Rest-day targets · $kcal kcal"
-    else -> "Training-day targets · $kcal kcal"
+internal fun restDaySubtitle(rest: Boolean, workoutLogged: Boolean, kcal: String, unit: String = "kcal"): String = when {
+    workoutLogged -> "Workout logged · training-day targets · $kcal $unit"
+    rest -> "Rest-day targets · $kcal $unit"
+    else -> "Training-day targets · $kcal $unit"
 }
 
 /** Week plan range: "15 - 21 Nov", or "29 Nov - 5 Dec" across months (plain hyphen, repo style). */
@@ -107,15 +106,27 @@ internal fun weekRangeLabel(first: LocalDate, last: LocalDate, locale: Locale = 
 }
 
 /** Week plan row summary: past = what was eaten, today = both, future = what's planned. */
-internal fun weekDaySummary(state: DayState, eatenKcal: Int, plannedKcal: Int, targetKcal: Int): String = when (state) {
-    DayState.PAST -> "${formatKcal(eatenKcal)} of ${formatKcal(targetKcal)} kcal"
-    DayState.TODAY -> "${formatKcal(eatenKcal)} eaten · ${formatKcal(plannedKcal)} planned"
-    DayState.FUTURE -> if (plannedKcal > 0) "${formatKcal(plannedKcal)} kcal planned" else "Nothing planned"
+internal fun weekDaySummary(
+    state: DayState,
+    eatenKcal: Int,
+    plannedKcal: Int,
+    targetKcal: Int,
+    energy: EnergyUnit = EnergyUnit.KCAL
+): String = when (state) {
+    DayState.PAST -> "${formatKcal(eatenKcal, energy)} of ${formatKcal(targetKcal, energy)} ${energy.label}"
+    DayState.TODAY -> "${formatKcal(eatenKcal, energy)} eaten · ${formatKcal(plannedKcal, energy)} planned"
+    DayState.FUTURE -> if (plannedKcal > 0) "${formatKcal(plannedKcal, energy)} ${energy.label} planned" else "Nothing planned"
 }
 
 /** A recipe row: "520 kcal · P 42 · C 38 · F 20 · 50 min" (no time when it's 0). */
-internal fun recipeLine(kcal: Int, proteinG: Int, carbsG: Int, fatG: Int, cookMinutes: Int): String =
-    macroLine(kcal, proteinG, carbsG, fatG) + if (cookMinutes > 0) " · $cookMinutes min" else ""
+internal fun recipeLine(
+    kcal: Int,
+    proteinG: Int,
+    carbsG: Int,
+    fatG: Int,
+    cookMinutes: Int,
+    energy: EnergyUnit = EnergyUnit.KCAL
+): String = macroLine(kcal, proteinG, carbsG, fatG, energy) + if (cookMinutes > 0) " · $cookMinutes min" else ""
 
 /** A shopping quantity: "250 g", "1.5 tins", "4" - up to 2 decimals, no trailing zeros. */
 internal fun formatQty(qty: Double, unit: String): String {

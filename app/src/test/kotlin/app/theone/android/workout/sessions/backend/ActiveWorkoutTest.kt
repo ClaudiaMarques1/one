@@ -36,10 +36,10 @@ class ActiveWorkoutTest {
 
     @Test
     fun `parse helpers accept a comma decimal and reject junk`() {
-        assertEquals(62.5, parseWeightKg("62,5")!!, 0.0)
-        assertEquals(60.0, parseWeightKg(" 60 ")!!, 0.0)
-        assertNull(parseWeightKg("abc"))
-        assertNull(parseWeightKg("-5"))
+        assertEquals(62.5, parseWeight("62,5")!!, 0.0)
+        assertEquals(60.0, parseWeight(" 60 ")!!, 0.0)
+        assertNull(parseWeight("abc"))
+        assertNull(parseWeight("-5"))
         assertEquals(8, parseReps("8"))
         assertNull(parseReps("8.5"))
         assertEquals("60", formatWeightInput(60.0))

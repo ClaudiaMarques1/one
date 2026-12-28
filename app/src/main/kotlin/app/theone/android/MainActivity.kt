@@ -23,6 +23,7 @@ import app.theone.android.navigation.OneNavHost
 import app.theone.android.notifications.WorkoutDoNotDisturb
 import app.theone.android.settings.backend.isDark
 import app.theone.android.settings.frontend.settingsViewModel
+import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.LocalWeekStart
 import app.theone.android.ui.theme.OneTheme
 import kotlinx.coroutines.launch
@@ -49,6 +50,8 @@ class MainActivity : ComponentActivity() {
             val themeMode by settings.themeMode.collectAsState()
             // Settings -> General -> Week starts on, for every screen that draws a week (#62).
             val weekStart by settings.weekStart.collectAsState()
+            // Settings -> units of measure (#83), for every screen that shows one.
+            val units by settings.units.collectAsState()
             val darkTheme = themeMode.isDark(systemDark = isSystemInDarkTheme())
             // enableEdgeToEdge() alone picks status-bar icon colours from the phone's mode, which would
             // leave white icons on a light screen when the app is set to Light on a dark phone.
@@ -60,7 +63,7 @@ class MainActivity : ComponentActivity() {
                 }
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             }
-            CompositionLocalProvider(LocalWeekStart provides weekStart) {
+            CompositionLocalProvider(LocalWeekStart provides weekStart, LocalUnits provides units) {
                 OneTheme(darkTheme = darkTheme) {
                     val currentUser by authViewModel.currentUser.collectAsState()
                     if (currentUser == null) {

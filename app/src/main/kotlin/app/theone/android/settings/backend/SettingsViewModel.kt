@@ -53,6 +53,18 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
         }
     }
 
+    /** Units of measure (#83), set from the Workout, Meals and Diary sections. */
+    val units: StateFlow<Units> = repository.observeUnits()
+        .catch { e -> _settingsError.value = e.message }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Units())
+
+    fun setUnits(units: Units) {
+        viewModelScope.launch {
+            runCatching { repository.setUnits(units) }
+                .onFailure { _settingsError.value = it.message }
+        }
+    }
+
     val dndDuringWorkout: StateFlow<Boolean> = repository.observeDndDuringWorkout()
         .catch { e -> _settingsError.value = e.message }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)

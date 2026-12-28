@@ -1,5 +1,6 @@
 package app.theone.android.workout.cardio.backend
 
+import app.theone.android.settings.backend.DistanceUnit
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -26,11 +27,12 @@ private fun CardioActivity.baseLevel(intensity: Intensity): Int? = when (this) {
 }?.getValue(intensity)
 
 /** km/h one notch faster ([faster]) or slower than [kmh] for a step at [intensity]. */
-fun CardioActivity.stepSpeed(intensity: Intensity, kmh: Double, faster: Boolean): Double {
+fun CardioActivity.stepSpeed(intensity: Intensity, kmh: Double, faster: Boolean, distance: DistanceUnit = DistanceUnit.KM): Double {
     val sign = if (faster) 1 else -1
     val next = when (this) {
-        CardioActivity.TREADMILL -> kmh + sign * TREADMILL_STEP_KMH
-        CardioActivity.RUNNING, CardioActivity.WALKING -> 3600.0 / (secondsPer(kmh, 1000) - sign * PACE_STEP_SECONDS)
+        CardioActivity.TREADMILL -> kmh + sign * distance.toKm(TREADMILL_STEP_KMH)
+        CardioActivity.RUNNING, CardioActivity.WALKING ->
+            distance.toKm(3600.0 / (secondsPer(distance.fromKm(kmh), 1000) - sign * PACE_STEP_SECONDS))
         CardioActivity.JUMPING -> kmh + sign * JUMP_STEP_PER_MINUTE
         CardioActivity.ROWING -> 1800.0 / (secondsPer(kmh, 500) - sign * PACE_STEP_SECONDS)
         CardioActivity.CYCLING, CardioActivity.CROSS_TRAINER -> {
@@ -42,11 +44,11 @@ fun CardioActivity.stepSpeed(intensity: Intensity, kmh: Double, faster: Boolean)
 }
 
 /** Target text for a step at [kmh] - the handover's own text when it's the target speed. */
-fun CardioActivity.targetText(intensity: Intensity, kmh: Double): String {
-    if (isTarget(intensity, kmh)) return target(intensity)
+fun CardioActivity.targetText(intensity: Intensity, kmh: Double, distance: DistanceUnit = DistanceUnit.KM): String {
+    if (isTarget(intensity, kmh)) return target(intensity, distance)
     return when (this) {
-        CardioActivity.TREADMILL -> "${oneDecimal(kmh)} km/h · 1%"
-        CardioActivity.RUNNING, CardioActivity.WALKING -> "${formatClock(secondsPer(kmh, 1000))} /km"
+        CardioActivity.TREADMILL -> "${paceOrSpeed(kmh, distance)} ${distance.speedLabel} · 1%"
+        CardioActivity.RUNNING, CardioActivity.WALKING -> "${paceOrSpeed(kmh, distance)} ${distance.paceLabel}"
         CardioActivity.JUMPING -> "${kmh.roundToInt()} /min"
         CardioActivity.ROWING -> "${formatClock(secondsPer(kmh, 500))} /500m"
         CardioActivity.CYCLING, CardioActivity.CROSS_TRAINER -> "Level ${level(intensity, kmh)}"
@@ -54,16 +56,21 @@ fun CardioActivity.targetText(intensity: Intensity, kmh: Double): String {
 }
 
 /** The first 5e metric column's value at [kmh] (cycling's column is cadence, which speed doesn't move). */
-fun CardioActivity.metricValue(intensity: Intensity, kmh: Double): String {
-    if (isTarget(intensity, kmh)) return metricValues.getValue(intensity)
+fun CardioActivity.metricValue(intensity: Intensity, kmh: Double, distance: DistanceUnit = DistanceUnit.KM): String {
+    if (isTarget(intensity, kmh) && distance == DistanceUnit.KM) return metricValues.getValue(intensity)
     return when (this) {
-        CardioActivity.TREADMILL -> oneDecimal(kmh)
-        CardioActivity.RUNNING, CardioActivity.WALKING -> formatClock(secondsPer(kmh, 1000))
+        CardioActivity.TREADMILL, CardioActivity.RUNNING, CardioActivity.WALKING -> paceOrSpeed(kmh, distance)
         CardioActivity.JUMPING -> kmh.roundToInt().toString()
         CardioActivity.ROWING -> formatClock(secondsPer(kmh, 500))
         CardioActivity.CYCLING -> metricValues.getValue(intensity)
         CardioActivity.CROSS_TRAINER -> level(intensity, kmh).toString()
     }
+}
+
+/** [kmh] as the treadmill's speed (`8.0`) or, for running and walking, a pace (`6:00`), per km or mile. */
+internal fun CardioActivity.paceOrSpeed(kmh: Double, distance: DistanceUnit): String {
+    val perHour = distance.fromKm(kmh)
+    return if (this == CardioActivity.TREADMILL) oneDecimal(perHour) else formatClock(secondsPer(perHour, 1000))
 }
 
 private fun secondsPer(kmh: Double, metres: Int): Int = (metres * 3.6 / kmh).roundToInt()

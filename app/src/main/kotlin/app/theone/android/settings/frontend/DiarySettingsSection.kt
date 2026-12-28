@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import app.theone.android.diary.cycle.backend.CycleSettings
 import app.theone.android.diary.cycle.backend.MIN_CYCLE_LENGTH
 import app.theone.android.diary.cycle.backend.cycleLengthText
+import app.theone.android.settings.backend.LengthUnit
 import app.theone.android.ui.theme.NeutralSwitchOff
 import app.theone.android.ui.theme.NeutralSwitchOnThumb
 import app.theone.android.ui.theme.NeutralTheme
@@ -45,15 +46,29 @@ import app.theone.android.ui.theme.WarmSecondaryText
 
 // 1f Settings > Diary (design_handoff_cycle_tracking, #91).
 
-/** Settings > Diary: the `Journal` card - cycle tracking switch, then (when on) cycle length and last start. */
+private val LengthUnit.settingLabel: String
+    get() = if (this == LengthUnit.CM) "cm" else "Inches"
+
+/** Settings > Diary: the body measurements unit (#83), then the `Journal` card - cycle tracking switch, then (when on) cycle length and last start. */
 @Composable
 internal fun DiarySettingsSection(
     settings: CycleSettings,
     lastStart: String,
     onEnabledChange: (Boolean) -> Unit,
     onShorten: () -> Unit,
-    onLengthen: () -> Unit
+    onLengthen: () -> Unit,
+    lengthUnit: LengthUnit = LengthUnit.CM,
+    onLengthUnitChange: (LengthUnit) -> Unit = {}
 ) {
+    SettingsCard {
+        ChoiceRow("Body measurements", LengthUnit.entries.map { it to it.settingLabel }, lengthUnit, onLengthUnitChange)
+        Text(
+            "Body weight uses the weight unit from Workout settings.",
+            fontSize = 13.sp,
+            color = WarmSecondaryText,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+        )
+    }
     Text(
         "Journal",
         fontSize = 13.sp,
