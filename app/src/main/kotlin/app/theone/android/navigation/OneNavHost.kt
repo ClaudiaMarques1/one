@@ -58,6 +58,7 @@ import app.theone.android.settings.frontend.SettingsScreen
 import app.theone.android.settings.frontend.SettingsSection
 import app.theone.android.settings.frontend.SettingsSectionScreen
 import app.theone.android.settings.frontend.settingsViewModel
+import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.theme.LocalOneColors
 import app.theone.android.ui.theme.NeutralNavBar
 import app.theone.android.ui.theme.NeutralSelected
@@ -76,8 +77,8 @@ import app.theone.android.workout.frontend.strengthViewModel
 import app.theone.android.workout.sessions.frontend.ActiveWorkoutBar
 import app.theone.android.workout.sessions.frontend.ActiveWorkoutPanel
 import app.theone.android.workout.sessions.frontend.SessionDetailScreen
-import java.time.LocalDate
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 @Composable
 fun OneNavHost(authViewModel: AuthViewModel) {
@@ -96,6 +97,8 @@ fun OneNavHost(authViewModel: AuthViewModel) {
             restoreState = true
         }
     }
+
+    val distance = LocalUnits.current.distance
 
     // While a workout runs, the Workout tab shows its own bar (#124). Same ViewModel as WorkoutScreen's.
     val workoutEntry = backStackEntry?.takeIf { it.destination.route == Destination.Workout.route }
@@ -286,7 +289,7 @@ fun OneNavHost(authViewModel: AuthViewModel) {
                     val endMessage by courseRun.endMessage.collectAsState()
                     SectionTheme(SectionAccent.Workout) {
                         CourseDetailScreen(
-                            detail = remember(courseId, list.prefs) { cardio.detail(courseId, list.prefs) },
+                            detail = remember(courseId, list.prefs, distance) { cardio.detail(courseId, list.prefs, distance) },
                             endMessage = endMessage,
                             onEndMessageShown = courseRun::clearEndMessage,
                             onBack = { navController.popBackStack() },
@@ -330,7 +333,7 @@ fun OneNavHost(authViewModel: AuthViewModel) {
                             onAddFiveMinutes = courseRun::addFiveMinutes,
                             onCoolDownNow = courseRun::coolDownNow,
                             onAddCoolDownMinutes = courseRun::addCoolDownMinutes,
-                            onAdjustSpeed = courseRun::adjustSpeed
+                            onAdjustSpeed = { faster -> courseRun.adjustSpeed(faster, distance) }
                         )
                     }
                 }

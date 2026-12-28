@@ -42,6 +42,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.theone.android.meals.backend.AISLES
 import app.theone.android.meals.backend.Recipe
+import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.DeleteRed
 import app.theone.android.ui.theme.MealsColors
@@ -114,7 +115,7 @@ fun RecipeDetailDialog(recipe: Recipe, onEdit: () -> Unit, onDelete: () -> Unit,
                 DetailCard {
                     Text("Per portion", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = WarmSecondaryText)
                     Text(
-                        "${formatKcal(recipe.kcal)} kcal",
+                        "${formatKcal(recipe.kcal, LocalUnits.current.energy)} ${LocalUnits.current.energy.label}",
                         fontSize = 24.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = MealsColors.Deep,

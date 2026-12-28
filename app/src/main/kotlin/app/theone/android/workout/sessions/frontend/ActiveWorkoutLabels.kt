@@ -1,5 +1,6 @@
 package app.theone.android.workout.sessions.frontend
 
+import app.theone.android.settings.backend.WeightUnit
 import app.theone.android.workout.sessions.backend.StrengthSet
 import app.theone.android.workout.sessions.backend.formatWeightInput
 
@@ -24,10 +25,10 @@ internal fun formatRestRemaining(totalSeconds: Int): String {
 internal fun restLabel(seconds: Int): String = if (seconds <= 0) "Off" else formatRestRemaining(seconds)
 
 /** The Previous column: "60 kg × 8", "BW × 12" for bodyweight, "—" when there's no previous set. */
-internal fun previousLabel(set: StrengthSet?): String = when {
+internal fun previousLabel(set: StrengthSet?, unit: WeightUnit = WeightUnit.KG): String = when {
     set == null -> "—"
     set.weightKg == 0.0 -> "BW × ${set.reps}"
-    else -> "${formatWeightInput(set.weightKg)} kg × ${set.reps}"
+    else -> "${formatWeightInput(set.weightKg, unit)} ${unit.label} × ${set.reps}"
 }
 
 /** "2 of 13 sets". */

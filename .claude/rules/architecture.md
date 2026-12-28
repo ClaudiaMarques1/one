@@ -10,7 +10,7 @@ notifications/ settings/ workout/`) owns its own `Screen` composable(s), `ViewMo
 Firestore model classes. Features must not import each other's repositories. Cross-feature reuse
 goes in `ui/`. Inside a feature: overview in `<feature>/frontend/` (+`backend/`), each part in
 `<feature>/<part>/{backend,frontend}/` - displayed = frontend, functional/button-driven (VMs, models, repos) = backend.
-Reference: `diary/` (`frontend/DiaryScreen.kt` tab bar; `journal/`, `goals/`); tests mirror it. `data/`,
+Reference: `diary/` (`frontend/DiaryScreen.kt` tab bar; `journal/`, `measurements/`, `goals/`); tests mirror it. `data/`,
 `navigation/`, `notifications/` (WorkManager persists the worker class name), `ui/` stay flat.
 
 - **New screens**: three-step registration, always together — `Destination.kt` (add a `data
@@ -44,8 +44,8 @@ ViewModels expose `stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000),
 Reference: `diary/journal/backend/DiaryViewModel.kt:20-31` (default-arg repository injection + `stateIn`).
 `Color(0x...)` literals live only in `ui/theme/`; screens use `MaterialTheme.colorScheme` roles
 (in `SectionTheme`, `primary` is the section accent), else a named val from `ui/theme/Color.kt`.
-Dates: `java.time` only (desugaring on for minSdk 24). Store ISO `yyyy-MM-dd` keys - they sort as
-text (`FirestoreDiaryRepository` `orderBy("date")`); show numeric dates via `ui/formatDisplayDate` (dd-MM-yyyy).
+Dates: `java.time` only (desugaring on for minSdk 24). Store ISO `yyyy-MM-dd` keys (they sort as text); show numeric dates via
+`ui/formatDisplayDate` (dd-MM-yyyy). Units (#83): store metric, convert only when showing / typing (`Units.kt`, `ui/LocalUnits`).
 
 ## The Error Pattern
 

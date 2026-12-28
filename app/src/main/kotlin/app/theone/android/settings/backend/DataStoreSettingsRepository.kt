@@ -59,6 +59,27 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         dataStore.edit { it[KEY_DND_DURING_WORKOUT] = enabled }
     }
 
+    override fun observeUnits(): Flow<Units> = dataStore.data.map { prefs ->
+        val defaults = Units()
+        Units(
+            weight = WeightUnit.entries.firstOrNull { it.name == prefs[KEY_WEIGHT_UNIT] } ?: defaults.weight,
+            distance = DistanceUnit.entries.firstOrNull { it.name == prefs[KEY_DISTANCE_UNIT] } ?: defaults.distance,
+            water = WaterUnit.entries.firstOrNull { it.name == prefs[KEY_WATER_UNIT] } ?: defaults.water,
+            energy = EnergyUnit.entries.firstOrNull { it.name == prefs[KEY_ENERGY_UNIT] } ?: defaults.energy,
+            length = LengthUnit.entries.firstOrNull { it.name == prefs[KEY_LENGTH_UNIT] } ?: defaults.length
+        )
+    }
+
+    override suspend fun setUnits(units: Units) {
+        dataStore.edit {
+            it[KEY_WEIGHT_UNIT] = units.weight.name
+            it[KEY_DISTANCE_UNIT] = units.distance.name
+            it[KEY_WATER_UNIT] = units.water.name
+            it[KEY_ENERGY_UNIT] = units.energy.name
+            it[KEY_LENGTH_UNIT] = units.length.name
+        }
+    }
+
     override fun observeThemeMode(): Flow<ThemeMode> =
         dataStore.data.map { themeModeFromStored(it[KEY_THEME]) }
 
@@ -180,6 +201,11 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         val KEY_DND_DURING_WORKOUT = booleanPreferencesKey("dndDuringWorkout")
         val KEY_DEFAULT_REST_SECONDS = intPreferencesKey("defaultRestSeconds")
         val KEY_MUSIC_APP = stringPreferencesKey("musicApp")
+        val KEY_WEIGHT_UNIT = stringPreferencesKey("weightUnit")
+        val KEY_DISTANCE_UNIT = stringPreferencesKey("distanceUnit")
+        val KEY_WATER_UNIT = stringPreferencesKey("waterUnit")
+        val KEY_ENERGY_UNIT = stringPreferencesKey("energyUnit")
+        val KEY_LENGTH_UNIT = stringPreferencesKey("lengthUnit")
         val KEY_THEME = stringPreferencesKey("theme")
         val KEY_MEAL_SLOTS = stringSetPreferencesKey("mealSlots")
         val KEY_WATER_GLASSES = intPreferencesKey("waterGlasses")

@@ -55,9 +55,11 @@ import app.theone.android.meals.backend.MealSettings
 import app.theone.android.settings.backend.DataStoreSettingsRepository
 import app.theone.android.settings.backend.SettingsViewModel
 import app.theone.android.settings.backend.ThemeMode
+import app.theone.android.settings.backend.Units
 import app.theone.android.settings.backend.WeekStart
 import app.theone.android.ui.BackTopBar
 import app.theone.android.ui.ErrorBanner
+import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.NeutralSelected
 import app.theone.android.ui.theme.NeutralTheme
@@ -106,7 +108,7 @@ fun SettingsScreen(
             summaries = mapOf(
                 SettingsSection.CALENDAR to NO_SETTINGS_YET,
                 SettingsSection.WORKOUT to workoutSummary(vibrateOnRestEnd, dndDuringWorkout),
-                SettingsSection.MEALS to mealsSummary(mealSettings),
+                SettingsSection.MEALS to mealsSummary(mealSettings, LocalUnits.current.water),
                 SettingsSection.DIARY to cycleSummary(cycle.settings)
             ),
             onBack = onBack,
@@ -128,6 +130,7 @@ fun SettingsSectionScreen(
 ) {
     val themeMode by viewModel.themeMode.collectAsState()
     val mealSettings by viewModel.mealSettings.collectAsState()
+    val units by viewModel.units.collectAsState()
     val settingsError by viewModel.settingsError.collectAsState()
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -138,6 +141,8 @@ fun SettingsSectionScreen(
             onBack = onBack,
             mealSettings = mealSettings,
             onMealSettingsChange = viewModel::setMealSettings,
+            units = units,
+            onUnitsChange = viewModel::setUnits,
             workoutContent = { WorkoutSettingsSection(viewModel) },
             diaryContent = {
                 val cycle by cycleViewModel.state.collectAsState()
@@ -146,7 +151,9 @@ fun SettingsSectionScreen(
                     lastStart = lastStartText(lastPeriodStart(cycle.periods)),
                     onEnabledChange = cycleViewModel::setEnabled,
                     onShorten = cycleViewModel::shortenCycle,
-                    onLengthen = cycleViewModel::lengthenCycle
+                    onLengthen = cycleViewModel::lengthenCycle,
+                    lengthUnit = units.length,
+                    onLengthUnitChange = { viewModel.setUnits(units.copy(length = it)) }
                 )
             }
         )
@@ -221,6 +228,8 @@ private fun SettingsSectionContent(
     onBack: () -> Unit,
     mealSettings: MealSettings = MealSettings(),
     onMealSettingsChange: (MealSettings) -> Unit = {},
+    units: Units = Units(),
+    onUnitsChange: (Units) -> Unit = {},
     workoutContent: @Composable () -> Unit = {},
     diaryContent: @Composable () -> Unit = {}
 ) {
@@ -242,7 +251,12 @@ private fun SettingsSectionContent(
         ) {
             when (section) {
                 SettingsSection.WORKOUT -> workoutContent()
-                SettingsSection.MEALS -> MealSettingsSection(settings = mealSettings, onChange = onMealSettingsChange)
+                SettingsSection.MEALS -> MealSettingsSection(
+                    settings = mealSettings,
+                    onChange = onMealSettingsChange,
+                    units = units,
+                    onUnitsChange = onUnitsChange
+                )
                 SettingsSection.DIARY -> diaryContent()
                 SettingsSection.CALENDAR -> NoSettingsNote(section)
             }

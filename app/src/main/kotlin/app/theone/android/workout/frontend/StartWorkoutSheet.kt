@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.theme.WarmButtonOutline
 import app.theone.android.ui.theme.WarmDivider
 import app.theone.android.ui.theme.WarmOnSurface
@@ -112,7 +113,7 @@ fun StartWorkoutSheet(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(exercise.name, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = WarmOnSurface)
-                        Text(setSummary(exercise.sets), fontSize = 13.sp, color = WarmSecondaryText)
+                        Text(setSummary(exercise.sets, LocalUnits.current.weight), fontSize = 13.sp, color = WarmSecondaryText)
                     }
                 }
             }

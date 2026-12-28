@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.core.view.WindowCompat
+import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.theme.CourseRunColors
 import app.theone.android.workout.cardio.backend.CourseRun
 import app.theone.android.workout.cardio.backend.Intensity
@@ -200,7 +201,7 @@ private fun TimerRow(run: CourseRun) {
             modifier = Modifier.weight(1f)
         )
         Text(
-            leftLabel(run),
+            leftLabel(run, LocalUnits.current.distance),
             style = Tabular.copy(shadow = SoftShadow),
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
@@ -264,7 +265,7 @@ private fun BottomPanel(
                 Text("Target", fontSize = 13.sp, color = CourseRunColors.Faint)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        run.activity.targetText(intensity, kmh),
+                        run.activity.targetText(intensity, kmh, LocalUnits.current.distance),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.White,
@@ -283,7 +284,7 @@ private fun BottomPanel(
             )
         }
         ProgressBar(run.stepProgress)
-        Text(nextLabel(run), fontSize = 13.sp, color = CourseRunColors.Muted)
+        Text(nextLabel(run, LocalUnits.current.distance), fontSize = 13.sp, color = CourseRunColors.Muted)
         MetricBar(run, kmh)
         AdjustRow(run, onAddFiveMinutes, onCoolDownNow, onAddCoolDownMinutes)
         Controls(paused = run.paused, onTogglePause = onTogglePause, onSkip = onSkip, onEnd = onEnd)
@@ -353,11 +354,14 @@ private fun MetricBar(run: CourseRun, kmh: Double) {
         Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(CourseRunColors.Divider))
         Row(modifier = Modifier.padding(top = 14.dp)) {
             val activity = run.activity
-            Metric(activity.metricLabel, activity.metricValue(run.step.intensity, kmh), activity.metricUnit, Modifier.weight(1f))
-            Metric("Distance", if (activity.hasDistance) twoDecimals(run.distanceKm) else "–", "km", Modifier.weight(1f))
+            val (_, distance, _, energy) = LocalUnits.current
+            val pace = activity.metricValue(run.step.intensity, kmh, distance)
+            val covered = if (activity.hasDistance) twoDecimals(distance.fromKm(run.distanceKm)) else "–"
+            Metric(activity.metricLabel, pace, activity.metricUnit(distance), Modifier.weight(1f))
+            Metric("Distance", covered, distance.label, Modifier.weight(1f))
             // Needs a connected sensor (handover).
             Metric("Heart rate", "–", "bpm", Modifier.weight(1f))
-            Metric("Calories", run.kcal.roundToInt().toString(), "kcal", Modifier.weight(1f))
+            Metric("Calories", energy.fromKcal(run.kcal.roundToInt()).toString(), energy.label, Modifier.weight(1f))
         }
     }
 }
@@ -485,7 +489,7 @@ private fun EndDialog(run: CourseRun, onDismiss: () -> Unit, onConfirm: (Boolean
                 color = Color.White,
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             )
-            Text(endSummary(run), fontSize = 14.sp, lineHeight = 20.sp, color = CourseRunColors.DialogBody)
+            Text(endSummary(run, LocalUnits.current.distance), fontSize = 14.sp, lineHeight = 20.sp, color = CourseRunColors.DialogBody)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

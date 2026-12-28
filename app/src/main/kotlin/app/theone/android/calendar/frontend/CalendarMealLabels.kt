@@ -1,5 +1,6 @@
 package app.theone.android.calendar.frontend
 
+import app.theone.android.settings.backend.EnergyUnit
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -7,8 +8,8 @@ import java.util.Locale
 
 internal fun mealCountLabel(count: Int): String = if (count == 1) "1 meal" else "$count meals"
 
-internal fun kcalLabel(kcal: Int, locale: Locale = Locale.getDefault()): String =
-    "${NumberFormat.getIntegerInstance(locale).format(kcal)} kcal"
+internal fun kcalLabel(kcal: Int, locale: Locale = Locale.getDefault(), energy: EnergyUnit = EnergyUnit.KCAL): String =
+    "${NumberFormat.getIntegerInstance(locale).format(energy.fromKcal(kcal))} ${energy.label}"
 
 /**
  * Meals card title (5a): past days count what was eaten - "3 meals logged" (or "0 of 2 meals eaten" when

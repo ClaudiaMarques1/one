@@ -38,7 +38,7 @@ Each change is tracked as an issue with a checklist of automated and manual chec
 │   │   ├── calendar/                             # backend/ ViewModel + date keys; frontend/ Month / Week / Day screen + day sheet
 │   │   ├── dashboard/                            # frontend/ Home/overview screen + profile drawer
 │   │   ├── data/                                 # FirebaseModule - the app's only shared singleton
-│   │   ├── diary/                                # frontend/ overview; journal/ + goals/, each backend/ (logic) + frontend/ (UI)
+│   │   ├── diary/                                # frontend/ overview; journal/, measurements/, goals/, each backend/ (logic) + frontend/ (UI)
 │   │   ├── exercise/                             # backend/ catalog model + loader; frontend/ picker dialog
 │   │   ├── meals/                                # backend/ meals, recipes, shopping list; frontend/ Food Diary + Recipes
 │   │   ├── navigation/                           # Bottom nav destinations (per-section accents) + NavHost
@@ -288,6 +288,8 @@ Runtime permissions declared in `app/src/main/AndroidManifest.xml`:
   reflection prompt
 - **Goals** - goals made of habits, each tagged to one or more times of day
   (Morning/Afternoon/Evening/Night)
+- **Body check-in** card on the Journal tab: weight, waist, chest, hips, arm and thigh (all optional, one
+  check-in a day), the weight change since the last one, and a history with edit / delete
 
 ### Notifications
 
@@ -332,6 +334,7 @@ All app data is per-user and lives under `users/{uid}/`:
 | Collection                          | Written by                          | Model                    |
 | ----------------------------------- | ----------------------------------- | ------------------------ |
 | `users/{uid}/diaryEntries`          | `diary/journal/backend/FirestoreDiaryRepository.kt` | `DiaryEntry`             |
+| `users/{uid}/bodyMeasurements`      | `diary/measurements/backend/FirestoreBodyCheckInRepository.kt` | `BodyCheckIn` (doc id = date) |
 | `users/{uid}/goals`                 | `diary/goals/backend/FirestoreGoalRepository.kt` | `Goal` (+ habits)        |
 | `users/{uid}/strengthSessions`      | `workout/sessions/backend/FirestoreStrengthRepository.kt` | `StrengthSession`        |
 | `users/{uid}/workoutTemplates`      | `workout/templates/backend/FirestoreWorkoutTemplateRepository.kt` | `WorkoutTemplate`     |
@@ -521,6 +524,8 @@ whole week, clear a day), Add meal (favourites, your recipes or a new meal), wat
 built from planned recipes. Recipes holds the recipes you write (Search Recipe is still to come).
 Training / rest-day targets and slot times are in Settings -> Meals. The whole app has a
 dark mode: Settings -> Appearance -> Theme (Light / Dark / System, default System).
+Units of measure: kg / lb and km / miles (Settings -> Workout), litres / UK fl oz and kcal / kJ (Settings -> Meals),
+cm / inches (Settings -> Diary). Data is always stored in metric.
 Settings -> General -> Week starts on sets the first day of every week (Calendar, Meals, Diary, Workout).
 The **training planner** is being built in phases: the routine data and schedule (#74), the Training plan
 sheet with the Training this week card (#76), and planned / missed days with the day editor (#78) are

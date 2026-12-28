@@ -73,6 +73,7 @@ import app.theone.android.meals.backend.Recipe
 import app.theone.android.meals.backend.formatServings
 import app.theone.android.meals.backend.nextServings
 import app.theone.android.meals.backend.previousServings
+import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.MealsColors
 import app.theone.android.ui.theme.WarmButtonOutline
@@ -124,9 +125,10 @@ fun AddMealSheet(
     var carbs by rememberSaveable { mutableStateOf("") }
     var fat by rememberSaveable { mutableStateOf("") }
     var saveToFavourites by rememberSaveable { mutableStateOf(true) }
+    val energy = LocalUnits.current.energy
 
     val newMeal: NewMeal? = run {
-        val k = kcal.trim().takeIf { it.isNotEmpty() }?.let(::parseAmount)
+        val k = kcal.trim().takeIf { it.isNotEmpty() }?.let(::parseAmount)?.let(energy::toKcal)
         val p = parseAmount(protein)
         val c = parseAmount(carbs)
         val f = parseAmount(fat)
@@ -252,8 +254,9 @@ private fun FavouritesTab(
     picks: List<String>,
     onTogglePick: (String) -> Unit
 ) {
+    val energy = LocalUnits.current.energy
     PickList(
-        rows = favourites.map { PickRow(it.id, it.name, macroLine(it.kcal, it.proteinG, it.carbsG, it.fatG)) },
+        rows = favourites.map { PickRow(it.id, it.name, macroLine(it.kcal, it.proteinG, it.carbsG, it.fatG, energy)) },
         query = query,
         onQueryChange = onQueryChange,
         placeholder = "Search favourites",
@@ -277,8 +280,9 @@ private fun RecipesTab(
     servings: Map<String, Double> = emptyMap(),
     onServingsChange: (String, Double) -> Unit = { _, _ -> }
 ) {
+    val energy = LocalUnits.current.energy
     PickList(
-        rows = recipes.map { PickRow(it.id, it.name, recipeLine(it.kcal, it.proteinG, it.carbsG, it.fatG, it.cookMinutes)) },
+        rows = recipes.map { PickRow(it.id, it.name, recipeLine(it.kcal, it.proteinG, it.carbsG, it.fatG, it.cookMinutes, energy)) },
         query = query,
         onQueryChange = onQueryChange,
         placeholder = "Search recipes",
@@ -418,7 +422,7 @@ private fun NewTab(
     ) {
         MealField("Meal name", name, onName, Modifier.fillMaxWidth(), numeric = false)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            MealField("Calories", kcal, onKcal, Modifier.weight(1f), suffix = "kcal")
+            MealField("Calories", kcal, onKcal, Modifier.weight(1f), suffix = LocalUnits.current.energy.label)
             MealField("Protein", protein, onProtein, Modifier.weight(1f), suffix = "g")
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

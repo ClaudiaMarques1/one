@@ -2,6 +2,7 @@ package app.theone.android.workout.cardio.backend
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.theone.android.settings.backend.DistanceUnit
 import app.theone.android.settings.backend.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -70,7 +71,7 @@ class CardioViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CardioListState())
 
-    fun detail(courseId: String, prefs: CardioPrefs): CourseDetail? {
+    fun detail(courseId: String, prefs: CardioPrefs, distance: DistanceUnit = DistanceUnit.KM): CourseDetail? {
         val course = cardioCourse(courseId)?.forGoal(prefs.stepGoal) ?: return null
         val plan = course.plan(prefs.activity, prefs.lengthMinutes)
         return CourseDetail(
@@ -80,7 +81,7 @@ class CardioViewModel(
             scene = prefs.scene,
             plan = plan,
             stats = course.stats(plan),
-            steps = course.steps(prefs.activity, plan),
+            steps = course.steps(prefs.activity, plan, distance),
             stepGoal = prefs.stepGoal.takeIf { course.steps != null }
         )
     }

@@ -4,6 +4,8 @@ import app.theone.android.diary.goals.backend.Goal
 import app.theone.android.diary.journal.backend.DiaryEntry
 import app.theone.android.diary.journal.backend.effectiveSoreness
 import app.theone.android.meals.backend.SlotMeals
+import app.theone.android.settings.backend.EnergyUnit
+import app.theone.android.settings.backend.WeightUnit
 import app.theone.android.workout.planner.backend.DayState
 import app.theone.android.workout.planner.backend.PlanDay
 import app.theone.android.workout.planner.backend.PlannedSession
@@ -39,7 +41,7 @@ object DashboardText {
     private val shortMonth = DateTimeFormatter.ofPattern("MMM", Locale.ENGLISH)
     private val dayShortMonth = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH)
 
-    fun kcal(value: Int): String = grouping.format(value)
+    fun kcal(value: Int, energy: EnergyUnit = EnergyUnit.KCAL): String = grouping.format(energy.fromKcal(value))
 
     /** `Good morning, Claudia`: morning before 12:00, afternoon until 18:00. First word of the name; none if blank. */
     fun greeting(time: LocalTime, displayName: String): String {
@@ -63,12 +65,18 @@ object DashboardText {
     }
 
     /** `1,480 of 2,500 kcal eaten`. */
-    fun eatenLine(eatenKcal: Int, targetKcal: Int): String = "${kcal(eatenKcal)} of ${kcal(targetKcal)} kcal eaten"
+    fun eatenLine(eatenKcal: Int, targetKcal: Int, energy: EnergyUnit = EnergyUnit.KCAL): String =
+        "${kcal(eatenKcal, energy)} of ${kcal(targetKcal, energy)} ${energy.label} eaten"
 
     /** `Target +200 kcal on training days`, or null on a rest day or when training adds nothing. */
-    fun trainingNote(isTrainingDay: Boolean, trainingKcal: Int, restKcal: Int): String? {
+    fun trainingNote(
+        isTrainingDay: Boolean,
+        trainingKcal: Int,
+        restKcal: Int,
+        energy: EnergyUnit = EnergyUnit.KCAL
+    ): String? {
         val bump = trainingKcal - restKcal
-        return if (isTrainingDay && bump > 0) "Target +${kcal(bump)} kcal on training days" else null
+        return if (isTrainingDay && bump > 0) "Target +${kcal(bump, energy)} ${energy.label} on training days" else null
     }
 
     /** `5 of 8 glasses` (`1 of 8 glasses` reads fine too - it's of the goal). */
@@ -105,10 +113,10 @@ object DashboardText {
     }
 
     /** `Bench press 72.5 kg × 5 on Tuesday` (whole kilos without `.0`). */
-    fun newBest(best: PersonalBest): String =
-        "${best.exercise} ${weight(
-            best.weightKg
-        )} kg × ${best.reps} on ${best.date.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }}"
+    fun newBest(best: PersonalBest, unit: WeightUnit = WeightUnit.KG): String {
+        val day = best.date.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }
+        return "${best.exercise} ${unit.format(best.weightKg)} ${unit.label} × ${best.reps} on $day"
+    }
 
     /** `Up next · 18:00` today, `Up next · Fri` on a later day. */
     fun upNextLabel(session: PlannedSession, today: LocalDate, is24Hour: Boolean = true): String =
@@ -153,8 +161,6 @@ object DashboardText {
         val names = goals.sortedBy { it.createdAt }.flatMap { goal -> goal.habits.map { it.name.trim() } }.filter { it.isNotEmpty() }
         return GoalRows(names.take(MAX_HABITS))
     }
-
-    private fun weight(kg: Double): String = if (kg % 1.0 == 0.0) kg.toLong().toString() else kg.toString()
 
     private fun DiaryEntry.localDate(): LocalDate? =
         try {

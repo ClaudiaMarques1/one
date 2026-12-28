@@ -43,6 +43,7 @@ import app.theone.android.dashboard.guides.backend.NutritionText
 import app.theone.android.dashboard.guides.backend.NutritionViewModel
 import app.theone.android.meals.backend.MealsViewModel
 import app.theone.android.meals.frontend.mealsViewModel
+import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.theme.HomeColors
 
 // Guide page (#94, design_handoff_home_dashboard 3c / 3d): route guide/{id}, outside the bottom nav.
@@ -67,7 +68,7 @@ fun GuideScreen(
     GuideContent(
         guide = guide,
         saved = guide.id in saved,
-        todayLine = NutritionText.todayLine(day.isTrainingDay, day.targets.kcal, day.targets.proteinG),
+        todayLine = NutritionText.todayLine(day.isTrainingDay, day.targets.kcal, day.targets.proteinG, LocalUnits.current.energy),
         onBack = onBack,
         onToggleSave = { viewModel.toggleGuideSaved(guide.id) },
         onPlanMeals = { onPlanMeals(mealsViewModel.todayKey) }

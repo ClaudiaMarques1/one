@@ -1,5 +1,6 @@
 package app.theone.android.workout.cardio.frontend
 
+import app.theone.android.settings.backend.DistanceUnit
 import app.theone.android.workout.cardio.backend.CardioActivity
 import app.theone.android.workout.cardio.backend.CourseRun
 import app.theone.android.workout.cardio.backend.Intensity
@@ -14,30 +15,31 @@ import kotlin.math.roundToInt
 internal fun twoDecimals(value: Double): String = String.format(Locale.US, "%.2f", value)
 
 /** `20:40 left`, `3.21 km left` while a 5K / 10K main part is being covered, or `4,210 steps left` on a step course. */
-internal fun leftLabel(run: CourseRun): String =
-    run.kmLeft?.let { "${twoDecimals(it)} km left" }
+internal fun leftLabel(run: CourseRun, distance: DistanceUnit = DistanceUnit.KM): String =
+    run.kmLeft?.let { "${twoDecimals(distance.fromKm(it))} ${distance.label} left" }
         ?: run.stepsLeft?.let { "${formatSteps(it)} steps left" }
         ?: "${formatClock(run.secondsLeft)} left"
 
 /** Short target for the Next line: `8.0 km/h`, `7:00 /km`, `85 rpm`, `Level 5`. */
-internal fun CardioActivity.shortTarget(intensity: Intensity, kmh: Double): String {
-    val value = metricValue(intensity, kmh)
-    return if (metricUnit.isEmpty()) "$metricLabel $value" else "$value $metricUnit"
+internal fun CardioActivity.shortTarget(intensity: Intensity, kmh: Double, distance: DistanceUnit = DistanceUnit.KM): String {
+    val value = metricValue(intensity, kmh, distance)
+    return if (metricUnit.isEmpty()) "$metricLabel $value" else "$value ${metricUnit(distance)}"
 }
 
 /** `Next · Easy 1:00 · 8.0 km/h`, or `Last step`. */
-internal fun nextLabel(run: CourseRun): String {
+internal fun nextLabel(run: CourseRun, distance: DistanceUnit = DistanceUnit.KM): String {
     val next = run.nextStep ?: return "Last step"
     val name = if (run.stepIndex + 1 == run.segments.lastIndex) "Cool-down" else next.intensity.label
-    return "Next · $name ${formatClock(next.seconds)} · ${run.activity.shortTarget(next.intensity, run.speed(next.intensity))}"
+    val target = run.activity.shortTarget(next.intensity, run.speed(next.intensity), distance)
+    return "Next · $name ${formatClock(next.seconds)} · $target"
 }
 
 /** End dialog summary: `Interval 1-1 · Treadmill · 12:34 · 1.82 km` (no km for Jumping; steps on a step course). */
-internal fun endSummary(run: CourseRun): String =
+internal fun endSummary(run: CourseRun, distance: DistanceUnit = DistanceUnit.KM): String =
     listOfNotNull(
         run.course.name,
         run.activity.label,
         formatClock(run.elapsedSeconds),
-        "${twoDecimals(run.distanceKm)} km".takeIf { run.activity.hasDistance },
+        "${twoDecimals(distance.fromKm(run.distanceKm))} ${distance.label}".takeIf { run.activity.hasDistance },
         "${formatSteps(run.steps.roundToInt())} steps".takeIf { run.course.steps != null }
     ).joinToString(" · ")

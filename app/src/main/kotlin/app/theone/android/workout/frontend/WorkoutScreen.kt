@@ -28,6 +28,7 @@ import app.theone.android.settings.backend.SettingsViewModel
 import app.theone.android.settings.frontend.WorkoutSettingsSection
 import app.theone.android.settings.frontend.settingsViewModel
 import app.theone.android.ui.ErrorBanner
+import app.theone.android.ui.LocalUnits
 import app.theone.android.workout.backend.lastDoneByTemplate
 import app.theone.android.workout.cardio.backend.CardioViewModel
 import app.theone.android.workout.cardio.frontend.CardioListContent
@@ -111,6 +112,8 @@ fun WorkoutScreen(
     val workoutDnd = remember(context) { WorkoutDoNotDisturb(context) }
     val workoutActive = activeTemplateName.isNotEmpty()
 
+    val weightUnit = LocalUnits.current.weight
+
     // A plain Back would drop this tab's entry and the running workout with it.
     BackHandler(enabled = workoutActive, onBack = onBackDuringWorkout)
 
@@ -141,7 +144,7 @@ fun WorkoutScreen(
                     restState = restState,
                     vibrateOnRestEnd = vibrateOnRestEnd,
                     onRepsChange = strengthViewModel::updateSetReps,
-                    onWeightChange = strengthViewModel::updateSetWeight,
+                    onWeightChange = { id, index, text -> strengthViewModel.updateSetWeight(id, index, text, weightUnit) },
                     onToggleSetDone = strengthViewModel::toggleSetDone,
                     onAddSet = strengthViewModel::addSet,
                     onRemoveSet = strengthViewModel::removeSet,

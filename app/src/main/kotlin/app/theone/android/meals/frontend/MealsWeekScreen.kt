@@ -69,6 +69,7 @@ import app.theone.android.meals.backend.MealsWeekViewModel
 import app.theone.android.meals.backend.WeekPlanDay
 import app.theone.android.settings.backend.DataStoreSettingsRepository
 import app.theone.android.ui.ErrorBanner
+import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.DeleteRed
 import app.theone.android.ui.theme.MealsColors
@@ -287,7 +288,7 @@ private fun WeekDayRow(row: WeekPlanDay, onCopyToNextDay: () -> Unit, onCopyTo: 
         Column(modifier = Modifier.weight(1f)) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    weekDaySummary(row.state, row.eatenKcal, row.plannedKcal, row.targetKcal),
+                    weekDaySummary(row.state, row.eatenKcal, row.plannedKcal, row.targetKcal, LocalUnits.current.energy),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
                     color = WarmOnSurface

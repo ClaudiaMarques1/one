@@ -48,6 +48,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.OneTheme
 import app.theone.android.ui.theme.WarmButtonOutline
@@ -293,7 +294,7 @@ private fun ExerciseRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(exercise.name, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = WarmOnSurface)
                 Text(
-                    if (exercise.sets.isEmpty()) "No sets yet" else "Last time: ${setSummary(exercise.sets)}",
+                    if (exercise.sets.isEmpty()) "No sets yet" else "Last time: ${setSummary(exercise.sets, LocalUnits.current.weight)}",
                     fontSize = 13.sp,
                     color = WarmSecondaryText
                 )

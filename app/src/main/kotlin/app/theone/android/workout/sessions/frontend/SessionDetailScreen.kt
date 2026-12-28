@@ -63,6 +63,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.theone.android.exercise.backend.ExerciseCatalogLoader
 import app.theone.android.ui.ErrorBanner
+import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.DeleteRed
 import app.theone.android.ui.theme.OnPrBadge
@@ -120,6 +121,7 @@ fun SessionDetailScreen(
     onRepeat: (StrengthSession, WorkoutTemplate?) -> Unit,
     viewModel: SessionDetailViewModel = sessionDetailViewModel()
 ) {
+    val weightUnit = LocalUnits.current.weight
     val detail by viewModel.detail.collectAsState()
     val sourceTemplate by viewModel.sourceTemplate.collectAsState()
     val editDraft by viewModel.editDraft.collectAsState()
@@ -156,7 +158,7 @@ fun SessionDetailScreen(
                             EditExerciseCard(
                                 exercise = exercise,
                                 onRepsChange = { index, text -> viewModel.updateSetReps(exercise.instanceId, index, text) },
-                                onWeightChange = { index, text -> viewModel.updateSetWeight(exercise.instanceId, index, text) },
+                                onWeightChange = { index, text -> viewModel.updateSetWeight(exercise.instanceId, index, text, weightUnit) },
                                 onAddSet = { viewModel.addSet(exercise.instanceId) },
                                 onRemoveSet = { index -> viewModel.removeSet(exercise.instanceId, index) }
                             )
@@ -324,7 +326,7 @@ private fun ExerciseLogCard(exercise: ExerciseLog) {
             )
             exercise.comparison?.let { comparison ->
                 Text(
-                    comparisonLabel(comparison),
+                    comparisonLabel(comparison, unit = LocalUnits.current.weight),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
                     color = if (comparison.isUp) ProgressUp else WarmSecondaryText,
@@ -343,7 +345,7 @@ private fun ExerciseLogCard(exercise: ExerciseLog) {
             ) {
                 Text("${index + 1}", fontSize = 13.sp, color = WarmMutedIcon, modifier = Modifier.width(28.dp))
                 Text(
-                    loadLabel(set, exercise.bodyweight),
+                    loadLabel(set, exercise.bodyweight, LocalUnits.current.weight),
                     fontSize = 14.sp,
                     color = WarmOnSurface,
                     maxLines = 1,

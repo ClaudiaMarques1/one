@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.MealsColors
 import app.theone.android.ui.theme.WarmButtonOutline
@@ -39,6 +40,7 @@ import app.theone.android.ui.theme.WarmSecondaryText
 @Composable
 internal fun WaterCard(glasses: Int, targetGlasses: Int, onTapGlass: (Int) -> Unit) {
     val shape = RoundedCornerShape(20.dp)
+    val unit = LocalUnits.current.water
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -49,7 +51,7 @@ internal fun WaterCard(glasses: Int, targetGlasses: Int, onTapGlass: (Int) -> Un
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Water", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = WarmOnSurface, modifier = Modifier.weight(1f))
-            Text(waterLabel(glasses, targetGlasses), fontSize = 13.sp, color = WarmSecondaryText)
+            Text(waterLabel(glasses, targetGlasses, unit), fontSize = 13.sp, color = WarmSecondaryText)
         }
         // One button per glass of the target; extra glasses past the target still show.
         val count = maxOf(targetGlasses, glasses)
@@ -61,7 +63,7 @@ internal fun WaterCard(glasses: Int, targetGlasses: Int, onTapGlass: (Int) -> Un
                         .weight(1f)
                         .height(40.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .clickable(onClickLabel = "Set water to ${litres(n)} L") { onTapGlass(n) }
+                        .clickable(onClickLabel = "Set water to ${unit.ofGlasses(n)} ${unit.label}") { onTapGlass(n) }
                         .semantics { contentDescription = "Glass $n of $count, ${if (full) "full" else "empty"}" },
                     contentAlignment = Alignment.Center
                 ) {

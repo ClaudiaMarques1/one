@@ -40,6 +40,7 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,6 +62,9 @@ import app.theone.android.meals.backend.MacroSplit
 import app.theone.android.meals.backend.MealSettings
 import app.theone.android.meals.backend.MealSlot
 import app.theone.android.meals.backend.MealTargets
+import app.theone.android.settings.backend.EnergyUnit
+import app.theone.android.settings.backend.Units
+import app.theone.android.settings.backend.WaterUnit
 import app.theone.android.settings.backend.WeekStart
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.NeutralSelected
@@ -73,7 +77,6 @@ import app.theone.android.ui.theme.WarmDivider
 import app.theone.android.ui.theme.WarmIcon
 import app.theone.android.ui.theme.WarmOnSurface
 import app.theone.android.ui.theme.WarmSecondaryText
-import java.math.BigDecimal
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -85,7 +88,12 @@ private val CardShape = RoundedCornerShape(20.dp)
 private const val MIN_WATER_GLASSES = 4
 
 @Composable
-internal fun MealSettingsSection(settings: MealSettings, onChange: (MealSettings) -> Unit) {
+internal fun MealSettingsSection(
+    settings: MealSettings,
+    onChange: (MealSettings) -> Unit,
+    units: Units = Units(),
+    onUnitsChange: (Units) -> Unit = {}
+) {
     var editingTimeOf by remember { mutableStateOf<MealSlot?>(null) }
     val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -110,12 +118,14 @@ internal fun MealSettingsSection(settings: MealSettings, onChange: (MealSettings
         SettingsCard {
             TargetsBlock(
                 title = "Training day targets",
+                energy = units.energy,
                 targets = settings.trainingTargets,
                 onChange = { onChange(settings.copy(trainingTargets = it)) }
             )
             HorizontalDivider(color = WarmDivider)
             TargetsBlock(
                 title = "Rest day targets",
+                energy = units.energy,
                 targets = settings.restTargets,
                 onChange = { onChange(settings.copy(restTargets = it)) }
             )
@@ -123,8 +133,18 @@ internal fun MealSettingsSection(settings: MealSettings, onChange: (MealSettings
         SettingsCard {
             WaterRow(
                 glasses = settings.waterGlasses,
+                unit = units.water,
                 onChange = { onChange(settings.copy(waterGlasses = it)) }
             )
+        }
+        SettingsCard {
+            ChoiceRow("Water unit", WaterUnit.entries.map { it to it.settingLabel }, units.water) {
+                onUnitsChange(units.copy(water = it))
+            }
+            HorizontalDivider(color = WarmDivider)
+            ChoiceRow("Energy unit", EnergyUnit.entries.map { it to it.label }, units.energy) {
+                onUnitsChange(units.copy(energy = it))
+            }
         }
     }
     editingTimeOf?.let { slot ->
@@ -141,6 +161,9 @@ internal fun MealSettingsSection(settings: MealSettings, onChange: (MealSettings
     }
 }
 
+private val WaterUnit.settingLabel: String
+    get() = if (this == WaterUnit.LITRES) "Litres" else "fl oz (UK)"
+
 /** "08:00" / "8:00 AM" - local to Settings, as features don't share frontend helpers. */
 private fun formatSlotTime(minutes: Int, is24Hour: Boolean): String =
     LocalTime.of(minutes / 60, minutes % 60)
@@ -148,7 +171,7 @@ private fun formatSlotTime(minutes: Int, is24Hour: Boolean): String =
 
 /** A title with a two-way segmented choice below it, in this screen's outline style. */
 @Composable
-private fun <T> ChoiceRow(title: String, options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
+internal fun <T> ChoiceRow(title: String, options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
     val shape = RoundedCornerShape(20.dp)
     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(title, fontSize = 16.sp, color = WarmOnSurface)
@@ -270,7 +293,7 @@ private fun SwitchRow(
  * while it adds up to 100%; until then the total line says what's left and the last saved split stays.
  */
 @Composable
-private fun TargetsBlock(title: String, targets: MealTargets, onChange: (MealTargets) -> Unit) {
+private fun TargetsBlock(title: String, energy: EnergyUnit, targets: MealTargets, onChange: (MealTargets) -> Unit) {
     val saved = MacroSplit.of(targets)
     var split by remember(saved) { mutableStateOf(saved) }
 
@@ -283,7 +306,7 @@ private fun TargetsBlock(title: String, targets: MealTargets, onChange: (MealTar
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(title, fontSize = 16.sp, color = WarmOnSurface)
-        TargetField("Calories", "kcal", targets.kcal, { onChange(saved.targetsFor(it)) }, Modifier.fillMaxWidth())
+        TargetField("Calories", energy, targets.kcal, { onChange(saved.targetsFor(it)) }, Modifier.fillMaxWidth())
         MacroRow("Carbohydrates", split.carbsPct, MacroSplit.grams(targets.kcal, split.carbsPct, MacroSplit.KCAL_PER_G_CARBS)) {
             update(split.withCarbs(it))
         }
@@ -326,17 +349,23 @@ private fun MacroRow(label: String, pct: Int, grams: Int, onPct: (Int) -> Unit) 
 
 /** Saves each valid whole number as it's typed; blank or invalid text shows an error and isn't saved. */
 @Composable
-private fun TargetField(label: String, suffix: String, value: Int, onValue: (Int) -> Unit, modifier: Modifier) {
-    var text by remember(value) { mutableStateOf(value.toString()) }
-    val parsed = text.trim().toIntOrNull()?.takeIf { it > 0 }
+private fun TargetField(label: String, energy: EnergyUnit, value: Int, onValue: (Int) -> Unit, modifier: Modifier) {
+    var text by remember(energy) { mutableStateOf(energy.fromKcal(value).toString()) }
+
+    fun kcalOf(typed: String): Int? = typed.trim().toIntOrNull()?.let(energy::toKcal)?.takeIf { it > 0 }
+    val parsed = kcalOf(text)
+    // Follows a change from elsewhere, but leaves the typed text alone: kJ rounds to whole kcal.
+    LaunchedEffect(value) {
+        if (kcalOf(text) != value) text = energy.fromKcal(value).toString()
+    }
     OutlinedTextField(
         value = text,
         onValueChange = { newText ->
             text = newText
-            newText.trim().toIntOrNull()?.takeIf { it > 0 && it != value }?.let(onValue)
+            kcalOf(newText)?.takeIf { it != value }?.let(onValue)
         },
         label = { Text(label) },
-        suffix = { Text(suffix) },
+        suffix = { Text(energy.label) },
         singleLine = true,
         isError = parsed == null,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -352,24 +381,24 @@ private fun TargetField(label: String, suffix: String, value: Int, onValue: (Int
 }
 
 @Composable
-private fun WaterRow(glasses: Int, onChange: (Int) -> Unit) {
+private fun WaterRow(glasses: Int, unit: WaterUnit, onChange: (Int) -> Unit) {
     Row(
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text("Daily water", fontSize = 16.sp, color = WarmOnSurface)
-            Text("0.25 L per glass", fontSize = 13.sp, color = WarmSecondaryText)
+            Text("${unit.perGlass} per glass", fontSize = 13.sp, color = WarmSecondaryText)
         }
         StepButton(Icons.Filled.Remove, "Less water", enabled = glasses > MIN_WATER_GLASSES) { onChange(glasses - 1) }
         Text(
-            "${BigDecimal(glasses).multiply(BigDecimal("0.25")).stripTrailingZeros().toPlainString()} L",
+            "${unit.ofGlasses(glasses)} ${unit.label}",
             fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold,
             color = WarmOnSurface,
             textAlign = TextAlign.Center,
             style = TextStyle(fontFeatureSettings = "tnum"),
-            modifier = Modifier.widthIn(min = 64.dp)
+            modifier = Modifier.padding(horizontal = 8.dp).widthIn(min = 48.dp)
         )
         StepButton(Icons.Filled.Add, "More water", enabled = glasses < MAX_WATER_GLASSES) { onChange(glasses + 1) }
     }

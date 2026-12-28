@@ -83,6 +83,7 @@ import app.theone.android.exercise.backend.ExerciseCatalogLoader
 import app.theone.android.exercise.backend.gifUrlFor
 import app.theone.android.exercise.backend.gifUrlsByName
 import app.theone.android.exercise.frontend.ExerciseDemoDialog
+import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.dashedBorder
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.DeleteRed
@@ -412,7 +413,8 @@ internal fun SetTable(
         SetGridRow(modifier = Modifier.padding(start = 4.dp, top = 10.dp, end = 4.dp, bottom = 4.dp)) {
             Text("SET", style = ColumnHeaderStyle, textAlign = TextAlign.Center, modifier = Modifier.width(SetColumnWidth))
             Text("PREVIOUS", style = ColumnHeaderStyle, modifier = Modifier.weight(1f))
-            Text("KG", style = ColumnHeaderStyle, textAlign = TextAlign.Center, modifier = Modifier.width(KgColumnWidth))
+            val unit = LocalUnits.current.weight.label.uppercase()
+            Text(unit, style = ColumnHeaderStyle, textAlign = TextAlign.Center, modifier = Modifier.width(KgColumnWidth))
             Text("REPS", style = ColumnHeaderStyle, textAlign = TextAlign.Center, modifier = Modifier.width(RepsColumnWidth))
             if (onToggleSetDone != null) Spacer(modifier = Modifier.width(TickColumnWidth))
         }
@@ -548,6 +550,7 @@ private fun SetRow(
     val fieldColor by animateColorAsState(if (set.done) CardSurface else WarmField, tween(150), label = "setField")
     val tickColor by animateColorAsState(if (set.done) MaterialTheme.colorScheme.primary else WarmField, tween(150), label = "tick")
     var menuOpen by remember { mutableStateOf(false) }
+    val unit = LocalUnits.current.weight
 
     Box {
         SetGridRow(
@@ -567,15 +570,15 @@ private fun SetRow(
                 modifier = Modifier.width(SetColumnWidth)
             )
             Text(
-                previousLabel(previous),
+                previousLabel(previous, unit),
                 style = TextStyle(fontSize = 13.sp, color = WarmHint, fontFeatureSettings = TabularNumbers),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
             SetField(
-                value = set.weightText,
-                placeholder = previous?.weightKg?.let(::formatWeightInput).orEmpty(),
+                value = set.weightTextIn(unit, previous?.weightKg),
+                placeholder = previous?.weightKg?.let { formatWeightInput(it, unit) }.orEmpty(),
                 keyboardType = KeyboardType.Decimal,
                 fill = fieldColor,
                 onValueChange = { text -> if (text.all { it.isDigit() || it == '.' || it == ',' }) onWeightChange(text) },

@@ -1,5 +1,6 @@
 package app.theone.android.workout.sessions.backend
 
+import app.theone.android.settings.backend.WeightUnit
 import app.theone.android.workout.templates.backend.DEFAULT_REST_SECONDS
 import app.theone.android.workout.templates.backend.TemplateExercise
 import app.theone.android.workout.templates.backend.TemplateSet
@@ -19,8 +20,18 @@ val restOptionsSeconds: List<Int> = listOf(0, 30, 60, 90, 120, 180)
 data class ActiveSet(
     val repsText: String = "",
     val weightText: String = "",
-    val done: Boolean = false
-) : Serializable
+    val done: Boolean = false,
+    /** The unit [weightText] was typed in, so switching units mid-workout can't change what was lifted (#83). */
+    val weightUnit: WeightUnit = WeightUnit.KG
+) : Serializable {
+    /** The typed weight, or null when empty; text that still shows [previousKg] keeps its exact value. */
+    fun weightKg(previousKg: Double?): Double? =
+        previousKg?.takeIf { weightText == weightUnit.format(it) } ?: parseWeight(weightText)?.let(weightUnit::toKg)
+
+    /** The field's text in [unit]: as typed when that is the unit it was typed in. */
+    fun weightTextIn(unit: WeightUnit, previousKg: Double?): String =
+        if (unit == weightUnit) weightText else weightKg(previousKg)?.let(unit::format) ?: weightText
+}
 
 data class ActiveExercise(
     val name: String = "",
@@ -63,11 +74,10 @@ enum class TemplateUpdate { KEEP_FULL, TRIM_TO_DONE }
 fun parseReps(text: String): Int? = text.trim().toIntOrNull()?.takeIf { it >= 0 }
 
 /** Accepts a comma as the decimal separator, like "62,5". */
-fun parseWeightKg(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it >= 0.0 }
+fun parseWeight(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it >= 0.0 }
 
 /** Text for a weight field: "60" for whole numbers, "62.5" otherwise. */
-fun formatWeightInput(weightKg: Double): String =
-    if (weightKg % 1.0 == 0.0) weightKg.toLong().toString() else weightKg.toString()
+fun formatWeightInput(weightKg: Double, unit: WeightUnit = WeightUnit.KG): String = unit.format(weightKg)
 
 /** One set row per template set, empty and not done - the previous values show as placeholders. */
 fun WorkoutTemplate.toActiveExercises(newId: () -> String = { UUID.randomUUID().toString() }): List<ActiveExercise> =
@@ -110,7 +120,8 @@ fun ActiveExercise.toggleSetDone(setIndex: Int): ActiveExercise {
         set.copy(
             done = true,
             repsText = set.repsText.ifBlank { previous?.reps?.toString().orEmpty() },
-            weightText = set.weightText.ifBlank { previous?.weightKg?.let(::formatWeightInput).orEmpty() }
+            weightText = set.weightText.ifBlank { previous?.weightKg?.let { formatWeightInput(it) }.orEmpty() },
+            weightUnit = if (set.weightText.isBlank()) WeightUnit.KG else set.weightUnit
         )
     }
     return copy(sets = sets.toMutableList().also { it[setIndex] = toggled })
@@ -119,7 +130,7 @@ fun ActiveExercise.toggleSetDone(setIndex: Int): ActiveExercise {
 /** "Add set": copies the last set's kg and reps, not done. */
 fun ActiveExercise.withAddedSet(): ActiveExercise {
     val last = sets.lastOrNull()
-    return copy(sets = sets + ActiveSet(repsText = last?.repsText.orEmpty(), weightText = last?.weightText.orEmpty()))
+    return copy(sets = sets + (last?.copy(done = false) ?: ActiveSet()))
 }
 
 /**
@@ -158,7 +169,7 @@ private fun ActiveExercise.savedSet(index: Int, set: ActiveSet): StrengthSet {
     val previous = previous(index)
     return StrengthSet(
         reps = parseReps(set.repsText) ?: previous?.reps ?: 0,
-        weightKg = parseWeightKg(set.weightText) ?: previous?.weightKg ?: 0.0
+        weightKg = set.weightKg(previous?.weightKg) ?: previous?.weightKg ?: 0.0
     )
 }
 
