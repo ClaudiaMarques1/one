@@ -49,6 +49,7 @@ import app.theone.android.meals.backend.OTHER_AISLE
 import app.theone.android.meals.backend.Recipe
 import app.theone.android.meals.backend.RecipeIngredient
 import app.theone.android.meals.backend.recipeFromDraft
+import app.theone.android.meals.search.backend.IngredientNutrition
 import app.theone.android.ui.theme.MealsColors
 import app.theone.android.ui.theme.WarmButtonOutline
 import app.theone.android.ui.theme.WarmDivider
@@ -72,9 +73,11 @@ private fun RecipeIngredient.toDraft() = IngredientDraft(
  * Meals -> Recipes -> Owned: create or edit a recipe (not in the handoff - #60; Delete is in the
  * read-only view's menu). Calories and macros
  * are per portion; ingredient quantities are for the whole recipe, and feed the shopping list.
+ * With [nutrition] (a recipe from Search Recipe, #87) they're estimated from the ingredients and follow the
+ * portions and quantities until the user types one of them.
  */
 @Composable
-fun RecipeEditorDialog(recipe: Recipe?, onSave: (Recipe) -> Unit, onDismiss: () -> Unit) {
+fun RecipeEditorDialog(recipe: Recipe?, onSave: (Recipe) -> Unit, onDismiss: () -> Unit, nutrition: IngredientNutrition? = null) {
     // A recipe with no id is a new one prefilled from Search Recipe (#87): its 0 calories / macros start blank.
     val isNew = recipe == null || recipe.id.isEmpty()
 
@@ -94,6 +97,25 @@ fun RecipeEditorDialog(recipe: Recipe?, onSave: (Recipe) -> Unit, onDismiss: () 
     }
 
     val qtyOk = ingredients.all { it.qty.isBlank() || it.qty.trim().toDoubleOrNull()?.let { q -> q >= 0 } == true }
+    val recipeIngredients = ingredients.map { RecipeIngredient(it.name, it.qty.trim().toDoubleOrNull() ?: 0.0, it.unit, it.aisle) }
+    var macrosTyped by rememberSaveable { mutableStateOf(false) }
+    val estimate = remember(nutrition, recipeIngredients, portions, macrosTyped) {
+        if (macrosTyped) null else nutrition?.estimate(recipeIngredients, portions.trim().toIntOrNull() ?: 0)
+    }
+    val shownKcal = estimate?.kcal?.toString() ?: kcal
+    val shownProtein = estimate?.proteinG?.toString() ?: protein
+    val shownCarbs = estimate?.carbsG?.toString() ?: carbs
+    val shownFat = estimate?.fatG?.toString() ?: fat
+
+    // Typing one value keeps the other three as they were estimated.
+    fun typeMacro(set: () -> Unit) {
+        kcal = shownKcal
+        protein = shownProtein
+        carbs = shownCarbs
+        fat = shownFat
+        macrosTyped = true
+        set()
+    }
     val draft = if (!qtyOk) {
         null
     } else {
@@ -102,11 +124,11 @@ fun RecipeEditorDialog(recipe: Recipe?, onSave: (Recipe) -> Unit, onDismiss: () 
             name = name,
             portions = portions,
             cookMinutes = cookMinutes,
-            kcal = kcal,
-            protein = protein,
-            carbs = carbs,
-            fat = fat,
-            ingredients = ingredients.map { RecipeIngredient(it.name, it.qty.trim().toDoubleOrNull() ?: 0.0, it.unit, it.aisle) },
+            kcal = shownKcal,
+            protein = shownProtein,
+            carbs = shownCarbs,
+            fat = shownFat,
+            ingredients = recipeIngredients,
             createdAt = recipe?.createdAt ?: System.currentTimeMillis()
         )
     }
@@ -163,12 +185,18 @@ fun RecipeEditorDialog(recipe: Recipe?, onSave: (Recipe) -> Unit, onDismiss: () 
                     modifier = Modifier.padding(top = 4.dp)
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    EditorField("Calories", kcal, { kcal = it }, Modifier.weight(1f), suffix = "kcal")
-                    EditorField("Protein", protein, { protein = it }, Modifier.weight(1f), suffix = "g")
+                    EditorField("Calories", shownKcal, { typeMacro { kcal = it } }, Modifier.weight(1f), suffix = "kcal")
+                    EditorField("Protein", shownProtein, { typeMacro { protein = it } }, Modifier.weight(1f), suffix = "g")
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    EditorField("Carbs", carbs, { carbs = it }, Modifier.weight(1f), suffix = "g")
-                    EditorField("Fat", fat, { fat = it }, Modifier.weight(1f), suffix = "g")
+                    EditorField("Carbs", shownCarbs, { typeMacro { carbs = it } }, Modifier.weight(1f), suffix = "g")
+                    EditorField("Fat", shownFat, { typeMacro { fat = it } }, Modifier.weight(1f), suffix = "g")
+                }
+                if (estimate != null) {
+                    Text("Estimated from the ingredients. Check the portions.", fontSize = 13.sp, color = WarmSecondaryText)
+                    if (estimate.notCounted.isNotEmpty()) {
+                        Text("Not counted: ${estimate.notCounted.joinToString(", ")}", fontSize = 13.sp, color = WarmSecondaryText)
+                    }
                 }
                 Text(
                     "Ingredients (for the whole recipe)",

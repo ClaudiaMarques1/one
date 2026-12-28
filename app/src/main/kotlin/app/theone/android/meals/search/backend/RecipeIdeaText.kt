@@ -6,6 +6,9 @@ import app.theone.android.meals.backend.RecipeIngredient
 
 /** Pure helpers for Search Recipe (#87): rows, measures, aisles and the draft saved to Owned. */
 object RecipeIdeaText {
+    /** TheMealDB doesn't say how many a recipe serves; a guess the user can change. */
+    const val DEFAULT_PORTIONS = 4
+
     /** "Chicken · Japanese · 9 ingredients" - parts that are blank are left out. */
     fun subtitle(idea: RecipeIdea): String = listOfNotNull(
         idea.category.takeIf { it.isNotBlank() },
@@ -74,13 +77,13 @@ object RecipeIdeaText {
     }
 
     /**
-     * The recipe the editor opens with on "Save to my recipes": name and ingredients filled, 1 portion and
-     * no calories / macros (TheMealDB has none) - the user adds those before saving.
+     * The recipe the editor opens with on "Save to my recipes": name and ingredients filled. TheMealDB has no
+     * portions or nutrition: it starts at [DEFAULT_PORTIONS], and the editor estimates calories / macros ([IngredientNutrition]).
      */
     fun toRecipeDraft(idea: RecipeIdea): Recipe = Recipe(
         id = "",
         name = idea.name.trim(),
-        portions = 1,
+        portions = DEFAULT_PORTIONS,
         ingredients = idea.ingredients.map { ingredient ->
             val (qty, unit) = parseMeasure(ingredient.measure)
             RecipeIngredient(name = ingredient.name.trim(), qty = qty, unit = unit, aisle = guessAisle(ingredient.name))

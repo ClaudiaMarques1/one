@@ -57,7 +57,7 @@ class RecipeIdeaTextTest {
     }
 
     @Test
-    fun `toRecipeDraft fills name and ingredients, leaves calories to the user`() {
+    fun `toRecipeDraft fills name and ingredients, leaves calories to the estimate`() {
         val idea = RecipeIdea(
             id = "52772",
             name = " Teriyaki Chicken Casserole ",
@@ -72,7 +72,7 @@ class RecipeIdeaTextTest {
 
         assertEquals("", draft.id)
         assertEquals("Teriyaki Chicken Casserole", draft.name)
-        assertEquals(1, draft.portions)
+        assertEquals(RecipeIdeaText.DEFAULT_PORTIONS, draft.portions)
         assertEquals(Recipe().kcal, draft.kcal)
         assertEquals(
             listOf(

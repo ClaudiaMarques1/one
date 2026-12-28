@@ -101,7 +101,7 @@ fun RecipeIdeaDialog(idea: RecipeIdea, onSave: () -> Unit, onDismiss: () -> Unit
                     }
                 }
                 Text(
-                    "Calories and macros aren't included - you add them when you save.",
+                    "Calories and macros are estimated from the ingredients when you save.",
                     fontSize = 13.sp,
                     color = WarmSecondaryText
                 )

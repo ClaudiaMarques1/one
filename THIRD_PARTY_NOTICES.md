@@ -51,3 +51,9 @@ by `NOTICE.md` in this repository — NOT by the MIT license above. Cloning this
 repository does not grant you any license to the media; obtain your own from
 Gym visual.
 ```
+
+## Ingredient nutrition - `app/src/main/assets/ingredient_nutrition.tsv`
+
+Source: U.S. Department of Agriculture, Agricultural Research Service, FoodData Central (SR Legacy) -
+https://fdc.nal.usda.gov/. Public domain, published under CC0 1.0. Calories, protein, carbohydrates and fat
+per 100 g and most cup weights come from it; the name matching and typical piece / pack weights are ours.
