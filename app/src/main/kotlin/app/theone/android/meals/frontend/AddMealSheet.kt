@@ -24,6 +24,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -58,6 +59,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -354,8 +356,9 @@ private fun PickToggle(picked: Boolean) {
     }
 }
 
+/** The Meals search pill; with [onSearch] the keyboard shows a Search key that runs it (#87). */
 @Composable
-internal fun MealsSearchField(query: String, onQueryChange: (String) -> Unit, placeholder: String) {
+internal fun MealsSearchField(query: String, onQueryChange: (String) -> Unit, placeholder: String, onSearch: (() -> Unit)? = null) {
     Row(
         modifier = Modifier
             .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 4.dp)
@@ -376,6 +379,8 @@ internal fun MealsSearchField(query: String, onQueryChange: (String) -> Unit, pl
                 singleLine = true,
                 textStyle = TextStyle(fontSize = 15.sp, color = WarmOnSurface),
                 cursorBrush = SolidColor(MealsColors.Accent),
+                keyboardOptions = KeyboardOptions(imeAction = if (onSearch != null) ImeAction.Search else ImeAction.Default),
+                keyboardActions = KeyboardActions(onSearch = { onSearch?.invoke() }),
                 modifier = Modifier.fillMaxWidth()
             )
         }

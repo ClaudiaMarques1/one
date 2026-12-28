@@ -9,19 +9,32 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.theone.android.meals.backend.MealSlot
 import app.theone.android.meals.backend.MealsViewModel
+import app.theone.android.meals.backend.Recipe
 import app.theone.android.meals.backend.RecipesViewModel
+import app.theone.android.meals.search.backend.IngredientNutrition
+import app.theone.android.meals.search.backend.IngredientNutritionLoader
+import app.theone.android.meals.search.backend.RecipeIdea
+import app.theone.android.meals.search.backend.RecipeIdeaText
+import app.theone.android.meals.search.backend.RecipeSearchViewModel
+import app.theone.android.meals.search.frontend.RecipeIdeaDialog
+import app.theone.android.meals.search.frontend.RecipeSearchContent
 import app.theone.android.settings.backend.DataStoreSettingsRepository
 import app.theone.android.ui.ErrorBanner
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** A [MealsViewModel] reading meal settings from the device's DataStore. */
 @Composable
@@ -44,6 +57,7 @@ fun MealsScreen(
     onOpenShoppingList: (dayInWeek: String) -> Unit = {},
     viewModel: MealsViewModel = mealsViewModel(),
     recipesViewModel: RecipesViewModel = viewModel(),
+    searchViewModel: RecipeSearchViewModel = viewModel(),
     // Opened from Calendar on a day (#69): show that date in the Food Diary once, then hand it back.
     openDate: String? = null,
     onOpenDateHandled: () -> Unit = {}
@@ -55,12 +69,22 @@ fun MealsScreen(
     val week by viewModel.week.collectAsState()
     val recipes by recipesViewModel.recipes.collectAsState()
     val recipesError by recipesViewModel.recipesError.collectAsState()
+    val search by searchViewModel.state.collectAsState()
+    val searchError by searchViewModel.searchError.collectAsState()
     var tab by rememberSaveable { mutableIntStateOf(0) }
     // The slot the Add sheet is open for, or null when closed.
     var addingTo by rememberSaveable { mutableStateOf<MealSlot?>(null) }
     // A recipe opens read-only first (its menu has Edit / Delete); the editor sits on top of it.
     var viewing by rememberSaveable { mutableStateOf<String?>(null) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
+    // Search Recipe (#87): the result open in its detail, and a result being saved (the editor opens prefilled).
+    var viewingIdea by remember { mutableStateOf<RecipeIdea?>(null) }
+    var savingIdea by remember { mutableStateOf<Recipe?>(null) }
+    val context = LocalContext.current
+    // The bundled nutrition table behind the editor's estimate, read off the main thread.
+    val nutrition by produceState<IngredientNutrition?>(null) {
+        value = withContext(Dispatchers.IO) { IngredientNutritionLoader.load(context) }
+    }
     LaunchedEffect(openDate) {
         if (openDate != null) {
             viewModel.selectDate(openDate)
@@ -93,7 +117,17 @@ fun MealsScreen(
                     else -> RecipesContent(
                         recipes = recipes,
                         onNewRecipe = { editing = NEW_RECIPE },
-                        onOpenRecipe = { viewing = it.id }
+                        onOpenRecipe = { viewing = it.id },
+                        searchContent = { modifier ->
+                            RecipeSearchContent(
+                                state = search,
+                                error = searchError,
+                                onQueryChange = searchViewModel::setQuery,
+                                onSearch = searchViewModel::search,
+                                onOpenIdea = { viewingIdea = it },
+                                modifier = modifier
+                            )
+                        }
                     )
                 }
             }
@@ -157,5 +191,28 @@ fun MealsScreen(
                 onDismiss = { editing = null }
             )
         }
+    }
+
+    viewingIdea?.let { idea ->
+        RecipeIdeaDialog(
+            idea = idea,
+            onSave = {
+                savingIdea = RecipeIdeaText.toRecipeDraft(idea)
+                viewingIdea = null
+            },
+            onDismiss = { viewingIdea = null }
+        )
+    }
+
+    savingIdea?.let { draft ->
+        RecipeEditorDialog(
+            recipe = draft,
+            nutrition = nutrition,
+            onSave = {
+                recipesViewModel.saveRecipe(it)
+                savingIdea = null
+            },
+            onDismiss = { savingIdea = null }
+        )
     }
 }

@@ -1,0 +1,18 @@
+package app.theone.android.meals.search.backend
+
+/** One ingredient line as TheMealDB gives it: the amount is free text ("200g", "1 1/2 cups", "pinch"). */
+data class IdeaIngredient(val name: String, val measure: String)
+
+/**
+ * A recipe found in Meals -> Recipes -> Search Recipe (#87). Not stored: "Save to my recipes" turns it
+ * into a [app.theone.android.meals.backend.Recipe] draft ([RecipeIdeaText.toRecipeDraft]).
+ */
+data class RecipeIdea(
+    val id: String,
+    val name: String,
+    val category: String = "",
+    val area: String = "",
+    val instructions: String = "",
+    val ingredients: List<IdeaIngredient> = emptyList(),
+    val sourceUrl: String = ""
+)

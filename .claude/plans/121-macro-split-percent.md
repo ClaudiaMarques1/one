@@ -7,8 +7,8 @@ Settings -> Meals was built without one (#53) - reuse its card / stepper style.
 ## Status
 
 Built, `test lint assembleDebug` green (MacroSplitTest 8/8), installed, QA pass done, screenshots 01-06 + README.
-Uncommitted since `docs(plan): #94 merged` (4d2b8ad). Next: ask for the outward batch (commit feat + docs, push, PR
-`Closes #121`, /verify, screenshots comment).
+Outward batch done 2026-12-21: 1305a65 feat + 1529791 docs pushed, draft PR #122, /verify + screenshots comments.
+**Merged 2026-12-21** (PR #122, b0aafc6); issue closed, card Done.
 
 ## Scope
 
@@ -44,8 +44,8 @@ Uncommitted since `docs(plan): #94 merged` (4d2b8ad). Next: ask for the outward 
 - [x] MacroSplit helper + tests (8); MealTargets % fields; DataStore % keys + conversion; defaults now 45/30/25
 - [x] Settings UI: % steppers, grams, total line; E2E `meals-edge.yaml` grams updated (144 / 259 / 77)
 - [x] `./gradlew test lint assembleDebug`; installed; QA pass (below); screenshots + README
-- [ ] Outward: commit, push, PR `Closes #121`, /verify, screenshots comment
-- [ ] User: Manual steps, CI, review, "merge"
+- [x] Outward: 1305a65 + 1529791, draft PR #122, /verify, screenshots comment
+- [x] User: Manual steps, CI, review, "merge" - merged 2026-12-21 (PR #122, b0aafc6)
 
 ## QA pass (2026-12-21)
 
