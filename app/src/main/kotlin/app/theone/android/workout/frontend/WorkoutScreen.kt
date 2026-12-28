@@ -37,6 +37,7 @@ import app.theone.android.workout.sessions.backend.StrengthViewModel
 import app.theone.android.workout.sessions.frontend.ActiveWorkoutContent
 import app.theone.android.workout.sessions.frontend.ActiveWorkoutPanel
 import app.theone.android.workout.sessions.frontend.ActiveWorkoutSheet
+import app.theone.android.workout.sessions.frontend.MusicPanel
 import app.theone.android.workout.sessions.frontend.NotesCard
 import app.theone.android.workout.templates.backend.WorkoutTemplate
 import app.theone.android.workout.templates.backend.WorkoutTemplateViewModel
@@ -220,6 +221,10 @@ fun WorkoutScreen(
         when (activePanel) {
             ActiveWorkoutPanel.NOTES -> ActiveWorkoutSheet(title = "Notes", onDismiss = onClosePanel) {
                 NotesCard(notes = notes, onNotesChange = strengthViewModel::updateNotes, showTitle = false, minLines = 5)
+            }
+            ActiveWorkoutPanel.MUSIC -> ActiveWorkoutSheet(title = "Music", onDismiss = onClosePanel) {
+                val musicApp by settingsViewModel.musicApp.collectAsState()
+                MusicPanel(storedApp = musicApp)
             }
             ActiveWorkoutPanel.SETTINGS -> ActiveWorkoutSheet(title = "Workout settings", onDismiss = onClosePanel) {
                 WorkoutSettingsSection(settingsViewModel)

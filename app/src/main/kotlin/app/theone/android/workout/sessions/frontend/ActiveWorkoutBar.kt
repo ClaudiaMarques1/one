@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.StickyNote2
+import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Watch
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,13 +35,14 @@ import app.theone.android.ui.theme.WarmOnSurface
 import app.theone.android.ui.theme.WarmSurface
 
 /** What the workout bar opens (#124). */
-enum class ActiveWorkoutPanel { NOTES, SETTINGS }
+enum class ActiveWorkoutPanel { NOTES, MUSIC, SETTINGS }
 
 private data class BarItem(val label: String, val icon: ImageVector, val panel: ActiveWorkoutPanel?)
 
 // Watch has no panel: it's there for the Wear OS connection to come, and stays dimmed until then.
 private val BarItems = listOf(
     BarItem("Notes", Icons.AutoMirrored.Outlined.StickyNote2, ActiveWorkoutPanel.NOTES),
+    BarItem("Music", Icons.Outlined.MusicNote, ActiveWorkoutPanel.MUSIC),
     BarItem("Settings", Icons.Outlined.Settings, ActiveWorkoutPanel.SETTINGS),
     BarItem("Watch", Icons.Outlined.Watch, null)
 )

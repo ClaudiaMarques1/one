@@ -22,8 +22,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +34,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.theone.android.notifications.WorkoutDoNotDisturb
 import app.theone.android.notifications.dndAccessSettingsIntent
 import app.theone.android.settings.backend.SettingsViewModel
@@ -43,6 +46,7 @@ import app.theone.android.ui.theme.WarmDisabledFill
 import app.theone.android.ui.theme.WarmIcon
 import app.theone.android.ui.theme.WarmOnSurface
 import app.theone.android.ui.theme.WarmSecondaryText
+import app.theone.android.workout.sessions.backend.musicApps
 import kotlinx.coroutines.launch
 
 /**
@@ -54,10 +58,17 @@ internal fun WorkoutSettingsSection(viewModel: SettingsViewModel) {
     val vibrateOnRestEnd by viewModel.vibrateOnRestEnd.collectAsState()
     val dndDuringWorkout by viewModel.dndDuringWorkout.collectAsState()
     val defaultRestSeconds by viewModel.defaultRestSeconds.collectAsState()
+    val musicApp by viewModel.musicApp.collectAsState()
 
     // Do Not Disturb needs access the user grants in system settings (#65): turning the switch on without
     // it opens that screen, and the setting is stored on return only if access was granted.
     val context = LocalContext.current
+    // Read again on return, e.g. from installing one in Google Play.
+    var musicApps by remember { mutableStateOf(musicApps(context)) }
+    LifecycleResumeEffect(context) {
+        musicApps = musicApps(context)
+        onPauseOrDispose {}
+    }
     val workoutDnd = remember(context) { WorkoutDoNotDisturb(context) }
     val scope = rememberCoroutineScope()
     val accessLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -90,6 +101,7 @@ internal fun WorkoutSettingsSection(viewModel: SettingsViewModel) {
             onCheckedChange = onDndDuringWorkoutChange
         )
         DefaultRestCard(seconds = defaultRestSeconds, onChange = viewModel::setDefaultRestSeconds)
+        MusicAppCard(stored = musicApp, apps = musicApps, onChange = viewModel::setMusicApp)
     }
 }
 

@@ -157,4 +157,17 @@ class SettingsViewModelTest {
         assertEquals(0, repository.storedDefaultRestSeconds)
         assertEquals(0, viewModel.defaultRestSeconds.value)
     }
+
+    @Test
+    fun `musicApp defaults to the phone's default and stores a new choice`() = runTest {
+        val repository = FakeSettingsRepository()
+        val viewModel = SettingsViewModel(repository)
+        backgroundScope.launch(mainDispatcherRule.testDispatcher) { viewModel.musicApp.collect {} }
+        assertEquals("", viewModel.musicApp.value)
+
+        viewModel.setMusicApp("com.spotify.music")
+
+        assertEquals("com.spotify.music", repository.storedMusicApp)
+        assertEquals("com.spotify.music", viewModel.musicApp.value)
+    }
 }

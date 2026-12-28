@@ -10,6 +10,30 @@
          access itself is granted by the user in system settings. -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 
+    <!-- Lets Settings -> Workout -> Connect music app see installed players (workout/sessions/backend/MusicApps.kt, #124). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_MUSIC" />
+        </intent>
+        <package android:name="com.spotify.music" />
+        <package android:name="com.google.android.apps.youtube.music" />
+        <package android:name="com.apple.android.music" />
+        <package android:name="com.amazon.mp3" />
+        <package android:name="com.soundcloud.android" />
+        <package android:name="deezer.android.app" />
+        <package android:name="com.aspiro.tidal" />
+        <package android:name="com.sec.android.app.music" />
+        <package android:name="com.pandora.android" />
+        <package android:name="com.audiomack" />
+        <package android:name="com.qobuz.music" />
+        <package android:name="com.bandcamp.android" />
+        <package android:name="tunein.player" />
+        <package android:name="com.bbc.sounds" />
+        <package android:name="au.com.shiftyjelly.pocketcasts" />
+        <package android:name="com.audible.application" />
+    </queries>
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
