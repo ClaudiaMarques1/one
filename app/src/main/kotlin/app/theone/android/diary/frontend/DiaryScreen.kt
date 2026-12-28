@@ -55,6 +55,11 @@ import app.theone.android.diary.journal.backend.DiaryEntry
 import app.theone.android.diary.journal.backend.DiaryViewModel
 import app.theone.android.diary.journal.frontend.DiaryEntryComposerDialog
 import app.theone.android.diary.journal.frontend.JournalContent
+import app.theone.android.diary.measurements.backend.BodyCheckIn
+import app.theone.android.diary.measurements.backend.BodyCheckInViewModel
+import app.theone.android.diary.measurements.frontend.BodyCheckInCard
+import app.theone.android.diary.measurements.frontend.BodyCheckInDialog
+import app.theone.android.diary.measurements.frontend.BodyCheckInHistoryDialog
 import app.theone.android.ui.ErrorBanner
 import app.theone.android.ui.GuideInfoButton
 import app.theone.android.ui.GuideSection
@@ -83,6 +88,7 @@ fun DiaryScreen(
     viewModel: DiaryViewModel = viewModel(),
     goalViewModel: GoalViewModel = viewModel(),
     cycleViewModel: CycleViewModel = cycleViewModel(),
+    bodyCheckInViewModel: BodyCheckInViewModel = viewModel(),
     // Home's Goals `See all` (#82): open on the Goals tab once, then cleared with onOpenGoalsHandled.
     openGoals: Boolean = false,
     onOpenGoalsHandled: () -> Unit = {}
@@ -100,6 +106,11 @@ fun DiaryScreen(
     val cycle by cycleViewModel.state.collectAsState()
     var showEntryComposer by remember { mutableStateOf(false) }
     var entryBeingEdited by remember { mutableStateOf<DiaryEntry?>(null) }
+
+    val checkIns by bodyCheckInViewModel.checkIns.collectAsState()
+    val checkInError by bodyCheckInViewModel.checkInError.collectAsState()
+    var checkInBeingEdited by remember { mutableStateOf<BodyCheckIn?>(null) }
+    var showCheckInHistory by remember { mutableStateOf(false) }
 
     val goals by goalViewModel.goals.collectAsState()
     val draftName by goalViewModel.draftName.collectAsState()
@@ -204,20 +215,50 @@ fun DiaryScreen(
                                 viewModel.restoreEntry(entry)
                             }
                         }
+                    },
+                    bodyCheckIn = {
+                        val today = LocalDate.now().toString()
+                        BodyCheckInCard(
+                            checkIns = checkIns,
+                            todayKey = today,
+                            onCheckIn = { checkInBeingEdited = checkIns.firstOrNull { it.date == today } ?: BodyCheckIn(date = today) },
+                            onOpenHistory = { showCheckInHistory = true }
+                        )
                     }
                 )
             }
 
             ErrorBanner(
-                message = diaryError ?: goalError ?: cycleError,
+                message = diaryError ?: goalError ?: cycleError ?: checkInError,
                 onDismiss = {
                     viewModel.clearDiaryError()
                     goalViewModel.clearGoalError()
                     cycleViewModel.clearCycleError()
+                    bodyCheckInViewModel.clearCheckInError()
                 },
                 modifier = Modifier.align(Alignment.TopCenter)
             )
         }
+    }
+
+    if (showCheckInHistory) {
+        BodyCheckInHistoryDialog(
+            checkIns = checkIns,
+            onEdit = { checkInBeingEdited = it },
+            onDelete = { bodyCheckInViewModel.delete(it.id) },
+            onDismiss = { showCheckInHistory = false }
+        )
+    }
+    // After the history, so editing from there opens on top of it.
+    checkInBeingEdited?.let { checkIn ->
+        BodyCheckInDialog(
+            checkIn = checkIn,
+            onSave = {
+                bodyCheckInViewModel.save(it)
+                checkInBeingEdited = null
+            },
+            onDismiss = { checkInBeingEdited = null }
+        )
     }
 
     if (showEntryComposer) {

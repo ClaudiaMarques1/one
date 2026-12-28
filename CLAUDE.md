@@ -27,7 +27,7 @@ auth/            backend/ AuthViewModel (+ UserProfile), GoogleAuthClient; front
 calendar/        backend/ ViewModel + date keys; frontend/ screen + date labels (workout/diary by date)
 dashboard/       frontend/ Home/overview screen + profile drawer (Home and its sub-screens use NeutralTheme)
 data/            FirebaseModule — the app's only Firebase singleton
-diary/           frontend/ overview (tabs); journal/ + goals/, each backend/ (VMs, repos) + frontend/ (UI)
+diary/           frontend/ overview (tabs); journal/, measurements/, goals/, each backend/ (VMs, repos) + frontend/ (UI)
 exercise/        backend/ catalog model + asset loader; frontend/ category picker dialog
 meals/           backend/ meals, recipes, shopping repos + VMs; frontend/ Food Diary + Recipes tabs
 navigation/      Bottom nav destinations (per-section accent colors) and NavHost - flat, app plumbing

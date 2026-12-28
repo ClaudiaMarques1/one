@@ -93,7 +93,9 @@ internal fun JournalContent(
     entries: List<DiaryEntry>,
     onWriteTodayClick: () -> Unit,
     onEditEntry: (DiaryEntry) -> Unit,
-    onDeleteEntry: (DiaryEntry) -> Unit
+    onDeleteEntry: (DiaryEntry) -> Unit,
+    // The body check-in card (#90), under today's entry.
+    bodyCheckIn: @Composable () -> Unit = {}
 ) {
     val todayKey = remember { DiaryDateKeys.todayKey() }
     val firstDay = LocalWeekStart.current.dayOfWeek
@@ -116,6 +118,7 @@ internal fun JournalContent(
                 EntryCard(entry = todayEntry, onEdit = { onEditEntry(todayEntry) }, onDelete = { onDeleteEntry(todayEntry) })
             }
         }
+        item { bodyCheckIn() }
         grouped.forEach { (label, groupEntries) ->
             item {
                 Text(
