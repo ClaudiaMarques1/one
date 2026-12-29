@@ -1,0 +1,23 @@
+# #149 Security review and pen test
+
+Branch `feature/dsantana/149-security-skills` from `develop` (eee1124).
+
+## Decisions
+
+- User (Diogo), 2026-12-29: the review and the pen test always run together, and write one report to `documents/`.
+- One skill, `security-review`, started by `/security-review` or `/pen-test`. A project skill with that name replaces Claude Code's
+  built-in one, so it also does the general pass. This replaces the decision in #27.
+- `documents/` is git-ignored except its README: the repo is public and a report can describe an unfixed weakness.
+- `scripts/pen-test.sh` has fixed local addresses and no options, so it can't reach the real project. Bash and curl only.
+
+## Checklist
+
+- [x] Skill, both commands, `skills.md`, `security.md`, `CLAUDE.md` (always-loaded docs still 219 lines)
+- [x] `scripts/pen-test.sh`: refused with the emulators off; passes on the real rules; caught two weakened copies of the rules
+- [x] First run of both parts, report written
+- [ ] App checks on an Android emulator (not possible on Diogo's machine)
+- [ ] PR reviewed and merged
+
+## Next
+
+Decide with Claudia which findings of the first report to fix; each gets its own ticket.

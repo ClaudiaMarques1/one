@@ -25,3 +25,7 @@ app/google-services.json
 # Firebase emulator logs (scripts/e2e.sh, #80)
 firestore-debug.log
 firebase-debug.log
+
+# Security reports stay local: the repo is public (documents/README.md)
+documents/*
+!documents/README.md
