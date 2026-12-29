@@ -12,7 +12,7 @@ tags:
 
 # 0 kcal
 - tapOn: "Plan breakfast"
-- tapOn: "New"
+- runFlow: ../subflows/new-whole-meal.yaml
 - tapOn: "Meal name"
 - inputText: "E2E zero"
 - tapOn: "Calories"
@@ -24,7 +24,7 @@ tags:
 
 # Int.MAX kcal
 - tapOn: "Plan lunch"
-- tapOn: "New"
+- runFlow: ../subflows/new-whole-meal.yaml
 - tapOn: "Meal name"
 - inputText: "E2E max"
 - tapOn: "Calories"
@@ -36,7 +36,7 @@ tags:
 
 # Int.MAX + 1: not a valid amount -> Add disabled (the button node holds enabled, its Text child doesn't)
 - tapOn: "Plan snacks"
-- tapOn: "New"
+- runFlow: ../subflows/new-whole-meal.yaml
 - tapOn: "Meal name"
 - inputText: "E2E overflow"
 - tapOn: "Calories"

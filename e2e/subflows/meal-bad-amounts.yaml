@@ -1,4 +1,4 @@
-# In the New meal sheet: types each invalid amount into the (empty) ${FIELD} field and checks
+# In the New meal form (new-whole-meal.yaml): types each invalid amount into the (empty) ${FIELD} field and checks
 # "Add to Breakfast" is disabled, erasing after each. Leaves ${FIELD} empty.
 # Not whole numbers >= 0, so parseAmount returns null: negative, decimal, letters, symbols, an inner space, emoji.
 appId: app.theone.android

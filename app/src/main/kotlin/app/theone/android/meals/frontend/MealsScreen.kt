@@ -26,6 +26,7 @@ import app.theone.android.meals.backend.Recipe
 import app.theone.android.meals.backend.RecipesViewModel
 import app.theone.android.meals.foods.backend.FoodsViewModel
 import app.theone.android.meals.foods.frontend.FoodsPane
+import app.theone.android.meals.foods.frontend.PickableFood
 import app.theone.android.meals.search.backend.IngredientNutrition
 import app.theone.android.meals.search.backend.IngredientNutritionLoader
 import app.theone.android.meals.search.backend.RecipeIdea
@@ -155,15 +156,29 @@ fun MealsScreen(
             favourites = favourites,
             recipes = recipes,
             foods = foods,
+            foodRow = { food, amount, onAmount ->
+                PickableFood(
+                    food = food,
+                    amount = amount,
+                    onAmount = onAmount,
+                    onUnit = { foodsViewModel.setUnit(food, it) },
+                    onFavourite = foodsViewModel::setFavourite
+                )
+            },
             foodsContent = { amounts, onAmountsChange ->
-                FoodsPane(foodsViewModel, amounts = amounts, onAmountsChange = onAmountsChange)
+                FoodsPane(
+                    foodsViewModel,
+                    amounts = amounts,
+                    onAmountsChange = onAmountsChange,
+                    addMealLabel = "Add to ${slot.label}",
+                    onAddMeal = { meal ->
+                        viewModel.addNewMeal(slot, meal.name, meal.kcal, meal.proteinG, meal.carbsG, meal.fatG, meal.saveToFavourites)
+                        addingTo = null
+                    }
+                )
             },
             onAddPicks = { pickedFavourites, pickedRecipes, servings, portions ->
                 viewModel.addPicks(slot, pickedFavourites, pickedRecipes, servings, portions)
-                addingTo = null
-            },
-            onAddNew = { meal ->
-                viewModel.addNewMeal(slot, meal.name, meal.kcal, meal.proteinG, meal.carbsG, meal.fatG, meal.saveToFavourites)
                 addingTo = null
             },
             onDismiss = { addingTo = null }

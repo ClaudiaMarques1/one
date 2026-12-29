@@ -52,14 +52,11 @@ internal fun mealLine(meal: PlannedMeal, energy: EnergyUnit = EnergyUnit.KCAL): 
 internal fun waterLabel(glasses: Int, targetGlasses: Int, unit: WaterUnit = WaterUnit.LITRES): String =
     "${unit.ofGlasses(glasses)} of ${unit.ofGlasses(targetGlasses)} ${unit.label}"
 
-/** Footer of the Add sheet: "Pick a meal", "Add 2 to Snacks", or "Add to Snacks" on the New tab. */
-internal fun addButtonLabel(slotLabel: String, picks: Int, newTab: Boolean): String = when {
-    newTab -> "Add to $slotLabel"
-    picks == 0 -> "Pick a meal"
-    else -> "Add $picks to $slotLabel"
-}
+/** Footer of the Add sheet: "Pick a meal", or "Add 2 to Snacks". */
+internal fun addButtonLabel(slotLabel: String, picks: Int): String =
+    if (picks == 0) "Pick a meal" else "Add $picks to $slotLabel"
 
-/** A kcal/gram field from the New tab: blank counts as 0, anything else must be a whole number >= 0. */
+/** A kcal/gram field of a whole meal (Add as new): blank counts as 0, anything else must be a whole number >= 0. */
 internal fun parseAmount(text: String): Int? {
     val trimmed = text.trim()
     if (trimmed.isEmpty()) return 0

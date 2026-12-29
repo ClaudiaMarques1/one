@@ -127,7 +127,7 @@ class RecipesAndShoppingViewModelTest {
         assertEquals(780, meal.kcal)
         assertEquals(780, viewModel.day.value.planned.kcal)
 
-        val rice = SavedFood(id = "rice", name = "Rice", kcal = 350)
+        val rice = SavedFood(id = "rice", name = "Rice", kcal = 350.0)
         viewModel.addPicks(MealSlot.DINNER, emptyList(), emptyList(), foods = listOf(FoodPortion(rice, 150.0)))
         assertEquals(780 + 525, viewModel.day.value.planned.kcal)
     }

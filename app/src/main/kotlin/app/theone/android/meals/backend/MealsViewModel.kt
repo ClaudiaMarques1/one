@@ -168,7 +168,7 @@ class MealsViewModel(
         }
     }
 
-    /** The Add sheet's New tab: adds the meal to [slot] and, when asked, saves it as a favourite too. */
+    /** The Add sheet's Add as new, for a whole meal: adds it to [slot] and, when asked, saves it as a favourite too. */
     fun addNewMeal(
         slot: MealSlot,
         name: String,

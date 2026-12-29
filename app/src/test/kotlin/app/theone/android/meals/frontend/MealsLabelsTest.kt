@@ -99,9 +99,8 @@ class MealsLabelsTest {
 
     @Test
     fun `add button label follows the footer states`() {
-        assertEquals("Pick a meal", addButtonLabel("Snacks", picks = 0, newTab = false))
-        assertEquals("Add 2 to Snacks", addButtonLabel("Snacks", picks = 2, newTab = false))
-        assertEquals("Add to Snacks", addButtonLabel("Snacks", picks = 0, newTab = true))
+        assertEquals("Pick a meal", addButtonLabel("Snacks", picks = 0))
+        assertEquals("Add 2 to Snacks", addButtonLabel("Snacks", picks = 2))
     }
 
     @Test

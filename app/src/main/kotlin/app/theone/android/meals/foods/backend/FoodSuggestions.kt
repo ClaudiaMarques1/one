@@ -26,7 +26,7 @@ private fun words(name: String): List<String> =
 /** This food for the recipe estimate; typical weights (a piece, a cup) come from the [generic] food of the same kind. */
 fun SavedFood.toIngredientFood(generic: IngredientFood?): IngredientFood = IngredientFood(
     names = listOf(name),
-    kcal = kcal.toDouble(),
+    kcal = kcal,
     proteinG = proteinG,
     carbsG = carbsG,
     fatG = fatG,

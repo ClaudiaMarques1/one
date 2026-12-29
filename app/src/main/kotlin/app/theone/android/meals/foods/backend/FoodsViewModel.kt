@@ -104,6 +104,15 @@ class FoodsViewModel(
         launchCatching { repository.saveFood(food) }
     }
 
+    fun setFavourite(food: SavedFood, favourite: Boolean) {
+        launchCatching { repository.saveFood(food.copy(favourite = favourite)) }
+    }
+
+    /** Relabels the food's values: without its density, grams can't be converted to millilitres. */
+    fun setUnit(food: SavedFood, unit: String) {
+        launchCatching { repository.saveFood(food.copy(unit = unit)) }
+    }
+
     fun delete(id: String) {
         closeForm()
         launchCatching { repository.deleteFood(id) }

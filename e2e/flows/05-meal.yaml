@@ -12,7 +12,7 @@ tags:
     index: -1
 # An empty slot on the timeline is a "Plan breakfast" row (MealsLabels planSlotLabel).
 - tapOn: "Plan breakfast"
-- tapOn: "New"
+- runFlow: ../subflows/new-whole-meal.yaml
 - tapOn: "Meal name"
 - inputText: "E2E oats"
 - tapOn: "Calories"

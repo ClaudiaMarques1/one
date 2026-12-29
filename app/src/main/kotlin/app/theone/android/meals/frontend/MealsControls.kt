@@ -2,6 +2,7 @@ package app.theone.android.meals.frontend
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,14 +15,24 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.theone.android.ui.GuideInfoButton
@@ -100,6 +111,61 @@ internal fun MealsSegmentedControl(labels: List<String>, selected: Int, onSelect
                     fontSize = 14.sp,
                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                     color = if (isSelected) MealsColors.Deep else WarmOnSurface
+                )
+            }
+        }
+    }
+}
+
+/** One line of a [MealsDropdown]; [note] says why a disabled one can't be chosen. */
+internal data class DropdownChoice(val label: String, val enabled: Boolean = true, val note: String? = null)
+
+/** An outlined dropdown, as tall as a text field, showing [text] (#89). */
+@Composable
+internal fun MealsDropdown(
+    text: String,
+    choices: List<DropdownChoice>,
+    onSelect: (Int) -> Unit,
+    onClickLabel: String,
+    modifier: Modifier = Modifier
+) {
+    var open by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(12.dp)
+    Box(modifier = modifier) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .clip(shape)
+                .border(1.dp, WarmButtonOutline, shape)
+                .clickable(onClickLabel = onClickLabel, role = Role.DropdownList) { open = true }
+                .padding(start = 12.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text,
+                fontSize = 15.sp,
+                color = WarmOnSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = WarmIcon)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            choices.forEachIndexed { index, choice ->
+                DropdownMenuItem(
+                    text = {
+                        Column {
+                            Text(choice.label)
+                            choice.note?.let { Text(it, fontSize = 12.sp) }
+                        }
+                    },
+                    enabled = choice.enabled,
+                    onClick = {
+                        open = false
+                        onSelect(index)
+                    }
                 )
             }
         }

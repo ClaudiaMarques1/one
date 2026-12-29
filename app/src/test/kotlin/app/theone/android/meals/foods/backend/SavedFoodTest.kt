@@ -18,7 +18,7 @@ class SavedFoodTest {
         id = "rice",
         name = "Basmati rice 500g",
         brand = "Tesco",
-        kcal = 350,
+        kcal = 350.0,
         proteinG = 8.9,
         carbsG = 75.0,
         fatG = 1.1,
@@ -50,6 +50,7 @@ class SavedFoodTest {
     fun `a food needs a name and possible values`() {
         val draft = rice.toDraft()
         assertEquals(rice, draft.toSaved())
+        assertEquals(true, draft.copy(favourite = true).toSaved()?.favourite)
         assertNull(draft.copy(name = " ").toSaved())
         assertNull(draft.copy(fatG = null).toSaved())
         assertNull(draft.copy(proteinG = 63.0).toSaved())
@@ -78,8 +79,8 @@ class SavedFoodTest {
         fun product(unit: String = "", quantity: String = "", kcal: Double? = null, kj: Double? = null, fat: Double? = 1.0) =
             productDraft("Rice", "Tesco,Tesco Ireland", "1", quantity, 500.0, unit, kcal, kj, 8.9, 75.0, fat)
         assertEquals("Tesco", product().brand)
-        assertEquals(355, product(kj = 1486.0).kcal)
-        assertEquals(134, product(kcal = 134.4, kj = 9.0).kcal)
+        assertEquals(355.0, product(kj = 1486.0).kcal!!, 0.0)
+        assertEquals(134.0, product(kcal = 134.4, kj = 9.0).kcal!!, 0.0)
         assertEquals(MILLILITRES, product(unit = "ml").unit)
         assertEquals(MILLILITRES, product(quantity = "1.5 L").unit)
         assertEquals(GRAMS, product(quantity = "500g").unit)

@@ -11,7 +11,7 @@ tags:
     text: "Meals"
     index: -1
 - tapOn: "Plan breakfast"
-- tapOn: "New"
+- runFlow: ../subflows/new-whole-meal.yaml
 - tapOn: "Meal name"
 - inputText: "E2E invalid"
 - tapOn: "Calories"

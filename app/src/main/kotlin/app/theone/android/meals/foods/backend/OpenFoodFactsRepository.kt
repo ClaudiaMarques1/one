@@ -82,7 +82,7 @@ internal fun productDraft(
     brand = brands.substringBefore(',').trim(),
     barcode = barcode,
     unit = if (isDrink(packUnit, quantity)) MILLILITRES else GRAMS,
-    kcal = (kcal ?: kj?.div(KJ_PER_KCAL))?.takeIf { it >= 0 }?.roundToInt(),
+    kcal = (kcal ?: kj?.div(KJ_PER_KCAL))?.takeIf { it >= 0 }?.roundToInt()?.toDouble(),
     proteinG = proteinG?.takeIf { it >= 0 },
     carbsG = carbsG?.takeIf { it >= 0 },
     fatG = fatG?.takeIf { it >= 0 },

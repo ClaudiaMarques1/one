@@ -302,11 +302,12 @@ Runtime permissions declared in `app/src/main/AndroidManifest.xml`:
 ### Meals
 
 - **Food Diary** - a weekly timeline with a Rest day switch, a Week plan (copy days or the whole week,
-  clear a day), Add meal (favourites, your recipes, your foods or a new meal), eaten ticks, water, and a shopping
+  clear a day), Add meal (favourites, your recipes, your foods or a whole meal typed as new), eaten ticks, water, and a shopping
   list built from planned recipes
 - **Recipes** - the recipes you write, Search Recipe (TheMealDB), and Foods
 - **Foods** - your own foods with calories and macros per 100 g / 100 ml (worked out per 1 g / 1 ml and per pack), added
-  by hand, by word search or by barcode (both Open Food Facts). Recipes suggest the foods you saved for their ingredients
+  by hand, by word search or by barcode (both Open Food Facts). Values can be typed for 1, 100 or the whole pack, in g or ml. Hearted foods show in the Add sheet's
+  Favourites. Recipes suggest the foods you saved for their ingredients
 - Training / rest-day targets, slots and slot times live in Settings -> Meals. A training day is a day
   with a logged workout (decided in #80: Meals doesn't read training days from the plan)
 

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,11 +20,13 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,14 +44,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.theone.android.meals.foods.backend.DEFAULT_FOOD_AMOUNT
+import app.theone.android.meals.foods.backend.FoodBasis
 import app.theone.android.meals.foods.backend.FoodsViewModel
 import app.theone.android.meals.foods.backend.SavedFood
+import app.theone.android.meals.foods.backend.basisOf
 import app.theone.android.meals.foods.backend.formatAmount
 import app.theone.android.meals.foods.backend.matching
 import app.theone.android.meals.foods.backend.parsePortion
 import app.theone.android.meals.foods.backend.sameBarcode
+import app.theone.android.meals.frontend.DropdownChoice
 import app.theone.android.meals.frontend.EditorField
+import app.theone.android.meals.frontend.MealsDropdown
 import app.theone.android.meals.frontend.MealsSearchField
+import app.theone.android.meals.frontend.NewMeal
 import app.theone.android.meals.frontend.PickToggle
 import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.theme.MealsColors
@@ -59,15 +67,18 @@ import app.theone.android.ui.theme.WarmOnSurface
 import app.theone.android.ui.theme.WarmSecondaryText
 
 /**
- * The user's foods (#89), with Scan barcode, Add by hand and a word search on Open Food Facts. In the Add sheet a food is
- * picked with an amount: [amounts] holds the typed text by food id. With null (Meals -> Recipes -> Foods) a tap opens the food.
+ * The user's foods (#89), with a word search on Open Food Facts, Scan barcode, and Add as new when neither finds it. In the
+ * Add sheet a food is picked with an amount: [amounts] holds the typed text by food id, and Add as new also takes a whole meal
+ * ([onAddMeal]). With null (Meals -> Recipes -> Foods) a tap opens the food.
  */
 @Composable
 internal fun FoodsPane(
     viewModel: FoodsViewModel,
     modifier: Modifier = Modifier,
     amounts: Map<String, String>? = null,
-    onAmountsChange: (Map<String, String>) -> Unit = {}
+    onAmountsChange: (Map<String, String>) -> Unit = {},
+    addMealLabel: String = "",
+    onAddMeal: ((NewMeal) -> Unit)? = null
 ) {
     val foods by viewModel.foods.collectAsState()
     val state by viewModel.state.collectAsState()
@@ -103,24 +114,20 @@ internal fun FoodsPane(
             placeholder = "Search foods, e.g. rice",
             onSearch = ::search
         )
-        Row(
-            modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            PaneButton(Icons.Filled.QrCodeScanner, "Scan barcode", Modifier.weight(1f)) {
-                scanBarcode(context, viewModel::onBarcode, viewModel::onScannerFailed)
-            }
-            PaneButton(Icons.Filled.Add, "Add by hand", Modifier.weight(1f), viewModel::addByHand)
+        PaneButton(Icons.Filled.QrCodeScanner, "Scan barcode", Modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, end = 16.dp)) {
+            scanBarcode(context, viewModel::onBarcode, viewModel::onScannerFailed)
         }
-        LazyColumn(contentPadding = PaddingValues(bottom = 8.dp)) {
+        LazyColumn(modifier = Modifier.weight(1f, fill = false), contentPadding = PaddingValues(vertical = 4.dp)) {
             items(shown, key = { it.id }) { food ->
                 if (amounts == null) {
-                    FoodRow(food.name, foodLine(food, energy)) { viewModel.edit(food) }
+                    FoodRow(food.name, foodLine(food, energy), { FavouriteButton(food, viewModel::setFavourite) }) { viewModel.edit(food) }
                 } else {
                     PickableFood(
                         food = food,
                         amount = amounts[food.id],
                         onAmount = { text -> onAmountsChange(if (text == null) amounts - food.id else amounts + (food.id to text)) },
+                        onUnit = { viewModel.setUnit(food, it) },
+                        onFavourite = viewModel::setFavourite,
                         onEdit = { viewModel.edit(food) }
                     )
                 }
@@ -141,16 +148,20 @@ internal fun FoodsPane(
                     LinkButton("Search Open Food Facts for \"$query\"", ::search, Modifier.padding(horizontal = 24.dp))
                 }
                 query.isEmpty() && foods.isEmpty() -> item {
-                    PaneNote("No foods yet. Scan a barcode, search for a product, or add one from its label.")
+                    PaneNote("No foods yet. Scan a barcode, search for a product, or add it as new.")
                 }
             }
             if (query.isNotEmpty() && query == state.searchedFor && !state.loading && error == null) {
                 item { PaneNote(if (state.results.isEmpty()) "Open Food Facts has nothing for \"$query\"." else "From Open Food Facts") }
                 itemsIndexed(results) { index, result ->
                     if (index > 0) HorizontalDivider(color = WarmDivider)
-                    FoodRow(result.name, resultLine(result, energy)) { viewModel.openResult(result) }
+                    FoodRow(result.name, resultLine(result, energy), {}) { viewModel.openResult(result) }
                 }
             }
+        }
+        Row(modifier = Modifier.padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Can't find it?", fontSize = 14.sp, color = WarmSecondaryText)
+            LinkButton("Add as new", viewModel::addByHand, Modifier.padding(start = 8.dp))
         }
     }
 
@@ -162,7 +173,14 @@ internal fun FoodsPane(
                 amounts?.let { onAmountsChange(it - id) }
                 viewModel.delete(id)
             },
-            onDismiss = viewModel::closeForm
+            onDismiss = viewModel::closeForm,
+            addMealLabel = addMealLabel,
+            onAddMeal = onAddMeal?.let { add ->
+                { meal ->
+                    viewModel.closeForm()
+                    add(meal)
+                }
+            }
         )
     }
 }
@@ -185,7 +203,7 @@ private fun PaneButton(icon: ImageVector, label: String, modifier: Modifier, onC
 }
 
 @Composable
-private fun FoodRow(name: String, line: String, onClick: () -> Unit) {
+private fun FoodRow(name: String, line: String, action: @Composable () -> Unit, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -194,6 +212,7 @@ private fun FoodRow(name: String, line: String, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         FoodText(name, line, Modifier.weight(1f))
+        action()
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = WarmMutedIcon)
     }
 }
@@ -206,9 +225,31 @@ private fun FoodText(name: String, line: String, modifier: Modifier) {
     }
 }
 
-/** A food to pick; once picked it asks how much, and shows what that comes to. */
 @Composable
-private fun PickableFood(food: SavedFood, amount: String?, onAmount: (String?) -> Unit, onEdit: () -> Unit) {
+private fun FavouriteButton(food: SavedFood, onFavourite: (SavedFood, Boolean) -> Unit) {
+    IconButton(onClick = { onFavourite(food, !food.favourite) }) {
+        Icon(
+            if (food.favourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+            contentDescription = if (food.favourite) "Remove ${food.name} from favourites" else "Add ${food.name} to favourites",
+            tint = if (food.favourite) MealsColors.Accent else WarmMutedIcon,
+            modifier = Modifier.size(22.dp)
+        )
+    }
+}
+
+/**
+ * A food to pick; once picked it asks how much, and shows what that comes to. [onUnit] changes the saved food. Without [onEdit]
+ * (the Favourites tab) there is no Edit.
+ */
+@Composable
+internal fun PickableFood(
+    food: SavedFood,
+    amount: String?,
+    onAmount: (String?) -> Unit,
+    onUnit: (String) -> Unit,
+    onFavourite: (SavedFood, Boolean) -> Unit,
+    onEdit: (() -> Unit)? = null
+) {
     val energy = LocalUnits.current.energy
     val picked = amount != null
     Row(
@@ -220,37 +261,37 @@ private fun PickableFood(food: SavedFood, amount: String?, onAmount: (String?) -
                 onValueChange = { onAmount(if (picked) null else formatAmount(DEFAULT_FOOD_AMOUNT)) }
             )
             .padding(start = 24.dp, top = 10.dp, end = 16.dp, bottom = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         FoodText(food.name, foodLine(food, energy), Modifier.weight(1f))
+        FavouriteButton(food, onFavourite)
         PickToggle(picked)
     }
     if (amount != null) {
         val portion = parsePortion(amount)
         Column(modifier = Modifier.padding(start = 24.dp, end = 16.dp, bottom = 10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                EditorField(
-                    "Amount",
-                    amount,
-                    { onAmount(it) },
-                    Modifier.width(128.dp),
-                    decimal = true,
-                    suffix = food.unit,
-                    invalid = portion == null
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+                EditorField("Amount", amount, { onAmount(it) }, Modifier.width(96.dp), decimal = true, invalid = portion == null)
+                val sizes = listOf(FoodBasis.ONE, FoodBasis.HUNDRED, FoodBasis.PACK).filter { it.amount(food.packSize) != null }
+                MealsDropdown(
+                    text = basisOf(portion, food.packSize)?.label(food.unit) ?: "Other",
+                    choices = sizes.map { DropdownChoice(it.label(food.unit)) },
+                    onSelect = { index -> sizes[index].amount(food.packSize)?.let { onAmount(formatAmount(it)) } },
+                    onClickLabel = "Choose an amount",
+                    modifier = Modifier.weight(1f)
                 )
-                if (food.packSize > 0) {
-                    LinkButton("Whole pack", { onAmount(formatAmount(food.packSize)) }, Modifier.padding(start = 12.dp))
-                }
-                Box(modifier = Modifier.weight(1f))
-                LinkButton("Edit", onEdit)
+                UnitDropdown(food.unit, onUnit, Modifier.width(80.dp))
             }
-            Text(
-                portion?.let { foodValuesLine(food, it, energy) } ?: "Type how much, in ${food.unit}",
-                fontSize = 13.sp,
-                color = WarmOnSurface,
-                modifier = Modifier.padding(top = 6.dp)
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 40.dp)) {
+                Text(
+                    portion?.let { foodValuesLine(food, it, energy) } ?: "Type how much, in ${food.unit}",
+                    fontSize = 13.sp,
+                    color = WarmOnSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                onEdit?.let { LinkButton("Edit", it) }
+            }
         }
     }
 }

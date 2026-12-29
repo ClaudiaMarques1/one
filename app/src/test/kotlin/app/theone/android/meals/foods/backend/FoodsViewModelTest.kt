@@ -15,8 +15,8 @@ class FoodsViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val rice = FoodDraft(name = "Basmati rice", barcode = "5000358218312", kcal = 350, proteinG = 8.9, carbsG = 75.0, fatG = 1.1)
-    private val mine = SavedFood(id = "mine", name = "My rice", barcode = "0012345678905", kcal = 340)
+    private val rice = FoodDraft(name = "Basmati rice", barcode = "5000358218312", kcal = 350.0, proteinG = 8.9, carbsG = 75.0, fatG = 1.1)
+    private val mine = SavedFood(id = "mine", name = "My rice", barcode = "0012345678905", kcal = 340.0)
     private val foods = FakeFoodsRepository(mine)
     private val lookup = FakeFoodLookupRepository(listOf(rice))
 
@@ -89,10 +89,20 @@ class FoodsViewModelTest {
     }
 
     @Test
+    fun `a heart and a unit change are saved, nothing else`() = runTest {
+        val vm = viewModel()
+        vm.setFavourite(mine, true)
+        assertEquals(mine.copy(favourite = true), foods.stored.value.getValue("mine"))
+        vm.setUnit(mine, MILLILITRES)
+        assertEquals(mine.copy(unit = MILLILITRES), foods.stored.value.getValue("mine"))
+        assertNull(vm.state.value.arrived)
+    }
+
+    @Test
     fun `editing keeps the id, deleting removes it`() = runTest {
         val vm = viewModel()
-        vm.save(mine.toDraft().copy(kcal = 360))
-        assertEquals(360, foods.stored.value.getValue("mine").kcal)
+        vm.save(mine.toDraft().copy(kcal = 360.0))
+        assertEquals(360.0, foods.stored.value.getValue("mine").kcal, 0.0)
         vm.delete("mine")
         assertTrue(foods.stored.value.isEmpty())
     }
