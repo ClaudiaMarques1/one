@@ -38,8 +38,8 @@ through that PR.
    ```
 
 2. **Prepare it** with `/release` in Claude Code. It bumps the version, writes the notes, waits for your
-   approval, then pushes, creates the release ticket and opens the PR into `master`. Without Claude: run `scripts/release-prepare.sh`
-   and follow the steps it prints.
+   approval, then pushes, creates the release ticket and opens the PR into `master`. Without Claude:
+   run `scripts/release-prepare.sh` and follow the steps it prints.
 3. **Stabilise.** CI and the Release check run on the PR. Only fixes for this release go on the branch, through
    `fix/` PRs into `release/X.Y.Z`. New work keeps going to `develop`.
 4. **Merge** the PR with **Create a merge commit** - never squash or rebase, or `develop` and `master` diverge.
