@@ -4,7 +4,7 @@
 # Firestore models. DocumentSnapshot.toObject() and set()/add() map fields by reflection over the
 # no-arg constructor and getters/setters, so R8 must not rename or remove any of them - otherwise
 # saved data silently stops (de)serializing. Keep this list in sync with every class passed to
-# toObject()/set()/add() in a *Repository, including nested types and enums.
+# toObject()/set()/add() in a *Repository, including nested types and enums. KeepRulesTest checks it.
 -keep class app.theone.android.diary.journal.backend.DiaryEntry { *; }
 -keep class app.theone.android.diary.goals.backend.Goal { *; }
 -keep class app.theone.android.diary.goals.backend.Habit { *; }
@@ -16,6 +16,23 @@
 -keep class app.theone.android.workout.templates.backend.WorkoutTemplate { *; }
 -keep class app.theone.android.workout.templates.backend.TemplateExercise { *; }
 -keep class app.theone.android.workout.templates.backend.TemplateSet { *; }
+-keep class app.theone.android.diary.cycle.backend.PeriodLog { *; }
+-keep class app.theone.android.diary.measurements.backend.BodyCheckIn { *; }
+-keep class app.theone.android.meals.backend.PlannedMeal { *; }
+-keep class app.theone.android.meals.backend.MealDayChoice { *; }
+-keep class app.theone.android.meals.backend.FavouriteMeal { *; }
+-keep class app.theone.android.meals.backend.WaterLog { *; }
+-keep class app.theone.android.meals.backend.Recipe { *; }
+-keep class app.theone.android.meals.backend.RecipeIngredient { *; }
+-keep class app.theone.android.meals.backend.ShoppingState { *; }
+-keep class app.theone.android.meals.backend.ManualShoppingItem { *; }
+-keep class app.theone.android.meals.foods.backend.SavedFood { *; }
+-keep class app.theone.android.workout.cardio.backend.CardioSession { *; }
+-keep class app.theone.android.workout.planner.backend.TrainingRoutine { *; }
+-keep class app.theone.android.workout.planner.backend.WeekdaySlot { *; }
+-keep class app.theone.android.workout.planner.backend.DayOverride { *; }
+-keep enum app.theone.android.workout.planner.backend.PlanMode { *; }
+-keep enum app.theone.android.workout.planner.backend.ReminderOffset { *; }
 -keep class app.theone.android.dashboard.support.backend.SupportMessage { *; }
 -keep class app.theone.android.dashboard.support.backend.DeviceInfo { *; }
 
