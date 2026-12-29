@@ -116,4 +116,10 @@
     <string name="support_send_another">Send another</string>
     <string name="support_send_failed">Couldn\'t send. Check your connection and try again.</string>
     <string name="support_retry">Retry</string>
+
+    <!-- Sign-out with changes that haven't reached the server (#155) -->
+    <string name="sign_out_unsaved_title">Some changes aren\'t saved yet</string>
+    <string name="sign_out_unsaved_text">You\'re offline, or the connection is slow. If you sign out now, those changes will be lost.</string>
+    <string name="sign_out_anyway">Sign out anyway</string>
+    <string name="sign_out_stay">Stay signed in</string>
 </resources>

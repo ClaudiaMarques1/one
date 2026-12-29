@@ -256,6 +256,8 @@ Permissions declared in `app/src/main/AndroidManifest.xml`:
 - Firebase Authentication with **email/password** and **Google Sign-In** (via Credential Manager +
   `googleid`), handled by `backend/auth/GoogleAuthClient.kt`
 - Sign-in renders on a fixed black-and-white screen, independent of the rest of the app's theme
+- Signing out removes the user's data from the phone: the offline copy, reminders and personal settings. It asks first when
+  changes made offline aren't saved yet. Reminders come back after signing in again
 - Errors surface through `AuthViewModel`'s `_authError: MutableStateFlow<String?>`, wrapped in
   `runCatching { }.onFailure { }`
 
@@ -557,7 +559,7 @@ Cardio), Meals and Diary.
 
 | Area | Planned |
 | ---- | ------- |
-| Security | Clear a user's data from the phone on sign-out ([#155](https://github.com/ClaudiaMarques1/one/issues/155)), safer recipe links and sign-in messages ([#156](https://github.com/ClaudiaMarques1/one/issues/156)) |
+| Security | Safer recipe links and sign-in messages ([#156](https://github.com/ClaudiaMarques1/one/issues/156)) |
 | Workout | Reminders and Google Calendar for the training plan ([#101](https://github.com/ClaudiaMarques1/one/issues/101)), how long a routine lasts ([#95](https://github.com/ClaudiaMarques1/one/issues/95)), a Mobility tab ([#111](https://github.com/ClaudiaMarques1/one/issues/111)) |
 | Goals | Tick off today's habits ([#96](https://github.com/ClaudiaMarques1/one/issues/96)) |
 | App | More languages ([#97](https://github.com/ClaudiaMarques1/one/issues/97)), guest mode ([#98](https://github.com/ClaudiaMarques1/one/issues/98)), terms and conditions ([#103](https://github.com/ClaudiaMarques1/one/issues/103)) |
@@ -573,8 +575,8 @@ All open work is in the [issues](https://github.com/ClaudiaMarques1/one/issues).
 - ViewModels are tested against in-memory fake repositories; the Firestore implementations
   themselves (queries, the session+template transaction) aren't unit-tested.
 - The sign-in screen stays black-on-white in dark mode - neither design handover covers it.
-- Signing out leaves the user's offline data and habit reminders on the phone. This and the other open findings:
-  [`docs/security/README.md`](docs/security/README.md).
+- Settings are only stored on the phone, so signing out resets them (except theme, week start and units), also for the same user.
+- Open security findings: [`docs/security/README.md`](docs/security/README.md).
 - Habits can't be ticked off yet; Home shows them read-only.
 - CI has no device on pull requests: instrumented tests (`connectedAndroidTest`) and on-screen checks stay manual,
   on the emulator. The E2E flows can be started by hand on GitHub.

@@ -36,3 +36,5 @@
 
 **Reference:** `e2e/subflows/fresh-launch.yaml`, `e2e/flows/workout-happy.yaml`, `scripts/e2e.sh`,
 plan `.claude/plans/80-e2e-maestro-local.md`.
+- **"Pixel Launcher isn't responding"** can cover the app after many restarts, so a flow fails on a screen that did load. Look at
+  the screenshot, close the pop-up and re-run (#155).

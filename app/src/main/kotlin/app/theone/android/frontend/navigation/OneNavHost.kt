@@ -377,11 +377,15 @@ fun OneNavHost(authViewModel: AuthViewModel) {
                     }
                 }
                 composable(Destination.Account.route) {
+                    val signOutState by authViewModel.signOutState.collectAsState()
                     NeutralTheme {
                         AccountDetailsScreen(
                             profile = profile,
                             onBack = { navController.popBackStack() },
-                            onSignOut = authViewModel::signOut
+                            signOutState = signOutState,
+                            onSignOut = authViewModel::signOut,
+                            onSignOutAnyway = authViewModel::signOutAnyway,
+                            onStaySignedIn = authViewModel::staySignedIn
                         )
                     }
                 }
