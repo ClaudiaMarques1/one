@@ -22,11 +22,12 @@ tags:
     index: 0
 - inputText: "E2E goal"
 - hideKeyboard
-# The "Habit name" hint sits behind its field, so Maestro can't see it: tap the field left of the count.
+# The "Habit name" hint sits behind its field, so Maestro can't see it. The field is the lowest thing that starts
+# above and left of the count (index sorts top to bottom; 0 would be the goal name field).
 - tapOn:
     leftOf: "0 times"
-    below: "Goal name"
-    index: 0
+    above: "0 times"
+    index: -1
 - inputText: "E2E habit"
 - hideKeyboard
 - tapOn: "Save goal"
