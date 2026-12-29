@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -39,10 +40,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -60,7 +57,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -73,6 +69,10 @@ import app.theone.android.meals.backend.Recipe
 import app.theone.android.meals.backend.formatServings
 import app.theone.android.meals.backend.nextServings
 import app.theone.android.meals.backend.previousServings
+import app.theone.android.meals.foods.backend.FoodPortion
+import app.theone.android.meals.foods.backend.SavedFood
+import app.theone.android.meals.foods.backend.matching
+import app.theone.android.meals.foods.backend.parsePortion
 import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.MealsColors
@@ -87,11 +87,11 @@ import app.theone.android.ui.theme.WarmOnSurface
 import app.theone.android.ui.theme.WarmSecondaryText
 import app.theone.android.ui.theme.WarmSurface
 
-// 1c in the meals handoff: Favourites, Recipes (your owned recipes, #60) and New.
+// 1c in the meals handoff: Favourites, Recipes (your owned recipes, #60) and Foods, which took over the New tab in #89.
 
-private enum class AddTab(val label: String) { FAVOURITES("Favourites"), RECIPES("Recipes"), NEW("New") }
+private enum class AddTab(val label: String) { FAVOURITES("Favourites"), RECIPES("Recipes"), FOODS("Foods") }
 
-/** What the New tab hands back: a meal to add, and whether to save it as a favourite too. */
+/** A whole meal typed in Add as new: a meal to add, and whether to save it as a favourite too. */
 data class NewMeal(
     val name: String,
     val kcal: Int,
@@ -107,9 +107,12 @@ fun AddMealSheet(
     slot: MealSlot,
     favourites: List<FavouriteMeal>,
     recipes: List<Recipe>,
-    // Picked favourites, picked recipes and each picked recipe's servings (#88; missing = 1).
-    onAddPicks: (List<FavouriteMeal>, List<Recipe>, Map<String, Double>) -> Unit,
-    onAddNew: (NewMeal) -> Unit,
+    foods: List<SavedFood>,
+    // A favourite food to pick, with its amount.
+    foodRow: @Composable (food: SavedFood, amount: String?, onAmount: (String?) -> Unit) -> Unit,
+    foodsContent: @Composable (amounts: Map<String, String>, onAmountsChange: (Map<String, String>) -> Unit) -> Unit,
+    // Picked favourites, picked recipes with each one's servings (#88; missing = 1), and foods with their amount (#89).
+    onAddPicks: (List<FavouriteMeal>, List<Recipe>, Map<String, Double>, List<FoodPortion>) -> Unit,
     onDismiss: () -> Unit
 ) {
     var tab by rememberSaveable { mutableStateOf(AddTab.FAVOURITES) }
@@ -117,29 +120,20 @@ fun AddMealSheet(
     var picks by rememberSaveable { mutableStateOf(listOf<String>()) }
     var recipePicks by rememberSaveable { mutableStateOf(listOf<String>()) }
     var recipeServings by rememberSaveable { mutableStateOf(mapOf<String, Double>()) }
+    var foodAmounts by rememberSaveable { mutableStateOf(mapOf<String, String>()) }
     var query by rememberSaveable { mutableStateOf("") }
     var recipeQuery by rememberSaveable { mutableStateOf("") }
-    var name by rememberSaveable { mutableStateOf("") }
-    var kcal by rememberSaveable { mutableStateOf("") }
-    var protein by rememberSaveable { mutableStateOf("") }
-    var carbs by rememberSaveable { mutableStateOf("") }
-    var fat by rememberSaveable { mutableStateOf("") }
-    var saveToFavourites by rememberSaveable { mutableStateOf(true) }
-    val energy = LocalUnits.current.energy
 
-    val newMeal: NewMeal? = run {
-        val k = kcal.trim().takeIf { it.isNotEmpty() }?.let(::parseAmount)?.let(energy::toKcal)
-        val p = parseAmount(protein)
-        val c = parseAmount(carbs)
-        val f = parseAmount(fat)
-        if (name.isBlank() || k == null || p == null || c == null || f == null) null else NewMeal(name.trim(), k, p, c, f, saveToFavourites)
-    }
-    val newTab = tab == AddTab.NEW
-    val pickCount = picks.size + recipePicks.size
-    val enabled = if (newTab) newMeal != null else pickCount > 0
+    val pickedFoods = foods.filter { it.id in foodAmounts }
+    val portions = pickedFoods.mapNotNull { food -> parsePortion(foodAmounts[food.id].orEmpty())?.let { FoodPortion(food, it) } }
+    val pickCount = picks.size + recipePicks.size + pickedFoods.size
+    // A picked food without a readable amount has to be fixed first, not dropped.
+    val enabled = pickCount > 0 && portions.size == pickedFoods.size
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        // A long list makes the sheet full height: keep its title below the status bar.
+        modifier = Modifier.statusBarsPadding(),
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = WarmSurface,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
@@ -163,7 +157,13 @@ fun AddMealSheet(
                         query = query,
                         onQueryChange = { query = it },
                         picks = picks,
-                        onTogglePick = { id -> picks = if (id in picks) picks - id else picks + id }
+                        onTogglePick = { id -> picks = if (id in picks) picks - id else picks + id },
+                        foods = foods.filter { it.favourite },
+                        foodRow = { food ->
+                            foodRow(food, foodAmounts[food.id]) { text ->
+                                foodAmounts = if (text == null) foodAmounts - food.id else foodAmounts + (food.id to text)
+                            }
+                        }
                     )
                     AddTab.RECIPES -> RecipesTab(
                         recipes = recipes,
@@ -177,24 +177,13 @@ fun AddMealSheet(
                         servings = recipeServings,
                         onServingsChange = { id, value -> recipeServings = recipeServings + (id to value) }
                     )
-                    AddTab.NEW -> NewTab(
-                        name = name, onName = { name = it },
-                        kcal = kcal, onKcal = { kcal = it },
-                        protein = protein, onProtein = { protein = it },
-                        carbs = carbs, onCarbs = { carbs = it },
-                        fat = fat, onFat = { fat = it },
-                        saveToFavourites = saveToFavourites, onSaveToFavourites = { saveToFavourites = it }
-                    )
+                    AddTab.FOODS -> foodsContent(foodAmounts) { foodAmounts = it }
                 }
             }
             HorizontalDivider(color = WarmDivider)
             Button(
                 onClick = {
-                    if (newTab) {
-                        newMeal?.let(onAddNew)
-                    } else {
-                        onAddPicks(favourites.filter { it.id in picks }, recipes.filter { it.id in recipePicks }, recipeServings)
-                    }
+                    onAddPicks(favourites.filter { it.id in picks }, recipes.filter { it.id in recipePicks }, recipeServings, portions)
                 },
                 enabled = enabled,
                 modifier = Modifier
@@ -206,7 +195,7 @@ fun AddMealSheet(
                     disabledContentColor = WarmMutedIcon
                 )
             ) {
-                Text(addButtonLabel(slot.label, pickCount, newTab), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                Text(addButtonLabel(slot.label, pickCount), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -252,7 +241,9 @@ private fun FavouritesTab(
     query: String,
     onQueryChange: (String) -> Unit,
     picks: List<String>,
-    onTogglePick: (String) -> Unit
+    onTogglePick: (String) -> Unit,
+    foods: List<SavedFood>,
+    foodRow: @Composable (SavedFood) -> Unit
 ) {
     val energy = LocalUnits.current.energy
     PickList(
@@ -260,9 +251,11 @@ private fun FavouritesTab(
         query = query,
         onQueryChange = onQueryChange,
         placeholder = "Search favourites",
-        emptyNote = "No favourites yet. Add a meal on the New tab and keep \"Save to favourites\" on.",
+        emptyNote = "No favourites yet. On the Foods tab, tap a food's heart, or add a meal as new with \"Save to favourites\" on.",
         picks = picks,
-        onTogglePick = onTogglePick
+        onTogglePick = onTogglePick,
+        foods = foods,
+        foodRow = foodRow
     )
 }
 
@@ -309,14 +302,18 @@ private fun PickList(
     picks: List<String>,
     onTogglePick: (String) -> Unit,
     // Shown under a picked row (the Recipes tab's Servings stepper).
-    pickedExtra: @Composable (id: String) -> Unit = {}
+    pickedExtra: @Composable (id: String) -> Unit = {},
+    // Favourite foods, listed after the rows (#89).
+    foods: List<SavedFood> = emptyList(),
+    foodRow: @Composable (SavedFood) -> Unit = {}
 ) {
     val shown = rows.filter { query.isBlank() || it.name.contains(query.trim(), ignoreCase = true) }
+    val shownFoods = foods.matching(query)
     Column {
         MealsSearchField(query = query, onQueryChange = onQueryChange, placeholder = placeholder)
         when {
-            rows.isEmpty() -> EmptyNote(emptyNote)
-            shown.isEmpty() -> EmptyNote("Nothing matches \"${query.trim()}\".")
+            rows.isEmpty() && foods.isEmpty() -> EmptyNote(emptyNote)
+            shown.isEmpty() && shownFoods.isEmpty() -> EmptyNote("Nothing matches \"${query.trim()}\".")
             else -> LazyColumn(contentPadding = PaddingValues(bottom = 8.dp)) {
                 items(shown, key = { it.id }) { row ->
                     val picked = row.id in picks
@@ -336,13 +333,14 @@ private fun PickList(
                     }
                     if (picked) pickedExtra(row.id)
                 }
+                items(shownFoods, key = { "food-${it.id}" }) { foodRow(it) }
             }
         }
     }
 }
 
 @Composable
-private fun PickToggle(picked: Boolean) {
+internal fun PickToggle(picked: Boolean) {
     Box(
         modifier = Modifier
             .size(40.dp)
@@ -398,80 +396,6 @@ private fun EmptyNote(text: String) {
         fontSize = 14.sp,
         color = WarmSecondaryText,
         modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp)
-    )
-}
-
-@Composable
-private fun NewTab(
-    name: String,
-    onName: (String) -> Unit,
-    kcal: String,
-    onKcal: (String) -> Unit,
-    protein: String,
-    onProtein: (String) -> Unit,
-    carbs: String,
-    onCarbs: (String) -> Unit,
-    fat: String,
-    onFat: (String) -> Unit,
-    saveToFavourites: Boolean,
-    onSaveToFavourites: (Boolean) -> Unit
-) {
-    Column(
-        modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        MealField("Meal name", name, onName, Modifier.fillMaxWidth(), numeric = false)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            MealField("Calories", kcal, onKcal, Modifier.weight(1f), suffix = LocalUnits.current.energy.label)
-            MealField("Protein", protein, onProtein, Modifier.weight(1f), suffix = "g")
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            MealField("Carbs", carbs, onCarbs, Modifier.weight(1f), suffix = "g")
-            MealField("Fat", fat, onFat, Modifier.weight(1f), suffix = "g")
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .toggleable(value = saveToFavourites, role = Role.Switch, onValueChange = onSaveToFavourites)
-                .padding(vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("Save to favourites", fontSize = 15.sp, color = WarmOnSurface, modifier = Modifier.weight(1f))
-            Switch(
-                checked = saveToFavourites,
-                onCheckedChange = null,
-                colors = SwitchDefaults.colors(checkedTrackColor = MealsColors.Accent, checkedBorderColor = MealsColors.Accent)
-            )
-        }
-    }
-}
-
-@Composable
-private fun MealField(
-    label: String,
-    value: String,
-    onValueChange: (String) -> Unit,
-    modifier: Modifier,
-    numeric: Boolean = true,
-    suffix: String? = null
-) {
-    val invalid = numeric && value.isNotBlank() && parseAmount(value) == null
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(label) },
-        suffix = suffix?.let { { Text(it) } },
-        singleLine = true,
-        isError = invalid,
-        keyboardOptions = if (numeric) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default,
-        shape = RoundedCornerShape(12.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            unfocusedBorderColor = WarmButtonOutline,
-            focusedBorderColor = MealsColors.Accent,
-            focusedLabelColor = MealsColors.Accent,
-            cursorColor = MealsColors.Accent
-        ),
-        modifier = modifier
     )
 }
 

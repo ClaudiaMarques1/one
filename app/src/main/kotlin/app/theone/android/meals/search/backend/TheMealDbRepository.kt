@@ -1,11 +1,10 @@
 package app.theone.android.meals.search.backend
 
+import app.theone.android.meals.backend.MealsHttp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
 import java.net.URLEncoder
 
 /**
@@ -18,20 +17,7 @@ class TheMealDbRepository(private val baseUrl: String = BASE_URL) : RecipeSearch
         parseMeals(get("$baseUrl/search.php?s=${URLEncoder.encode(query.trim(), "UTF-8")}"))
     }
 
-    private fun get(url: String): String {
-        val connection = URL(url).openConnection() as HttpURLConnection
-        try {
-            connection.connectTimeout = TIMEOUT_MS
-            connection.readTimeout = TIMEOUT_MS
-            connection.setRequestProperty("User-Agent", USER_AGENT)
-            connection.setRequestProperty("Accept", "application/json")
-            val code = connection.responseCode
-            if (code != HttpURLConnection.HTTP_OK) throw IOException("TheMealDB answered $code")
-            return connection.inputStream.bufferedReader().use { it.readText() }
-        } finally {
-            connection.disconnect()
-        }
-    }
+    private fun get(url: String): String = MealsHttp.get(url) ?: throw IOException("TheMealDB answered 404")
 
     /** `{"meals": [...]}`, or `{"meals": null}` when nothing matches. Ingredients are strIngredient1..20 + strMeasure1..20. */
     private fun parseMeals(body: String): List<RecipeIdea> {
@@ -57,8 +43,6 @@ class TheMealDbRepository(private val baseUrl: String = BASE_URL) : RecipeSearch
 
     private companion object {
         const val BASE_URL = "https://www.themealdb.com/api/json/v1/1"
-        const val USER_AGENT = "One/1.0 (+https://github.com/ClaudiaMarques1/one)"
-        const val TIMEOUT_MS = 10_000
         const val MAX_INGREDIENTS = 20
     }
 }

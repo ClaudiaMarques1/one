@@ -13,7 +13,7 @@ tags:
 # The big number and its caption are one text node: "2,300  kcal left today".
 - assertVisible: '2,300\s+kcal left today'
 - tapOn: "Plan breakfast"
-- tapOn: "New"
+- runFlow: ../subflows/new-whole-meal.yaml
 - tapOn: "Meal name"
 - inputText: "E2E kcal only"
 - tapOn: "Calories"

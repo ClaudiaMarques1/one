@@ -10,7 +10,9 @@ data class RecipeIngredient(
     val name: String = "",
     val qty: Double = 0.0,
     val unit: String = "",
-    val aisle: String = OTHER_AISLE
+    val aisle: String = OTHER_AISLE,
+    /** The saved food this is (#89), used for the estimate; blank = none chosen. */
+    val foodId: String = ""
 )
 
 /**

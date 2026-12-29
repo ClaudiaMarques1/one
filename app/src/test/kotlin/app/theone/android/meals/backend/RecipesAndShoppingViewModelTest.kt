@@ -1,5 +1,7 @@
 package app.theone.android.meals.backend
 
+import app.theone.android.meals.foods.backend.FoodPortion
+import app.theone.android.meals.foods.backend.SavedFood
 import app.theone.android.settings.backend.FakeSettingsRepository
 import app.theone.android.settings.backend.WeekStart
 import app.theone.android.testing.MainDispatcherRule
@@ -124,5 +126,9 @@ class RecipesAndShoppingViewModelTest {
         assertEquals(1.5, meal.servings, 0.0)
         assertEquals(780, meal.kcal)
         assertEquals(780, viewModel.day.value.planned.kcal)
+
+        val rice = SavedFood(id = "rice", name = "Rice", kcal = 350.0)
+        viewModel.addPicks(MealSlot.DINNER, emptyList(), emptyList(), foods = listOf(FoodPortion(rice, 150.0)))
+        assertEquals(780 + 525, viewModel.day.value.planned.kcal)
     }
 }

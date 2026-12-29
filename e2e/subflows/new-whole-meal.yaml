@@ -1,0 +1,8 @@
+# From an open Add sheet: Foods -> Add as new -> Values for: Whole meal. The form then has "Meal name",
+# "Calories", ... and "Add to <slot>" at the top.
+appId: app.theone.android
+---
+- tapOn: "Foods"
+- tapOn: "Add as new"
+- tapOn: "100 g"
+- tapOn: "Whole meal"

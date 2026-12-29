@@ -63,6 +63,7 @@
     <string name="guide_recipes_step_2">Tap Save. Your recipes are listed under Owned.</string>
     <string name="guide_recipes_step_3">Tap a recipe to see it per portion. Use its menu to edit or delete it.</string>
     <string name="guide_recipes_step_4">To eat one, tap a meal slot in Food Diary and pick it from the Recipes tab.</string>
+    <string name="guide_recipes_step_5">Save single foods under Foods: scan a barcode, search, or type in the label. Recipes suggest them as ingredients.</string>
 
     <string name="guide_diary_title">Diary</string>
     <string name="guide_diary_short">Daily journal</string>

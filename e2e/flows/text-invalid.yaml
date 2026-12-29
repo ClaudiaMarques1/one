@@ -13,7 +13,7 @@ tags:
     text: "Meals"
     index: -1
 - tapOn: "Plan breakfast"
-- tapOn: "New"
+- runFlow: ../subflows/new-whole-meal.yaml
 - tapOn: "Meal name"
 - inputText: "E2E !@#$%^&*()_+<>?"
 - tapOn: "Calories"
@@ -24,7 +24,7 @@ tags:
 # The name as typed, regex-escaped (assertVisible matches a regex).
 - assertVisible: 'E2E !@#\$%\^&\*\(\)_\+<>\?'
 - tapOn: "Plan lunch"
-- tapOn: "New"
+- runFlow: ../subflows/new-whole-meal.yaml
 - tapOn: "Meal name"
 - inputText: "E2E 💪 ação"
 - tapOn: "Calories"
@@ -34,7 +34,7 @@ tags:
     index: -1
 - assertVisible: "E2E 💪 ação"
 - tapOn: "Plan snacks"
-- tapOn: "New"
+- runFlow: ../subflows/new-whole-meal.yaml
 - tapOn: "Meal name"
 - inputText: ${output.long}
 - tapOn: "Calories"

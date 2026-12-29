@@ -3,7 +3,7 @@
 **Project:** One (All-in-One Android Fitness, Nutrition, Diary & Calendar App)  
 **Target Platform:** Android (Kotlin / Android Studio)  
 **Current Backend:** Firebase Firestore  
-**Status:** Backlog / Future Implementation
+**Status:** Phase 1 built in #89 (own foods, word search, barcode), without Retrofit or debounce: plan `.claude/plans/89-foods-and-barcode.md`. The shared `foods` collection is still an idea.
 **Origin:** notes from a design conversation (2026-11-22), not yet decided. Board idea: "Meals: food lookup with calories and macros". Conflicts with repo rules (Retrofit, Room, a shared `foods` collection, ODbL licence) are listed on that card.
 
 ---

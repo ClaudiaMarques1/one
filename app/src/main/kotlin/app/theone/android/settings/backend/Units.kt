@@ -63,7 +63,12 @@ enum class EnergyUnit(val label: String, private val perKcal: Double) {
 
     fun fromKcal(kcal: Int): Int = (kcal * perKcal).roundToInt()
 
+    /** Unrounded, for small amounts of food. */
+    fun fromKcal(kcal: Double): Double = kcal * perKcal
+
     fun toKcal(value: Int): Int = (value / perKcal).roundToInt()
+
+    fun toKcal(value: Double): Double = value / perKcal
 }
 
 /** For body measurements (#90). */
