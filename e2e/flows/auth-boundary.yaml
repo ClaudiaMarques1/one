@@ -2,6 +2,7 @@
 appId: app.theone.android
 name: auth-boundary
 tags:
+  - auth
   - boundary
 ---
 - runFlow: ../subflows/fresh-launch.yaml

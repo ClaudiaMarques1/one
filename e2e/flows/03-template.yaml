@@ -2,6 +2,8 @@
 appId: app.theone.android
 name: 03-template
 tags:
+  - workout
+  - calendar
   - happy
 ---
 - launchApp:

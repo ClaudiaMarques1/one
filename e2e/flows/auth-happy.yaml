@@ -2,6 +2,7 @@
 appId: app.theone.android
 name: auth-happy
 tags:
+  - auth
   - happy
 ---
 - runFlow: ../subflows/sign-up.yaml

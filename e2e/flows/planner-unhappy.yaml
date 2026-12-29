@@ -2,6 +2,7 @@
 appId: app.theone.android
 name: planner-unhappy
 tags:
+  - calendar
   - unhappy
 ---
 - runFlow: ../subflows/sign-up.yaml

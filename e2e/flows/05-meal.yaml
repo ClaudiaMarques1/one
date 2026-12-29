@@ -2,11 +2,10 @@
 appId: app.theone.android
 name: 05-meal
 tags:
+  - meals
   - happy
 ---
-- launchApp:
-    arguments:
-      e2e: "true"
+- runFlow: ../subflows/sign-up.yaml
 - tapOn:
     text: "Meals"
     index: -1

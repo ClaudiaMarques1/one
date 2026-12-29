@@ -5,6 +5,7 @@
 appId: app.theone.android
 name: planner-edge
 tags:
+  - calendar
   - edge
 ---
 - runFlow: ../subflows/sign-up.yaml

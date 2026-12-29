@@ -4,6 +4,7 @@
 appId: app.theone.android
 name: meals-edge
 tags:
+  - meals
   - edge
 ---
 - runFlow: ../subflows/sign-up.yaml

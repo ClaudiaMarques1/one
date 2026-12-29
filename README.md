@@ -180,8 +180,11 @@ scripts/e2e.sh                   # end-to-end flows (see below)
 local **Firebase Emulator Suite** (Auth + Firestore, project `demo-one`) - no real Firebase data, no secrets.
 
 ```bash
-scripts/e2e.sh --include-tags happy     # quick smoke run (~3 min); tags: happy, unhappy, boundary, edge, invalid
-scripts/e2e.sh                          # every flow (~25 min) - for E2E changes, not every change
+scripts/e2e.sh --smoke                  # quick check after every change: one real action per section
+scripts/e2e.sh --changed                # smoke + the sections this branch changed (--plan: only print them)
+scripts/e2e.sh --section meals,diary    # auth, dashboard, calendar, workout, meals, diary
+scripts/e2e.sh --include-tags happy     # by kind: happy, unhappy, boundary, edge, invalid
+scripts/e2e.sh                          # every flow (~25 min) - on request only
 scripts/e2e.sh e2e/flows/05-meal.yaml   # one flow
 ```
 
