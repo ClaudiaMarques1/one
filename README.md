@@ -199,7 +199,8 @@ what it started, and writes a pass/fail page to `build/e2e/report.html`. Failure
 Needs a booted emulator (`scripts/emulator.sh`), the **Firebase CLI** (`npm install -g firebase-tools`) and
 the **Maestro CLI** (unzip a release from github.com/mobile-dev-inc/maestro to `~/maestro`). Both run on
 Android Studio's JDK, which the script picks up. Close Maestro Studio first - only one Maestro can drive a
-device. Google Sign-In isn't covered (it can't run against the emulator).
+device. To run them on GitHub instead: Actions tab -> **E2E** -> **Run workflow** (`smoke`, `all` or sections); the report
+is attached to the run. Google Sign-In isn't covered (it can't run against the emulator).
 
 The app only talks to the emulators when a **debug** build is launched with the `e2e=true` extra (Maestro
 does this); a normal launch, and every release build, uses the real project.
