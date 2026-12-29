@@ -12,6 +12,7 @@ meals/ settings/ workout/`); a component's parts are nested folders (`diary/jour
   `dao/` their implementations (Firestore, DataStore, web, assets), `dto/` the stored models. Imports nothing outside `database/`.
 - `frontend/<component>/`: what is displayed. `frontend/shared/` has shared UI and `theme/`, `frontend/navigation/` the NavHost.
 - Helpers used across components go in `backend/utils/` or `frontend/utils/`; a component gets its own `utils/` or `libs/` when needed.
+- A large screen keeps its state in the screen file and its cards, sheets and rows in `components/` (`frontend/calendar/components/`).
 - Only `notifications/` (WorkManager persists the worker class name) and `MainActivity` stay outside. Tests mirror the paths.
 
 - **New screens**: three-step registration, always together — `Destination.kt` (add a `data

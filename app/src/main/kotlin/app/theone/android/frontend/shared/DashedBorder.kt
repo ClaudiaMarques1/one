@@ -14,8 +14,6 @@ import androidx.compose.ui.unit.dp
 /**
  * Dashed rounded-rect outline ([width], default 1dp) ([dash] 8dp, [gap] 6dp by default - shorter for small
  * shapes like a calendar cell or a legend swatch). Pass a large [cornerRadius] for a pill.
- * calendar/CalendarScreen.kt still has its own private copy - switch it over when that
- * file's ktlint baseline entries are cleaned up.
  */
 fun Modifier.dashedBorder(color: Color, cornerRadius: Dp, width: Dp = 1.dp, dash: Dp = 8.dp, gap: Dp = 6.dp): Modifier =
     this
