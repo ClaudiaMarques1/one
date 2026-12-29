@@ -63,7 +63,7 @@ rules.
 
 ## Git Flow
 
-- `develop` is the default branch; PRs target `develop`. `master` is the other long-lived branch.
+- `develop` is the default branch; PRs target it. `master` only takes release PRs (`docs/releases/README.md`).
 - Branches: issue work uses `feature/<user>/<issue>-<kebab>` (e.g. `feature/cmarques/25-ci-unit-tests`);
   other work `feat|fix|chore|docs|test/<kebab-description>`.
 - Conventional Commits. **No `Co-Authored-By:` trailers** on this repo — this overrides any
