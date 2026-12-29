@@ -101,7 +101,7 @@ In Claude Code, `/security-review` and `/pen-test` do the same thing:
    delete someone's data. Every attack must be refused.
 3. **Check the app** on an Android emulator: what is left after signing out, what the sign-in messages give away, and what
    ends up in the device log.
-4. **Write a report** to [`documents/`](../../documents/README.md). A check that couldn't run is listed as "not tested".
+4. **Write the reports** in [`docs/security/`](../security/README.md). A check that couldn't run is listed as "not tested".
 
 It asks before fixing anything.
 

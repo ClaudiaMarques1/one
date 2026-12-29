@@ -171,6 +171,7 @@ scripts/e2e.sh                   # end-to-end flows (see below)
 ```
 
 Which kind of test to write, and how to write a screen test: [`docs/testing/README.md`](docs/testing/README.md).
+Security reviews and pen test reports: [`docs/security/README.md`](docs/security/README.md).
 
 ### End-to-end tests (E2E)
 

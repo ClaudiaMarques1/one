@@ -1,11 +1,11 @@
 ---
 name: security-review
-description: Security review and pen test of this app in one go - reads the code for security problems, attacks the backend on the local Firebase emulators, and writes one report to documents/. Use when the user asks for a security review, a security check or a pen test, e.g. "/security-review" or "/pen-test".
+description: Security review and pen test of this app in one go - reads the code for security problems, attacks the backend on the local Firebase emulators, and writes two reports to docs/security/. Use when the user asks for a security review, a security check or a pen test, e.g. "/security-review" or "/pen-test".
 ---
 
 # Security review and pen test
 
-Always both parts, in one report. Replaces Claude Code's built-in `/security-review` in this repo (#149), so part 1 covers the
+Always both parts, with a report for each. Replaces Claude Code's built-in `/security-review` in this repo (#149), so part 1 covers the
 general checks too. Changes nothing in the app: findings first, fixes only once approved.
 
 ## Limits
@@ -53,33 +53,21 @@ A check that did not run is never a pass.
 
 ## Report
 
-Write `documents/YYYY-MM-DD-security-report.md` (add `-2`, `-3` if it exists; never overwrite one). No tokens, passwords, real
-emails or real user data in it. Add a row to the table in `documents/README.md`. Use this shape:
+Write two files in `docs/security/`, linked to each other: `YYYY-MM-DD-security-report.md` (findings) and
+`YYYY-MM-DD-pen-test-report.md` (attacks and results). Add `-2`, `-3` if they exist; never overwrite one. No tokens, passwords,
+real emails or real user data, also not in screenshots (`docs/security/images/`).
 
-```markdown
-# Security report - YYYY-MM-DD
+Copy the layout of the 2026-12-29 pair:
 
-Branch and commit, scope (branch changes or whole app), and what could not be tested.
+- **Security report:** result in a note, count per severity, scope and commit, a summary table, then per finding: what happens,
+  how it could be abused, the fix, the `file:line` (linked at a fixed commit), and whether it was confirmed by running it. End
+  with "Worth knowing" (accepted risks, the "Known" section of security.md) and what was checked and fine.
+- **Pen test report:** passed / failed counts, where it ran, a row per attack and app check, and a "Not tested" list with reasons.
 
-## Result
-One or two sentences, then a count per severity.
+Then update `docs/security/README.md`: the latest result, a row under Reports, and the open findings with their tickets.
 
-## Findings
-### 1. <title> - Critical / High / Medium / Low
-- **Found by:** review / pen test, and whether it was confirmed by running it
-- **Where:** `file:line`
-- **How it could be abused:**
-- **Suggested fix:**
-
-## Pen test results
-| Check | Result (pass / FAIL / not tested) | Note |
-
-## Worth knowing
-Accepted risks and small remarks, including the "Known" section of security.md.
-```
-
-Then give the user the path, the result and the findings, worst first, and **stop**. On approval, fix them on a branch,
-re-run the part that found them, and add the outcome to the report.
+Then give the user the paths, the result and the findings, worst first, and **stop**. On approval, fix them on a branch,
+re-run the part that found them, and add the outcome to the reports.
 
 ## What NOT to do
 
