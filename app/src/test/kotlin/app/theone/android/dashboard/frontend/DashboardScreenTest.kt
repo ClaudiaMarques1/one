@@ -31,12 +31,15 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.time.LocalDate
 
 /** Home on its own (#146): the water glasses, and the calories left in the chosen unit. */
 @RunWith(RobolectricTestRunner::class)
 class DashboardScreenTest {
     @get:Rule
     val compose = createComposeRule()
+
+    private val today = LocalDate.of(2026, 11, 19)
 
     private fun openHome(units: Units = Units()) {
         val settings = FakeSettingsRepository()
@@ -46,6 +49,7 @@ class DashboardScreenTest {
             settingsRepository = settings,
             repository = FakeMealsRepository(),
             strengthRepository = strength,
+            today = today,
             cardioRepository = cardio
         )
         val planViewModel = TrainingPlanViewModel(
@@ -53,6 +57,7 @@ class DashboardScreenTest {
             repository = FakeTrainingPlanRepository(),
             templateRepository = FakeWorkoutTemplateRepository(),
             strengthRepository = strength,
+            today = today,
             cardioRepository = cardio
         )
         val strengthViewModel = StrengthViewModel(strength)

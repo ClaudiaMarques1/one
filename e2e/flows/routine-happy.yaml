@@ -1,4 +1,5 @@
-# Calendar -> set up a rotating split on every day -> Save plan -> the week card shows planned days.
+# Calendar -> set up a rotating split on every day -> Save plan -> the week card shows planned days. Then a change to
+# one day: skip today and undo it. The only flow that saves and removes a day change for real (#146).
 appId: app.theone.android
 name: routine-happy
 tags:
@@ -24,3 +25,13 @@ tags:
 - tapOn: "Save plan"
 - assertNotVisible: "Save plan"
 - assertVisible: ".*more planned.*"
+# Every day trains, so today always has a workout to skip.
+- evalScript: ${output.today = '' + new Date().getDate()}
+- tapOn: ${output.today}
+- scrollUntilVisible:
+    element: "Skip this day"
+- tapOn: "Skip this day"
+- assertVisible: "Skipped E2E push.*"
+- tapOn: "Undo"
+- assertVisible: "Skip this day"
+- assertNotVisible: "Skipped E2E push.*"

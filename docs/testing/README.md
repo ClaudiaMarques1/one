@@ -37,6 +37,8 @@ Copy the shape of
 2. Build the ViewModels with fake repositories, already holding the data the test needs.
 3. Pass **every** ViewModel the screen takes. One left out falls back to the real one, which uses Firebase.
 4. Use a fixed date, such as `LocalDate.of(2026, 11, 19)`, so the test gives the same result every day.
+   The Workout and Diary screens read today's date themselves, so their tests use the real one and could fail if they
+   run across midnight.
 5. Find things by the text on screen, act, then check the screen and what the fake repository stored.
 
 Two things that can catch you out: a running rest timer never lets the screen settle, so give test exercises
@@ -93,7 +95,7 @@ Each section has a screen test, and keeps one flow that saves for real what the 
 | ------- | ----------- | -------------------------- |
 | Meals | `MealsScreenTest` | `foods-happy`: saves an own food |
 | Workout | `WorkoutScreenTest` | `workout-happy`: saves a finished workout |
-| Calendar and planner | `CalendarScreenTest` | `routine-happy`: saves a training plan |
+| Calendar and planner | `CalendarScreenTest` | `routine-happy`: saves a training plan and a change to one day |
 | Diary | `DiaryScreenTest` | `diary-happy`: saves a goal and a body check-in |
 | Home | `DashboardScreenTest` | `smoke`: saves a glass of water |
 | Settings | `SettingsScreenTest` | `settings-happy`: a setting is stored on the device and reaches the other screens |

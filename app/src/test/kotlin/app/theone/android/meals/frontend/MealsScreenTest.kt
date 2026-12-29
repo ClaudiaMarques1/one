@@ -124,6 +124,19 @@ class MealsScreenTest {
     }
 
     @Test
+    fun `a meal with 0 calories can be added`() {
+        val meals = openMeals()
+        openNewMealForm()
+
+        field("Meal name").performTextInput("Water")
+        field("Calories").performTextInput("0")
+        addButton().performClick()
+
+        compose.onNodeWithText("Water").assertIsDisplayed()
+        assertEquals(0, meals.storedMeals.single().kcal)
+    }
+
+    @Test
     fun `a bad amount keeps Add disabled until it is fixed`() {
         openMeals()
         openNewMealForm()
