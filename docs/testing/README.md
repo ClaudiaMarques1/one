@@ -30,7 +30,7 @@ It uses the real screen and the real ViewModels. Only the repositories are repla
 ## Writing a screen test
 
 Copy the shape of
-[`MealsScreenTest.kt`](../../app/src/test/kotlin/app/theone/android/meals/frontend/MealsScreenTest.kt):
+[`MealsScreenTest.kt`](../../app/src/test/kotlin/app/theone/android/frontend/meals/MealsScreenTest.kt):
 
 1. Annotate the class with `@RunWith(RobolectricTestRunner::class)` and add
    `@get:Rule val compose = createComposeRule()`.

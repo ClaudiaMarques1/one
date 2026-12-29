@@ -15,7 +15,7 @@
     <!-- dashboard/DashboardScreen.kt -->
     <string name="dashboard_open_profile">Open profile</string>
 
-    <!-- ui/SectionGuides.kt - section guides (ⓘ sheets + Support, #102). Draft copy from
+    <!-- frontend/shared/SectionGuides.kt - section guides (ⓘ sheets + Support, #102). Draft copy from
          design_handoff_section_guides, corrected to match the app (2026-12-15). -->
     <string name="guide_got_it">Got it</string>
     <string name="guide_info_description">How %1$s works</string>

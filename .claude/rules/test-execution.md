@@ -30,7 +30,7 @@ Every `.kt` / `.kts` change also needs `./gradlew lint` (runs ktlint against the
 Sections: auth, dashboard (with Settings), calendar (with the planner), workout, meals, diary. Each is a tag in `e2e/flows/*.yaml`;
 `scripts/lib/e2e-sections.sh` maps folders to them - a new feature package needs a line there, a new flow a section tag.
 Every flow signs up its own account and makes its own data (no order, no seed data). Repeated input checks belong in unit tests.
-Shared code (`ui/`, `navigation/`, `backend/database/FirebaseModule.kt`, `notifications/`) maps to no section: the smoke test covers it; add `--section` for a
+Shared code (`frontend/shared/`, `frontend/navigation/`, both `utils/`, `FirebaseModule.kt`, `notifications/`) maps to no section: the smoke test covers it; add `--section` for a
 section it clearly affects. After a fix, re-run only the failing flow (`scripts/e2e.sh e2e/flows/<flow>.yaml`).
 A changed on-screen text breaks the flows that tap it: update the flow in the same change.
 A flow that fails because the **app** is wrong is a finding for the user, not a test to rewrite.
@@ -87,7 +87,7 @@ In Review `fdb1b977`, Done `e4964fb5`. Item id: `gh project item-list 1 --owner 
 
 Each repository is an interface with a `Firestore*` implementation; ViewModel tests pass an in-memory
 `Fake*Repository` (test source set, next to the test) plus `testing/MainDispatcherRule`. Reference:
-`workout/sessions/backend/StrengthViewModelTest.kt` + `FakeStrengthRepository.kt`. The `Firestore*`
+`backend/workout/sessions/StrengthViewModelTest.kt` + `FakeStrengthRepository.kt`. The `Firestore*`
 classes themselves (queries, the transaction) stay untested - don't add a mocking library for them
 without asking (see `architecture.md` Deliberate Non-Goals).
 
@@ -98,7 +98,7 @@ Use the first one that can prove it, and don't repeat it in the next:
 1. **Unit test** - rules, limits, labels, ViewModel state.
 2. **Screen test** - what a screen shows and what its buttons do. Loads the real screen over the `Fake*Repository`
    classes on the JVM (Robolectric), already holding the data it needs: no sign-in, no navigation. Runs with
-   `./gradlew test`. Reference: `meals/frontend/MealsScreenTest.kt`; defaults in `app/src/test/resources/robolectric.properties`.
+   `./gradlew test`. Reference: `frontend/meals/MealsScreenTest.kt`; defaults in `app/src/test/resources/robolectric.properties`.
 3. **E2E flow** - only what needs the whole app and Firebase: auth, and a real save per section.
 
 **Why:** most E2E flows spent their time signing up and tapping through menus to check one screen (adding a meal: 58 s; the

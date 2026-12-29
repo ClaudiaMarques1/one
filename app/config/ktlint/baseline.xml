@@ -8,7 +8,7 @@
     <file name="src/main/kotlin/app/theone/android/MainActivity.kt">
         <error line="16" column="1" source="standard:no-empty-first-line-in-class-body" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/auth/backend/AuthViewModel.kt">
+    <file name="src/main/kotlin/app/theone/android/backend/auth/AuthViewModel.kt">
         <error line="20" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="23" column="49" source="standard:multiline-expression-wrapping" />
         <error line="30" column="55" source="standard:trailing-comma-on-call-site" />
@@ -19,7 +19,7 @@
         <error line="53" column="40" source="standard:function-signature" />
         <error line="53" column="56" source="standard:function-signature" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/auth/backend/GoogleAuthClient.kt">
+    <file name="src/main/kotlin/app/theone/android/backend/auth/GoogleAuthClient.kt">
         <error line="15" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="18" column="66" source="standard:multiline-expression-wrapping" />
         <error line="18" column="66" source="standard:function-signature" />
@@ -27,7 +27,7 @@
         <error line="24" column="23" source="standard:multiline-expression-wrapping" />
         <error line="31" column="91" source="standard:trailing-comma-on-call-site" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/auth/frontend/SignInScreen.kt">
+    <file name="src/main/kotlin/app/theone/android/frontend/auth/SignInScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="41" column="5" source="standard:function-naming" />
         <error line="58" column="35" source="standard:multiline-if-else" />
@@ -56,7 +56,7 @@
         <error line="189" column="13" source="standard:function-naming" />
         <error line="200" column="31" source="standard:trailing-comma-on-call-site" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/calendar/frontend/CalendarScreen.kt">
+    <file name="src/main/kotlin/app/theone/android/frontend/calendar/CalendarScreen.kt">
         <error line="51" column="5" source="standard:function-naming" />
         <error line="78" column="10" source="standard:trailing-comma-on-call-site" />
         <error line="83" column="13" source="standard:function-naming" />
@@ -85,13 +85,13 @@
         <error line="214" column="85" source="standard:trailing-comma-on-call-site" />
         <error line="222" column="29" source="standard:trailing-comma-on-call-site" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/calendar/backend/CalendarViewModel.kt">
+    <file name="src/main/kotlin/app/theone/android/backend/calendar/CalendarViewModel.kt">
         <error line="18" column="69" source="standard:trailing-comma-on-declaration-site" />
         <error line="20" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="24" column="69" source="standard:multiline-expression-wrapping" />
         <error line="26" column="41" source="standard:trailing-comma-on-call-site" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/dashboard/frontend/DashboardScreen.kt">
+    <file name="src/main/kotlin/app/theone/android/frontend/dashboard/DashboardScreen.kt">
         <error line="41" column="5" source="standard:function-naming" />
         <error line="41" column="21" source="standard:function-signature" />
         <error line="41" column="44" source="standard:function-signature" />
@@ -119,7 +119,7 @@
         <error line="12" column="22" source="standard:multiline-expression-wrapping" />
         <error line="21" column="33" source="standard:trailing-comma-on-call-site" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/diary/journal/frontend/DiaryEntryComposer.kt">
+    <file name="src/main/kotlin/app/theone/android/frontend/diary/journal/DiaryEntryComposer.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="47" column="27" source="standard:multiline-expression-wrapping" />
         <error line="56" column="61" source="standard:trailing-comma-on-call-site" />
@@ -161,7 +161,7 @@
         <error line="24" column="28" source="standard:multiline-expression-wrapping" />
         <error line="32" column="31" source="standard:multiline-expression-wrapping" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/diary/frontend/DiaryScreen.kt">
+    <file name="src/main/kotlin/app/theone/android/frontend/diary/DiaryScreen.kt">
         <error line="47" column="5" source="standard:function-naming" />
         <error line="47" column="17" source="standard:function-signature" />
         <error line="47" column="58" source="standard:function-signature" />
@@ -207,7 +207,7 @@
         <error line="318" column="18" source="standard:trailing-comma-on-call-site" />
         <error line="322" column="30" source="standard:trailing-comma-on-call-site" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/diary/journal/backend/DiaryViewModel.kt">
+    <file name="src/main/kotlin/app/theone/android/backend/diary/journal/DiaryViewModel.kt">
         <error line="16" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="26" column="48" source="standard:multiline-expression-wrapping" />
         <error line="39" column="27" source="standard:trailing-comma-on-declaration-site" />
@@ -227,7 +227,7 @@
         <error line="26" column="28" source="standard:multiline-expression-wrapping" />
         <error line="34" column="29" source="standard:multiline-expression-wrapping" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/diary/goals/backend/GoalViewModel.kt">
+    <file name="src/main/kotlin/app/theone/android/backend/diary/goals/GoalViewModel.kt">
         <error line="22" column="62" source="standard:trailing-comma-on-declaration-site" />
         <error line="24" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="28" column="40" source="standard:multiline-expression-wrapping" />
@@ -239,7 +239,7 @@
         <error line="58" column="77" source="standard:function-signature" />
         <error line="59" column="30" source="standard:multiline-expression-wrapping" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/diary/goals/frontend/GoalsScreen.kt">
+    <file name="src/main/kotlin/app/theone/android/frontend/diary/goals/GoalsScreen.kt">
         <error line="10" column="1" source="standard:no-unused-imports" />
         <error line="42" column="5" source="standard:function-naming" />
         <error line="46" column="33" source="standard:trailing-comma-on-declaration-site" />
@@ -290,12 +290,12 @@
         <error line="33" column="74" source="standard:trailing-comma-on-call-site" />
         <error line="34" column="22" source="standard:trailing-comma-on-call-site" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/meals/frontend/MealsScreen.kt">
+    <file name="src/main/kotlin/app/theone/android/frontend/meals/MealsScreen.kt">
         <error line="16" column="5" source="standard:function-naming" />
         <error line="21" column="63" source="standard:trailing-comma-on-call-site" />
         <error line="30" column="13" source="standard:function-naming" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/navigation/Destination.kt">
+    <file name="src/main/kotlin/app/theone/android/frontend/navigation/Destination.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="16" column="35" source="standard:trailing-comma-on-declaration-site" />
         <error line="19" column="5" source="standard:blank-line-before-declaration" />
@@ -305,7 +305,7 @@
         <error line="25" column="29" source="standard:multiline-expression-wrapping" />
         <error line="30" column="22" source="standard:trailing-comma-on-call-site" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/navigation/OneNavHost.kt">
+    <file name="src/main/kotlin/app/theone/android/frontend/navigation/OneNavHost.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="28" column="5" source="standard:function-naming" />
         <error line="53" column="34" source="standard:multiline-expression-wrapping" />
@@ -347,7 +347,7 @@
         <error line="30" column="88" source="standard:function-signature" />
         <error line="32" column="28" source="standard:multiline-expression-wrapping" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/ui/ErrorBanner.kt">
+    <file name="src/main/kotlin/app/theone/android/frontend/shared/ErrorBanner.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="24" column="5" source="standard:function-naming" />
         <error line="24" column="17" source="standard:function-signature" />
@@ -361,13 +361,13 @@
         <error line="39" column="47" source="standard:trailing-comma-on-call-site" />
         <error line="45" column="70" source="standard:trailing-comma-on-call-site" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/ui/theme/MonochromeTheme.kt">
+    <file name="src/main/kotlin/app/theone/android/frontend/shared/theme/MonochromeTheme.kt">
         <error line="8" column="37" source="standard:multiline-expression-wrapping" />
         <error line="25" column="26" source="standard:trailing-comma-on-call-site" />
         <error line="30" column="5" source="standard:function-naming" />
         <error line="34" column="26" source="standard:trailing-comma-on-call-site" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/ui/theme/SectionTheme.kt">
+    <file name="src/main/kotlin/app/theone/android/frontend/shared/theme/SectionTheme.kt">
         <error line="16" column="5" source="standard:function-naming" />
         <error line="16" column="18" source="standard:function-signature" />
         <error line="16" column="33" source="standard:function-signature" />
@@ -375,7 +375,7 @@
         <error line="20" column="26" source="standard:trailing-comma-on-call-site" />
         <error line="36" column="43" source="standard:trailing-comma-on-call-site" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/ui/theme/Theme.kt">
+    <file name="src/main/kotlin/app/theone/android/frontend/shared/theme/Theme.kt">
         <error line="13" column="31" source="standard:multiline-expression-wrapping" />
         <error line="16" column="22" source="standard:trailing-comma-on-call-site" />
         <error line="19" column="32" source="standard:multiline-expression-wrapping" />
@@ -385,7 +385,7 @@
         <error line="31" column="23" source="standard:multiline-expression-wrapping" />
         <error line="43" column="26" source="standard:trailing-comma-on-call-site" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/ui/theme/Type.kt">
+    <file name="src/main/kotlin/app/theone/android/frontend/shared/theme/Type.kt">
         <error line="9" column="18" source="standard:multiline-expression-wrapping" />
         <error line="10" column="17" source="standard:multiline-expression-wrapping" />
         <error line="15" column="31" source="standard:trailing-comma-on-call-site" />
@@ -404,7 +404,7 @@
         <error line="14" column="46" source="standard:trailing-comma-on-declaration-site" />
         <error line="22" column="53" source="standard:trailing-comma-on-declaration-site" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/workout/sessions/backend/StrengthViewModel.kt">
+    <file name="src/main/kotlin/app/theone/android/backend/workout/sessions/StrengthViewModel.kt">
         <error line="21" column="72" source="standard:trailing-comma-on-declaration-site" />
         <error line="23" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="29" column="54" source="standard:multiline-expression-wrapping" />
@@ -435,7 +435,7 @@
         <error line="121" column="91" source="standard:trailing-comma-on-call-site" />
         <error line="123" column="22" source="standard:trailing-comma-on-call-site" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/workout/templates/frontend/TemplateBuilderContent.kt">
+    <file name="src/main/kotlin/app/theone/android/frontend/workout/templates/TemplateBuilderContent.kt">
         <error line="30" column="5" source="standard:function-naming" />
         <error line="40" column="23" source="standard:trailing-comma-on-declaration-site" />
         <error line="44" column="24" source="standard:multiline-expression-wrapping" />
@@ -453,7 +453,7 @@
         <error line="139" column="50" source="standard:trailing-comma-on-call-site" />
         <error line="147" column="24" source="standard:trailing-comma-on-call-site" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/workout/frontend/WorkoutHomeContent.kt">
+    <file name="src/main/kotlin/app/theone/android/frontend/workout/WorkoutHomeContent.kt">
         <error line="38" column="5" source="standard:function-naming" />
         <error line="44" column="39" source="standard:trailing-comma-on-declaration-site" />
         <error line="48" column="24" source="standard:multiline-expression-wrapping" />
@@ -482,7 +482,7 @@
         <error line="174" column="18" source="standard:trailing-comma-on-call-site" />
         <error line="186" column="13" source="standard:function-naming" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/workout/frontend/WorkoutScreen.kt">
+    <file name="src/main/kotlin/app/theone/android/frontend/workout/WorkoutScreen.kt">
         <error line="31" column="5" source="standard:function-naming" />
         <error line="33" column="44" source="standard:multiline-expression-wrapping" />
         <error line="34" column="19" source="standard:multiline-expression-wrapping" />
@@ -569,7 +569,7 @@
         <error line="50" column="61" source="standard:function-signature" />
         <error line="50" column="94" source="standard:function-signature" />
     </file>
-    <file name="src/main/kotlin/app/theone/android/workout/templates/backend/WorkoutTemplateViewModel.kt">
+    <file name="src/main/kotlin/app/theone/android/backend/workout/templates/WorkoutTemplateViewModel.kt">
         <error line="18" column="84" source="standard:trailing-comma-on-declaration-site" />
         <error line="20" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="24" column="55" source="standard:multiline-expression-wrapping" />
@@ -579,10 +579,10 @@
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="5" column="1" source="standard:no-wildcard-imports" />
     </file>
-    <file name="src/test/kotlin/app/theone/android/diary/goals/backend/GoalViewModelTest.kt">
+    <file name="src/test/kotlin/app/theone/android/backend/diary/goals/GoalViewModelTest.kt">
         <error line="17" column="1" source="standard:no-empty-first-line-in-class-body" />
     </file>
-    <file name="src/test/kotlin/app/theone/android/workout/sessions/backend/StrengthViewModelTest.kt">
+    <file name="src/test/kotlin/app/theone/android/backend/workout/sessions/StrengthViewModelTest.kt">
         <error line="13" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="14" column="29" source="standard:multiline-expression-wrapping" />
         <error line="16" column="46" source="standard:trailing-comma-on-call-site" />
@@ -591,7 +591,7 @@
         <error line="57" column="130" source="standard:trailing-comma-on-call-site" />
         <error line="58" column="14" source="standard:trailing-comma-on-call-site" />
     </file>
-    <file name="src/test/kotlin/app/theone/android/workout/templates/backend/WorkoutTemplateViewModelTest.kt">
+    <file name="src/test/kotlin/app/theone/android/backend/workout/templates/WorkoutTemplateViewModelTest.kt">
         <error line="16" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="35" column="130" source="standard:trailing-comma-on-call-site" />
         <error line="36" column="14" source="standard:trailing-comma-on-call-site" />

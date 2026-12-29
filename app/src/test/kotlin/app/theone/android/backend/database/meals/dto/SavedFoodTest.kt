@@ -2,11 +2,11 @@ package app.theone.android.backend.database.meals.dto
 
 import app.theone.android.backend.database.meals.dao.productDraft
 import app.theone.android.backend.database.settings.dto.EnergyUnit
-import app.theone.android.meals.foods.backend.suggestFoods
-import app.theone.android.meals.foods.frontend.foodTable
-import app.theone.android.meals.foods.frontend.resultLine
-import app.theone.android.meals.search.backend.IngredientFood
-import app.theone.android.meals.search.backend.IngredientNutrition
+import app.theone.android.backend.meals.foods.suggestFoods
+import app.theone.android.backend.meals.search.IngredientFood
+import app.theone.android.backend.meals.search.IngredientNutrition
+import app.theone.android.frontend.meals.foods.foodTable
+import app.theone.android.frontend.meals.foods.resultLine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

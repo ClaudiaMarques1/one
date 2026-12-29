@@ -34,18 +34,14 @@ Each change is tracked as an issue with a checklist of automated and manual chec
 .
 ├── app/                                          # the only Gradle module
 │   ├── src/main/kotlin/app/theone/android/
-│   │   ├── api/                                  # All data access: FirebaseModule; <section>/ interfaces, dao/ reads + writes, dto/ stored models
-│   │   ├── auth/                                 # backend/ AuthViewModel, GoogleAuthClient; frontend/ sign-in + Account details
-│   │   ├── calendar/                             # backend/ ViewModel + date keys; frontend/ Month / Week / Day screen + day sheet
-│   │   ├── dashboard/                            # frontend/ Home/overview screen + profile drawer
-│   │   ├── diary/                                # frontend/ overview; journal/, measurements/, goals/, each backend/ (logic) + frontend/ (UI)
-│   │   ├── exercise/                             # backend/ catalog search; frontend/ picker dialog
-│   │   ├── meals/                                # backend/ meals, recipes, shopping list; frontend/ Food Diary + Recipes
-│   │   ├── navigation/                           # Bottom nav destinations (per-section accents) + NavHost
-│   │   ├── notifications/                        # Habit reminder channel, WorkManager worker + scheduler
-│   │   ├── settings/                             # backend/ ViewModel; frontend/ Settings screen
-│   │   ├── ui/                                   # Shared UI (ErrorBanner) and Compose theme (ui/theme/)
-│   │   ├── workout/                              # frontend/ overview; templates/, sessions/, planner/ - each backend/ + frontend/
+│   │   ├── backend/                             # ViewModels and logic, one folder per component (auth, diary, meals, ...)
+│   │   │   ├── database/                        # All reads and writes: FirebaseModule; <component>/ interfaces, dao/, dto/
+│   │   │   └── utils/                           # Helpers used across components
+│   │   ├── frontend/                            # Screens, same components as backend/
+│   │   │   ├── navigation/                      # Bottom nav destinations (per-section accents) + NavHost
+│   │   │   ├── shared/                          # Shared UI and Compose theme (theme/)
+│   │   │   └── utils/                           # Units, week start, version and profile labels
+│   │   ├── notifications/                       # Habit reminder channel, WorkManager worker + scheduler
 │   │   └── MainActivity.kt
 │   ├── src/main/assets/exercises.json            # Bundled exercise catalog (~1,300 entries)
 │   ├── src/main/res/                             # strings.xml, themes, launcher icons
@@ -63,9 +59,8 @@ Each change is tracked as an issue with a checklist of automated and manual chec
 └── README.md
 ```
 
-Layering is **feature-package**, not layer-based: there is no `domain/` and no `di/`. Each top-level
-package owns its own screens and ViewModel(s); repositories and stored models live in `backend/database/<section>/`. Cross-feature
-reuse belongs in `ui/`; `backend/database/` never imports a feature or `ui/`. See
+The code has two parents, `backend/` and `frontend/`, each split by component; there is no `domain/` and no `di/`.
+Repositories and stored models live in `backend/database/<component>/`. `backend/` never imports `frontend/`. See
 `.claude/rules/architecture.md` for the invariants and reference implementations.
 
 ---
@@ -235,7 +230,7 @@ Runtime permissions declared in `app/src/main/AndroidManifest.xml`:
 ### Authentication
 
 - Firebase Authentication with **email/password** and **Google Sign-In** (via Credential Manager +
-  `googleid`), handled by `auth/backend/GoogleAuthClient.kt`
+  `googleid`), handled by `backend/auth/GoogleAuthClient.kt`
 - Sign-in renders on a fixed black-and-white screen, independent of the rest of the app's theme
 - Errors surface through `AuthViewModel`'s `_authError: MutableStateFlow<String?>`, wrapped in
   `runCatching { }.onFailure { }`
@@ -322,7 +317,7 @@ Runtime permissions declared in `app/src/main/AndroidManifest.xml`:
 
 - Material 3 with `SectionTheme` per-feature accent colors carried across the bottom nav and each
   section's screens: Calendar orange, Workout blue, Meals green, Diary purple
-  (`navigation/Destination.kt`)
+  (`frontend/navigation/Destination.kt`)
 - `MonochromeTheme` drives the black-and-white sign-in screen
 
 ### Exercise Catalog

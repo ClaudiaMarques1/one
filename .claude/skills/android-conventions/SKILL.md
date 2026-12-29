@@ -49,7 +49,7 @@ or `batch()` (`FirestoreMealsRepository.kt:119`), not sequential `.await()` call
 
 Takes the interface, defaulting to the Firestore implementation - no DI framework. Tests pass an
 in-memory `FakeFooRepository` (test source set, next to the test) plus `testing/MainDispatcherRule`;
-reference: `workout/sessions/backend/StrengthViewModelTest.kt` + `FakeStrengthRepository.kt`.
+reference: `backend/workout/sessions/StrengthViewModelTest.kt` + `FakeStrengthRepository.kt`.
 
 ```kotlin
 class FooViewModel(
@@ -97,16 +97,16 @@ sequential `.await()` calls for what's logically one atomic operation.
 Three-step registration (see `.claude/rules/architecture.md`):
 
 ```kotlin
-// 0. ui/theme/Color.kt - add the section accent with its light and dark value
+// 0. frontend/shared/theme/Color.kt - add the section accent with its light and dark value
 //    enum class SectionAccent { ...; Foo(Color(0xFF00ACC1), Color(0xFF<dark>)) }
 
-// 1. navigation/Destination.kt — add a data object
+// 1. frontend/navigation/Destination.kt — add a data object
 data object Foo : Destination("foo", "Foo", Icons.Outlined.SomeIcon, Icons.Filled.SomeIcon, SectionAccent.Foo)
 
-// 2. navigation/Destination.kt — add it to the list
+// 2. frontend/navigation/Destination.kt — add it to the list
 val bottomNavDestinations = listOf(Destination.Home, /* ... */, Destination.Foo)
 
-// 3. navigation/OneNavHost.kt — add a composable entry inside NavHost
+// 3. frontend/navigation/OneNavHost.kt — add a composable entry inside NavHost
 composable(Destination.Foo.route) {
     SectionTheme(SectionAccent.Foo) { FooScreen() }
 }
