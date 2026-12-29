@@ -2,6 +2,8 @@ package app.theone.android.settings.frontend
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -55,7 +57,8 @@ class SettingsScreenTest {
 
         compose.onNodeWithText("kJ").performScrollTo().performClick()
 
-        compose.onNodeWithText("kJ").assertIsSelected()
+        // The calorie targets below now end in "kJ" too; only the choice can be selected.
+        compose.onNode(hasText("kJ") and isSelectable()).assertIsSelected()
         assertEquals(EnergyUnit.KJ, settings.storedUnits.energy)
     }
 }

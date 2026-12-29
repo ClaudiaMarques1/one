@@ -11,6 +11,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.work.Configuration
+import androidx.work.WorkManager
 import app.theone.android.diary.cycle.backend.CycleViewModel
 import app.theone.android.diary.cycle.backend.FakeCycleRepository
 import app.theone.android.diary.goals.backend.FakeGoalRepository
@@ -42,10 +44,13 @@ class DiaryScreenTest {
     private val goals = FakeGoalRepository()
     private val checkIns = FakeBodyCheckInRepository()
 
-    // The Goals tab asks for this permission when it opens; the system dialog isn't part of these tests.
+    // The Goals tab asks for this permission when it opens, and saving a goal goes through WorkManager to update its
+    // reminders. The system dialog and the reminders themselves aren't part of these tests.
     @Before
-    fun allowNotifications() {
-        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+    fun prepareReminders() {
+        val app = RuntimeEnvironment.getApplication()
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        if (!WorkManager.isInitialized()) WorkManager.initialize(app, Configuration.Builder().build())
     }
 
     private fun openDiary() {
