@@ -10,7 +10,7 @@ Process, versioning rules and the steps after this skill: `docs/releases/README.
 1. **Branch.** The developer cuts it, not you. If the current branch isn't `release/X.Y.Z` or
    `hotfix/X.Y.Z`, stop and give them the command:
    - release: `git switch develop && git pull && git switch -c release/X.Y.Z`
-   - hotfix: `git switch master && git pull && git switch -c hotfix/X.Y.Z`
+   - hotfix: `git fetch origin && git switch --no-track -c hotfix/X.Y.Z origin/master`
 2. **Prepare.** Run `scripts/release-prepare.sh`. It makes two local commits: the version bump, and draft
    notes with their index row. If it refuses, report its message and stop - don't bump or draft by hand.
    If `docs/releases/X.Y.Z.md` already exists on the branch, it has run before: carry on from step 3.

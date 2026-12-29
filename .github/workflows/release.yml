@@ -1,7 +1,8 @@
 # Runs when a release tag X.Y.Z is pushed (docs/releases/README.md):
 # 1. checks the tag is on master and matches versionName, with finished notes;
 # 2. creates the GitHub release with docs/releases/X.Y.Z.md as its body;
-# 3. opens the pull request that merges master back into develop.
+# 3. opens the pull request that brings the release back into develop, from chore/back-merge-X.Y.Z. Not from master:
+#    resolving a conflict on GitHub merges develop into the head branch, and that branch may be deleted afterwards.
 # It doesn't build or publish the app.
 #
 # Step 3 needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
@@ -48,13 +49,15 @@ jobs:
             --notes-file "docs/releases/$GITHUB_REF_NAME.md" \
             --verify-tag
 
-      - name: Open the master -> develop back-merge PR
+      - name: Open the back-merge PR into develop
         run: |
           if [ -z "$(git rev-list origin/develop..origin/master)" ]; then
             echo "develop already contains master; nothing to merge back."
             exit 0
           fi
           title="chore(release): merge $GITHUB_REF_NAME back into develop"
-          gh pr create --base develop --head master --title "$title" \
-            --body "Brings the $GITHUB_REF_NAME release commits (version bump, notes, release fixes) back into develop. Merge with a merge commit, and don't delete the branch afterwards: it is master." \
-            || echo "::warning::Could not open the back-merge PR (it may already exist). By hand: gh pr create --base develop --head master --title \"$title\""
+          branch="chore/back-merge-$GITHUB_REF_NAME"
+          git push origin "HEAD:refs/heads/$branch" &&
+            gh pr create --base develop --head "$branch" --title "$title" \
+              --body "Brings the $GITHUB_REF_NAME release commits (version bump, notes, release fixes) back into develop. Merge with a merge commit. If no checks start, close and reopen this PR." \
+            || echo "::warning::Could not open the back-merge PR (it may already exist). By hand: step 6 of docs/releases/README.md."
