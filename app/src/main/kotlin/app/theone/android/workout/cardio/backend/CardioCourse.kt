@@ -37,7 +37,6 @@ const val COOL_DOWN_SECONDS = 300
 const val MIN_LENGTH_MINUTES = 20
 const val MAX_LENGTH_MINUTES = 60
 const val LENGTH_STEP_MINUTES = 5
-const val DEFAULT_LENGTH_MINUTES = 30
 
 /** The same seven courses for every activity (handover 5a). */
 val CARDIO_COURSES: List<CardioCourse> = listOf(
@@ -84,10 +83,7 @@ val CARDIO_COURSES: List<CardioCourse> = listOf(
     )
 )
 
-const val MIN_STEP_GOAL = 5_000
-const val MAX_STEP_GOAL = 25_000
 const val STEP_GOAL_STEP = 1_000
-const val DEFAULT_STEP_GOAL = 10_000
 
 /**
  * The Steps course (#108), after 10K for the activities with steps ([CardioActivity.hasSteps]). The user picks
@@ -101,8 +97,6 @@ val STEPS_COURSE = CardioCourse(
         "Warm-up and cool-down steps count too.",
     steps = DEFAULT_STEP_GOAL
 )
-
-fun isValidStepGoal(steps: Int): Boolean = steps in MIN_STEP_GOAL..MAX_STEP_GOAL
 
 /** The goal +/- 1,000 for the − / + buttons, kept within 5,000 - 25,000. */
 fun nextStepGoal(steps: Int): Int = (steps + STEP_GOAL_STEP).coerceIn(MIN_STEP_GOAL, MAX_STEP_GOAL)

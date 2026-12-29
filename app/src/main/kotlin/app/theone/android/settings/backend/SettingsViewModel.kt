@@ -3,7 +3,6 @@ package app.theone.android.settings.backend
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.theone.android.meals.backend.MealSettings
-import app.theone.android.workout.sessions.backend.DEFAULT_MUSIC_APP
 import app.theone.android.workout.templates.backend.DEFAULT_REST_SECONDS
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

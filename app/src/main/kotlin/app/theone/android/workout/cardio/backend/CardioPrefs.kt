@@ -11,3 +11,10 @@ data class CardioPrefs(
     /** The Steps course's goal (#108), 5,000 - 25,000. */
     val stepGoal: Int = DEFAULT_STEP_GOAL
 )
+
+const val DEFAULT_LENGTH_MINUTES = 30
+const val MIN_STEP_GOAL = 5_000
+const val MAX_STEP_GOAL = 25_000
+const val DEFAULT_STEP_GOAL = 10_000
+
+fun isValidStepGoal(steps: Int): Boolean = steps in MIN_STEP_GOAL..MAX_STEP_GOAL

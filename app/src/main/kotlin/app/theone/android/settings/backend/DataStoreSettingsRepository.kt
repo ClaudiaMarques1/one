@@ -19,7 +19,6 @@ import app.theone.android.workout.cardio.backend.CardioActivity
 import app.theone.android.workout.cardio.backend.CardioPrefs
 import app.theone.android.workout.cardio.backend.Scene
 import app.theone.android.workout.cardio.backend.isValidStepGoal
-import app.theone.android.workout.sessions.backend.DEFAULT_MUSIC_APP
 import app.theone.android.workout.templates.backend.DEFAULT_REST_SECONDS
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -227,3 +226,6 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
 
 /** Today's behaviour before the setting existed: the rest bar vibrates. */
 const val DEFAULT_VIBRATE_ON_REST_END = true
+
+/** Stored when no app is connected: the phone's default music app. */
+const val DEFAULT_MUSIC_APP = ""

@@ -8,9 +8,6 @@ import androidx.core.net.toUri
 /** An app that can be connected in Settings -> Workout -> Connect music app (#124). */
 data class MusicApp(val packageName: String, val label: String, val installed: Boolean = true)
 
-/** Stored when no app is connected: the phone's default music app. */
-const val DEFAULT_MUSIC_APP = ""
-
 /** The services offered even when not installed. Also in the manifest's <queries>, or Android hides them. */
 val KnownMusicApps = listOf(
     "com.spotify.music" to "Spotify",

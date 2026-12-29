@@ -3,7 +3,6 @@ package app.theone.android.settings.backend
 import app.theone.android.diary.cycle.backend.CycleSettings
 import app.theone.android.meals.backend.MealSettings
 import app.theone.android.workout.cardio.backend.CardioPrefs
-import app.theone.android.workout.sessions.backend.DEFAULT_MUSIC_APP
 import app.theone.android.workout.templates.backend.DEFAULT_REST_SECONDS
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
