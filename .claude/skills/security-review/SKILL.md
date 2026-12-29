@@ -31,7 +31,12 @@ general checks too. Changes nothing in the app: findings first, fixes only once 
 1. **Backend.** `scripts/pen-test.sh`. It needs the emulators; if they are off and the Firebase CLI is installed, start
    `firebase emulators:start --only auth,firestore --project demo-one` in the background and stop it afterwards (only if you
    started it). Exit 0 = all refused, 1 = something got through, 2 = not tested.
-2. **App**, on an Android emulator with a debug build started by `scripts/e2e.sh --studio`. Drive it with `scripts/ui.sh`:
+2. **App**, on an Android emulator with the debug build and the Firebase emulators from `scripts/e2e.sh --studio` (keeps running;
+   start it in the background). Drive it with `scripts/ui.sh`:
+   - Open the app **only with `scripts/ui.sh launch-e2e`**, every time. Plain `launch` uses the real Firebase project.
+   - Someone signed in already? Sign them out before anything else, and never open or note their data.
+   - Sign up made-up `@one.test` users. After the first, check it exists on the local Auth emulator; if not, stop the app checks.
+   - Run `adb logcat -c` first, so only this run is in the log. Afterwards, tell the user to sign in to their own account again.
 
    | Check | Expect |
    |---|---|

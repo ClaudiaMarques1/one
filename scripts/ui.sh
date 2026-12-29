@@ -15,6 +15,7 @@
 #   wait "<text>" [secs]     wait until <text> shows (default 10 s; exit 1 on timeout)
 #   shot <file.png>          screenshot (creates the folder)
 #   launch                   restart the app fresh (force-stop + launch, so no saved screen state)
+#   launch-e2e               the same, but on the local Firebase emulators (debug build only), never the real project
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -94,6 +95,11 @@ case "$cmd" in
   launch)
     "$adb" shell am force-stop "$APP_ID"
     "$adb" shell am start -W -n "$APP_ID/.MainActivity" >/dev/null
+    sleep 2
+    ;;
+  launch-e2e)
+    "$adb" shell am force-stop "$APP_ID"
+    "$adb" shell am start -W -n "$APP_ID/.MainActivity" --es e2e true >/dev/null
     sleep 2
     ;;
   *)
