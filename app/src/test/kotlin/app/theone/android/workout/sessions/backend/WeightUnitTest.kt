@@ -7,6 +7,7 @@ import app.theone.android.workout.cardio.backend.CardioSession
 import app.theone.android.workout.cardio.backend.Intensity
 import app.theone.android.workout.cardio.backend.stepSpeed
 import app.theone.android.workout.cardio.backend.summary
+import app.theone.android.workout.cardio.backend.target
 import app.theone.android.workout.cardio.backend.targetText
 import app.theone.android.workout.sessions.frontend.previousLabel
 import org.junit.Assert.assertEquals

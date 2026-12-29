@@ -7,9 +7,9 @@ The target structure is in the ticket. No behaviour changes in any step.
 
 - `api/<section>/` holds the repository interfaces, `dao/` what reads and writes (Firestore, DataStore, web, assets),
   `dto/` the stored models. Flat per section: diary's four parts share `api/diary/`.
-- `api/` never imports from a feature or `ui/`. Six pieces were split out of mixed files first (own commit), so the move
+- `api/` never imports from a feature or `ui/`. Seven pieces were split out of mixed files first (own commits), so the move
   commit only relocates files: cycle settings, stored habit reminders, body check-in text, cardio defaults, cardio
-  session text, the "no music app" value.
+  session text, the "no music app" value, the cardio activity's course list and target text.
 - Stays in its feature until step 2: ViewModels, calculations, text, and `IngredientNutritionLoader` (it builds a
   calculator, not a stored model). `AuthViewModel` and `GoogleAuthClient` still call `FirebaseModule` themselves.
 - `notifications/` does not move: Android stores the worker's class name.

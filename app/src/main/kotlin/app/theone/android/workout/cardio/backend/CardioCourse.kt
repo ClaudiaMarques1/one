@@ -1,13 +1,5 @@
 package app.theone.android.workout.cardio.backend
 
-/** Effort of one course step; [level] drives the profile bar height and colour (1, 2, 3, 5). */
-enum class Intensity(val level: Int, val label: String) {
-    WARM(1, "Warm-up"),
-    EASY(2, "Easy"),
-    MODERATE(3, "Moderate"),
-    HARD(5, "Hard")
-}
-
 /** One timed block of a course. */
 data class Segment(val seconds: Int, val intensity: Intensity)
 
@@ -108,3 +100,8 @@ fun CardioCourse.forGoal(goal: Int): CardioCourse =
     if (steps == null) this else copy(steps = goal, name = "${formatSteps(goal)} steps")
 
 fun cardioCourse(id: String): CardioCourse? = (CARDIO_COURSES + STEPS_COURSE).firstOrNull { it.id == id }
+
+/** The courses this activity offers, in list order. */
+val CardioActivity.courses: List<CardioCourse>
+    get() = CARDIO_COURSES.filter { courseIds == null || it.id in courseIds } +
+        if (hasSteps) listOf(STEPS_COURSE) else emptyList()

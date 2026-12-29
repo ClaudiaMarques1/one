@@ -82,3 +82,14 @@ private fun oneDecimal(value: Double): String = String.format(Locale.US, "%.1f",
 
 private fun CardioActivity.isTarget(intensity: Intensity, kmh: Double): Boolean =
     kotlin.math.abs(kmh - speed(intensity)) < 1e-6
+
+/** The step's target; pace and speed in [distance]'s unit (#83). Rowing's /500m split is the same everywhere. */
+fun CardioActivity.target(intensity: Intensity, distance: DistanceUnit = DistanceUnit.KM): String {
+    val text = targets.getValue(intensity)
+    if (distance == DistanceUnit.KM) return text
+    return when {
+        text.endsWith("/km") -> "${text.substringBefore(" · ")} · ${paceOrSpeed(speed(intensity), distance)} ${distance.paceLabel}"
+        "km/h" in text -> "${paceOrSpeed(speed(intensity), distance)} ${distance.speedLabel} · ${text.substringAfter(" · ")}"
+        else -> text
+    }
+}
