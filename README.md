@@ -2,25 +2,38 @@
 
 **One** is an Android app for tracking gym and life in one place - workouts, calendar, meals, and diary.
 
+**Latest release:** [0.1.0](docs/releases/0.1.0.md) (2026-12-29) · [All releases](docs/releases/README.md) ·
+[Testing](docs/testing/README.md) · [Security](docs/security/README.md)
+
 Built with **Kotlin** and **Jetpack Compose** on the client and **Firebase** (Authentication + Cloud
-Firestore) as the backend, in a single-module, feature-package architecture.
+Firestore) as the backend, in a single module split into `backend/` and `frontend/`.
 
 ---
 
 ## CI/CD
 
 GitHub Actions (`.github/workflows/unit-tests.yml`) runs three jobs on every PR and on pushes to
-`develop`/`master`: `test` (unit tests), `lint` (Android Lint + ktlint) and `build` (`assembleDebug`).
+`develop`/`master`: `test` (unit and screen tests), `lint` (Android Lint + ktlint) and `build` (`assembleDebug`).
+Three more workflows:
+
+| Workflow | Runs |
+| -------- | ---- |
+| `e2e.yml` | The end-to-end flows on an Android emulator, only when someone starts it |
+| `release-check.yml` | On PRs into `master`: branch name, version and release notes |
+| `release.yml` | When a version tag is pushed: creates the GitHub release and the PR back into `develop` |
+
 The same checks run locally:
 
 ```bash
 ./gradlew assembleDebug          # build debug APK
 ./gradlew installDebug           # build + install on a connected device/emulator
-./gradlew test                   # JVM unit tests
+./gradlew test                   # unit and screen tests, no device needed
 ./gradlew lint                   # static analysis (Android Lint + ktlint)
 ./gradlew connectedAndroidTest   # instrumented tests (needs a device/emulator)
 scripts/emulator.sh              # boot the Pixel_7 AVD if needed, install + open the app
 scripts/ui.sh dump               # drive the app on the emulator (tap / type / swipe / shot) - the /verify QA pass
+scripts/e2e.sh --smoke           # quick end-to-end check of every section
+scripts/pen-test.sh              # attack the Firestore rules on the local Firebase emulators
 ```
 
 Each change is tracked as an issue with a checklist of automated and manual checks; see
@@ -41,11 +54,11 @@ Each change is tracked as an issue with a checklist of automated and manual chec
 │   │   │   ├── navigation/                      # Bottom nav destinations (per-section accents) + NavHost
 │   │   │   ├── shared/                          # Shared UI and Compose theme (theme/)
 │   │   │   └── utils/                           # Units, week start, version and profile labels
-│   │   ├── notifications/                       # Habit reminder channel, WorkManager worker + scheduler
+│   │   ├── notifications/                       # Habit reminders (WorkManager), Do Not Disturb in workouts
 │   │   └── MainActivity.kt
-│   ├── src/main/assets/exercises.json            # Bundled exercise catalog (~1,300 entries)
+│   ├── src/main/assets/                          # Exercise catalog, ingredient nutrition, tips and guides
 │   ├── src/main/res/                             # strings.xml, themes, launcher icons
-│   ├── src/test/                                 # JVM unit tests (ViewModels) and screen tests
+│   ├── src/test/                                 # JVM unit tests and screen tests
 │   ├── src/androidTest/                          # Instrumented tests
 │   └── build.gradle.kts
 │
@@ -53,8 +66,12 @@ Each change is tracked as an issue with a checklist of automated and manual chec
 │   ├── libs.versions.toml                        # Version catalog - the only place versions live
 │   └── gradle-daemon-jvm.properties              # Self-provisioning JDK 25 toolchain
 │
+├── docs/                                         # Releases, testing, security, ideas and screenshots per ticket
+├── e2e/                                          # Maestro end-to-end flows
+├── scripts/                                      # Emulator, E2E, pen test and release scripts
+├── .github/workflows/                            # CI, E2E on demand, release checks
 ├── .claude/                                      # Claude Code rules, skills and agent guidance
-├── firebase.json                                 # Points the CLI at firestore.rules
+├── firebase.json                                 # Firestore rules and the local emulators
 ├── firestore.rules                               # Per-user data scoping, enforced server-side
 └── README.md
 ```
@@ -75,6 +92,8 @@ Repositories and stored models live in `backend/database/<component>/`. `backend
 | Build system         | Gradle (Android Gradle Plugin)          | AGP 9.4.0        |
 | JDK toolchain        | Self-provisioning Foojay toolchain      | JDK 25           |
 | Java source/target   | Java compatibility level                | 11               |
+| Newer Java APIs      | Core library desugaring (`java.time`)   | 2.1.5            |
+| Code style           | ktlint (Gradle plugin + CLI)            | 12.1.1 + 1.0.1   |
 | SDK levels           | `minSdk` / `targetSdk` / `compileSdk`   | 24 / 37 / 37     |
 
 ### App
@@ -86,13 +105,15 @@ Repositories and stored models live in `backend/database/<component>/`. `backend
 | Navigation           | Navigation Compose                      | 2.8.5            |
 | Lifecycle / ViewModel| androidx.lifecycle (+ savedstate)       | 2.8.7            |
 | Core KTX             | androidx.core:core-ktx                  | 1.13.1           |
+| Activity Compose     | androidx.activity                       | 1.9.3            |
+| Splash screen        | androidx.core:core-splashscreen         | 1.0.1            |
 | Auth                 | Firebase Authentication                 | BOM 33.7.0       |
 | Google Sign-In       | Credential Manager + googleid           | 1.3.0 + 1.1.1    |
 | Barcode scanner      | Google code scanner (Play services)     | 16.1.0           |
 | Database             | Cloud Firestore                         | BOM 33.7.0       |
 | Coroutines interop   | kotlinx-coroutines-play-services        | 1.9.0            |
 | Image / GIF loading  | Coil 3                                  | 3.0.4            |
-| Background work      | WorkManager                             | 2.10.0           |
+| Background work      | WorkManager                             | 2.12.0           |
 | Local settings       | DataStore Preferences                   | 1.1.1            |
 | Drag to reorder      | sh.calvin.reorderable                   | 2.4.3            |
 | Google Services      | com.google.gms.google-services plugin   | 4.4.2            |
@@ -205,7 +226,7 @@ does this); a normal launch, and every release build, uses the real project.
 
 ## Configuration
 
-This app has no `.env` file. Environment-specific configuration lives in two places:
+This app has no `.env` file. Configuration lives in these files:
 
 | File                                | Purpose                                                                 |
 | ----------------------------------- | ----------------------------------------------------------------------- |
@@ -214,11 +235,13 @@ This app has no `.env` file. Environment-specific configuration lives in two pla
 | `gradle/libs.versions.toml`         | Every dependency and plugin version.                                    |
 | `gradle.properties`                 | Gradle JVM args and configuration cache.                                |
 
-Runtime permissions declared in `app/src/main/AndroidManifest.xml`:
+Permissions declared in `app/src/main/AndroidManifest.xml`:
 
 ```xml
 <uses-permission android:name="android.permission.INTERNET" />
-<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />          <!-- habit reminders -->
+<uses-permission android:name="android.permission.VIBRATE" />                     <!-- rest timer -->
+<uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />  <!-- Do Not Disturb in workouts -->
 ```
 
 > **Note:** without `app/google-services.json`, the build fails at the `google-services` plugin step -
@@ -238,32 +261,60 @@ Runtime permissions declared in `app/src/main/AndroidManifest.xml`:
 
 ### Home
 
-- Dashboard overview with a live Diary summary (entry count + latest mood) and placeholder cards for
-  the other sections, in neutral black/grey/white
-- The profile picture (account photo, or initials) opens a **profile drawer** with **Account details**
-  (name, email, sign-in method, and Sign out) and **Settings**
-- **Settings** are stored locally on the device with DataStore, so they work offline and need no
-  network. Appearance (Theme) and General (Week starts on - Monday / Sunday, used by every week the
-  app shows) sit at the top; below them a screen per section: Calendar, Workout ("Vibrate when rest
-  ends", on by default), Meals (slots, targets, water) and Diary
+- **Today** - calories left, macros and water for the day, against the training or rest-day targets
+- **Up next** - the next planned workout, with Start when it is today
+- **This week** at a glance, Meals and Diary tiles, and your goals
+- A **tip** you can save and four **nutrition guides**, each with its own page
+- The profile picture (account photo, or initials) opens the **profile drawer**: Account details (name, email,
+  sign-in method, Sign out), Settings, Support, FAQ, Contact us and Report a problem
+
+### Settings
+
+Stored on the device with DataStore, so they work offline.
+
+| Where | What you can set |
+| ----- | ---------------- |
+| Top level | Theme (Light / Dark / System) and the day the week starts on |
+| Workout | Rest timer vibration, default rest timer, Do Not Disturb during workouts, music app, kg / lb, km / miles |
+| Meals | Slots and their times, training and rest-day targets (macros as a percentage split), water goal, litres / UK fl oz, kcal / kJ |
+| Diary | cm / inches, menstrual cycle tracking and the usual cycle length |
+| About | App version; terms and privacy policy are still to come |
+
+Data is always stored in metric; units only change what is shown and typed.
+
+### Help
+
+- An info button in each section opens a short guide; **Support** in the profile drawer lists them all
+- **Contact us** and **Report a problem** save the message to Firestore. Forwarding it by email isn't built yet
 
 ### Workout - Strength Training
 
 - **Home** - workouts this week, template cards (exercise and set counts, last done, Start) and the
-  three most recent sessions with set count and volume
+  three most recent sessions with set count and duration. A session opens its details: sets, records,
+  comparison with last time, Edit sets and Repeat workout
 - Build reusable **templates** (name, optional description, exercise list) with drag-to-reorder
   (`sh.calvin.reorderable`), picking exercises from a body-part rail with selection counts, a search
   across all categories, thumbnails and a tray of picks
 - **Start** opens a sheet with each exercise's last-time summary; the active workout shows a Previous
   column, kg/reps fields, a tick per set (empty fields fill from Previous), elapsed time and progress
+- Tapping an exercise shows its demo GIF. While a workout runs, a bottom bar opens Notes, Music and Settings
+  (Watch is there for later)
 - Ticking a set starts that exercise's rest timer (Off to 3:00, chosen per exercise and remembered on
   the template) in a floating bar with -30/+30/Skip and a vibration when it ends
 - Exercise menu to duplicate or remove, long-press a set to remove it, add exercises mid-session;
-  Finish with unticked sets asks whether to save only the done sets or all of them
+  Finish logs only the ticked sets and asks whether the template keeps all its sets or only those
 - The active session is held in a `SavedStateHandle`, so it survives rotation and process death
 - Finishing a session writes the session to history **and** carries the performed reps/weight back
   onto the template in a single Firestore **transaction**
   (`FirestoreStrengthRepository.addSessionAndUpdateTemplate`), so a partial failure applies neither write
+
+### Workout - Cardio
+
+- Seven activities: Running, Walking, Treadmill, Cycling, Cross trainer, Rowing and Jumping
+- Guided courses: Stay Fit, Fat Burner, intervals (1-1, 1-2, 1-4), 5K and 10K, plus a **Steps** course with a goal
+  you choose (Running, Walking, Treadmill and Cross trainer)
+- The running course shows the current step, its target and the time left; saving it adds it to the Calendar
+- Distance, steps and calories are estimates. Heart rate stays empty until a sensor can be connected
 
 ### Workout - Training Planner
 
@@ -282,8 +333,9 @@ Runtime permissions declared in `app/src/main/AndroidManifest.xml`:
 
 - **Month** - stat tiles (workouts, diary entries, meals eaten / planned), each day tinted with
   diagonal bands for what it holds (workout, meals, diary), dashed outlines on **planned** and
-  **missed** training days, and a day sheet with the training plan, workouts, meals and the diary entry
+  **missed** training days, and a day sheet with the training plan, workouts, cardio, meals and the diary entry
 - **Week** and **Day** views with an agenda; a Today button returns to the current period
+- With cycle tracking on: logged and predicted period days, and a card to log a start or an end
 
 ### Diary
 
@@ -294,6 +346,8 @@ Runtime permissions declared in `app/src/main/AndroidManifest.xml`:
   (Morning/Afternoon/Evening/Night)
 - **Body check-in** card on the Journal tab: weight, waist, chest, hips, arm and thigh (all optional, one
   check-in a day), the weight change since the last one, and a history with edit / delete
+- **Cycle tracking** (off by default) - period flow and symptoms in a journal entry, shown in the Calendar.
+  Predictions are a simple average, not medical advice
 
 ### Notifications
 
@@ -307,7 +361,8 @@ Runtime permissions declared in `app/src/main/AndroidManifest.xml`:
 - **Food Diary** - a weekly timeline with a Rest day switch, a Week plan (copy days or the whole week,
   clear a day), Add meal (favourites, your recipes, your foods or a whole meal typed as new), eaten ticks, water, and a shopping
   list built from planned recipes
-- **Recipes** - the recipes you write, Search Recipe (TheMealDB), and Foods
+- **Recipes** - the recipes you write, Search Recipe (TheMealDB, with estimated calories and macros), and Foods.
+  Adding a recipe to a day asks for the number of servings
 - **Foods** - your own foods with calories and macros per 100 g / 100 ml (worked out per 1 g / 1 ml and per pack), added
   by hand, by word search or by barcode (both Open Food Facts). Values can be typed for 1, 100 or the whole pack, in g or ml. Hearted foods show in the Add sheet's
   Favourites. Recipes suggest the foods you saved for their ingredients
@@ -319,6 +374,7 @@ Runtime permissions declared in `app/src/main/AndroidManifest.xml`:
 - Material 3 with `SectionTheme` per-feature accent colors carried across the bottom nav and each
   section's screens: Calendar orange, Workout blue, Meals green, Diary purple
   (`frontend/navigation/Destination.kt`)
+- Light and dark mode, following the phone by default
 - `MonochromeTheme` drives the black-and-white sign-in screen
 
 ### Exercise Catalog
@@ -342,16 +398,19 @@ All app data is per-user and lives under `users/{uid}/`:
 | ----------------------------------- | ----------------------------------- | ------------------------ |
 | `users/{uid}/diaryEntries`          | `backend/database/diary/dao/FirestoreDiaryRepository.kt` | `DiaryEntry`             |
 | `users/{uid}/bodyMeasurements`      | `backend/database/diary/dao/FirestoreBodyCheckInRepository.kt` | `BodyCheckIn` (doc id = date) |
+| `users/{uid}/periods`               | `backend/database/diary/dao/FirestoreCycleRepository.kt` | `PeriodLog` |
 | `users/{uid}/goals`                 | `backend/database/diary/dao/FirestoreGoalRepository.kt` | `Goal` (+ habits)        |
 | `users/{uid}/strengthSessions`      | `backend/database/workout/dao/FirestoreStrengthRepository.kt` | `StrengthSession`        |
+| `users/{uid}/cardioSessions`        | `backend/database/workout/dao/FirestoreCardioRepository.kt` | `CardioSession`         |
 | `users/{uid}/workoutTemplates`      | `backend/database/workout/dao/FirestoreWorkoutTemplateRepository.kt` | `WorkoutTemplate`     |
 | `users/{uid}/trainingRoutines`      | `backend/database/workout/dao/FirestoreTrainingPlanRepository.kt` | `TrainingRoutine` (one version per start date) |
 | `users/{uid}/trainingOverrides`     | `backend/database/workout/dao/FirestoreTrainingPlanRepository.kt` | `DayOverride` (keyed by the original date) |
 | `users/{uid}/meals`, `favourites`, `water`, `mealDays` | `backend/database/meals/dao/FirestoreMealsRepository.kt` | planned / eaten meals, favourites, water, rest-day choice |
 | `users/{uid}/recipes`, `shopping`   | `backend/database/meals/dao/FirestoreRecipesRepository.kt` | recipes, shopping list |
 | `users/{uid}/foods`                 | `backend/database/meals/dao/FirestoreFoodsRepository.kt` | your foods: values per 100 g / ml, pack size, barcode |
+| `users/{uid}/supportMessages`       | `backend/database/dashboard/dao/FirestoreSupportRepository.kt` | `SupportMessage` (sent from Contact us / Report a problem) |
 
-Settings (theme, week start, rest-timer vibration, Do Not Disturb, meal slots and targets) are stored
+Settings (theme, week start, units, workout, meal and diary settings) are stored
 on the device with DataStore, not in Firestore.
 
 ### Access Rules
@@ -362,7 +421,7 @@ Only repositories touch `backend/database/FirebaseModule.kt` - the app's single 
 Firestore directly.
 
 - **Reads:** `callbackFlow` + `.addSnapshotListener` + `awaitClose`, bounded with `.limit()`
-  (365 for the growing logs, 100 for curated sets)
+  (365 for the workout, cardio, diary and check-in logs, 100 for templates and goals)
 - **Writes:** `suspend fun` + `.await()`
 - **Models:** all fields defaulted; the repository applies `.copy(id = doc.id)` after `toObject()`
 - **State:** ViewModels expose
@@ -429,7 +488,7 @@ The first build downloads the JDK 25 toolchain - allow it network access.
 1. Create a feature branch from `develop`
 2. Make your changes, following `.claude/rules/architecture.md`
 3. Write/update tests
-4. Ensure everything passes: `./gradlew test lint`
+4. Ensure everything passes: `./gradlew test lint`, then `scripts/e2e.sh --smoke` for app changes
 5. Submit a PR to `develop`
 
 Commits follow **Conventional Commits**. This repo does **not** use `Co-Authored-By:` trailers.
@@ -442,7 +501,8 @@ for a new milestone or feature, not for every small fix.
 | --------------- | ---------------------------------- |
 | `master`        | Production-ready releases          |
 | `develop`       | Default branch; integration target |
-| `feat/*`        | New features                       |
+| `feature/<user>/<issue>-*` | Work on a ticket        |
+| `feat/*`        | New features without a ticket      |
 | `fix/*`         | Bug fixes                          |
 | `chore/*`       | Tooling, config, maintenance       |
 | `docs/*`        | Documentation                      |
@@ -450,16 +510,16 @@ for a new milestone or feature, not for every small fix.
 | `release/X.Y.Z` | Release preparation                |
 | `hotfix/X.Y.Z`  | Urgent fix on top of a release     |
 
-Branch names use a kebab-case description, e.g. `feat/rest-timer-presets`.
+Branch names use a kebab-case description, e.g. `feature/cmarques/25-ci-unit-tests` or `feat/rest-timer-presets`.
 
 ---
 
 ## Git Branching & Release Workflow
 
-This project follows a **feature -> develop -> release -> master** workflow with semantic versioning.
+This project follows a **feature -> develop -> release -> master** workflow with semantic versioning. Each release has its own ticket.
 
 ```text
-feat/* ─────┐
+feature/* ──┐
             ▼
         develop
             │
@@ -490,24 +550,19 @@ Full steps, hotfixes, versioning and the list of releases: [`docs/releases/READM
 
 ## Status
 
-Auth, the navigation shell, Home (with the profile drawer and Settings), Calendar, and Workout's Strength Training (templates ->
-session -> history) are functional end-to-end with Firestore. Diary's Journal and Goals/Habits, with
-reminder notifications, are also functional. Meals has two tabs.
-Food Diary plans the week: a weekly timeline with a Rest day switch, a Week plan (copy days or the
-whole week, clear a day), Add meal (favourites, your recipes, your foods or a new meal), water, and a shopping list
-built from planned recipes. Recipes holds the recipes you write, Search Recipe and your foods (by hand, search or barcode).
-Training / rest-day targets and slot times are in Settings -> Meals. The whole app has a
-dark mode: Settings -> Appearance -> Theme (Light / Dark / System, default System).
-Units of measure: kg / lb and km / miles (Settings -> Workout), litres / UK fl oz and kcal / kJ (Settings -> Meals),
-cm / inches (Settings -> Diary). Data is always stored in metric.
-Settings -> General -> Week starts on sets the first day of every week (Calendar, Meals, Diary, Workout).
-The **training planner** is being built in phases: the routine data and schedule (#74), the Training plan
-sheet with the Training this week card (#76), and planned / missed days with the day editor (#78) are
-done; reminders and Google Calendar come next. Meals keeps using logged workouts for training-day targets.
+Version **0.1.0** is the first release. Every section works end-to-end with Firestore: Home, Calendar, Workout (Strength and
+Cardio), Meals and Diary.
 
-Workout is planned to split into four independent session types - Warmup/Stretch, Strength Training,
-Cardio, and Warmdown - each logged separately, since not every day covers all four. Strength Training
-is built first; the others follow the same Firestore-backed pattern.
+### Next
+
+| Area | Planned |
+| ---- | ------- |
+| Security | Clear a user's data from the phone on sign-out ([#155](https://github.com/ClaudiaMarques1/one/issues/155)), safer recipe links and sign-in messages ([#156](https://github.com/ClaudiaMarques1/one/issues/156)) |
+| Workout | Reminders and Google Calendar for the training plan ([#101](https://github.com/ClaudiaMarques1/one/issues/101)), how long a routine lasts ([#95](https://github.com/ClaudiaMarques1/one/issues/95)), a Mobility tab ([#111](https://github.com/ClaudiaMarques1/one/issues/111)) |
+| Goals | Tick off today's habits ([#96](https://github.com/ClaudiaMarques1/one/issues/96)) |
+| App | More languages ([#97](https://github.com/ClaudiaMarques1/one/issues/97)), guest mode ([#98](https://github.com/ClaudiaMarques1/one/issues/98)), terms and conditions ([#103](https://github.com/ClaudiaMarques1/one/issues/103)) |
+
+All open work is in the [issues](https://github.com/ClaudiaMarques1/one/issues).
 
 ### Known limitations
 
@@ -518,8 +573,11 @@ is built first; the others follow the same Firestore-backed pattern.
 - ViewModels are tested against in-memory fake repositories; the Firestore implementations
   themselves (queries, the session+template transaction) aren't unit-tested.
 - The sign-in screen stays black-on-white in dark mode - neither design handover covers it.
-- CI has no device: instrumented tests (`connectedAndroidTest`) and on-screen checks stay manual,
-  on the emulator.
+- Signing out leaves the user's offline data and habit reminders on the phone. This and the other open findings:
+  [`docs/security/README.md`](docs/security/README.md).
+- Habits can't be ticked off yet; Home shows them read-only.
+- CI has no device on pull requests: instrumented tests (`connectedAndroidTest`) and on-screen checks stay manual,
+  on the emulator. The E2E flows can be started by hand on GitHub.
 
 ---
 
@@ -534,6 +592,8 @@ be copied, modified, redistributed or published without written permission - see
   [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset), MIT License
   (c) Hasan Emir Yildirim. The full notice is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **Exercise GIFs** - not included in this repository (`exercises.json` only holds their paths). The
-  media is (c) Gym visual - https://gymvisual.com/ - and is not covered by the MIT License. This app
-  is personal and non-commercial; showing the GIFs in the app, and any commercial use, will only
-  happen with permission from Gym visual and with the "(c) Gym visual" attribution.
+  media is (c) Gym visual - https://gymvisual.com/ - and is not covered by the MIT License. The app
+  loads them from the dataset's CDN and shows the "(c) Gym visual" credit. It is personal and non-commercial; any
+  commercial use needs permission from Gym visual.
+- **Recipes and foods** - recipe search uses [TheMealDB](https://www.themealdb.com), and food search and barcodes use
+  [Open Food Facts](https://world.openfoodfacts.org).
