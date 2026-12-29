@@ -128,11 +128,11 @@ class MealsScreenTest {
         val meals = openMeals()
         openNewMealForm()
 
-        field("Meal name").performTextInput("Water")
+        field("Meal name").performTextInput("Black coffee")
         field("Calories").performTextInput("0")
         addButton().performClick()
 
-        compose.onNodeWithText("Water").assertIsDisplayed()
+        compose.onNodeWithText("Black coffee").assertIsDisplayed()
         assertEquals(0, meals.storedMeals.single().kcal)
     }
 
