@@ -34,18 +34,14 @@ Each change is tracked as an issue with a checklist of automated and manual chec
 .
 ├── app/                                          # the only Gradle module
 │   ├── src/main/kotlin/app/theone/android/
-│   │   ├── auth/                                 # backend/ AuthViewModel, GoogleAuthClient; frontend/ sign-in + Account details
-│   │   ├── calendar/                             # backend/ ViewModel + date keys; frontend/ Month / Week / Day screen + day sheet
-│   │   ├── dashboard/                            # frontend/ Home/overview screen + profile drawer
-│   │   ├── data/                                 # FirebaseModule - the app's only shared singleton
-│   │   ├── diary/                                # frontend/ overview; journal/, measurements/, goals/, each backend/ (logic) + frontend/ (UI)
-│   │   ├── exercise/                             # backend/ catalog model + loader; frontend/ picker dialog
-│   │   ├── meals/                                # backend/ meals, recipes, shopping list; frontend/ Food Diary + Recipes
-│   │   ├── navigation/                           # Bottom nav destinations (per-section accents) + NavHost
-│   │   ├── notifications/                        # Habit reminder channel, WorkManager worker + scheduler
-│   │   ├── settings/                             # backend/ DataStore settings (local, no network); frontend/ Settings screen
-│   │   ├── ui/                                   # Shared UI (ErrorBanner) and Compose theme (ui/theme/)
-│   │   ├── workout/                              # frontend/ overview; templates/, sessions/, planner/ - each backend/ + frontend/
+│   │   ├── backend/                             # ViewModels and logic, one folder per component (auth, diary, meals, ...)
+│   │   │   ├── database/                        # All reads and writes: FirebaseModule; <component>/ interfaces, dao/, dto/
+│   │   │   └── utils/                           # Helpers used across components
+│   │   ├── frontend/                            # Screens, same components as backend/
+│   │   │   ├── navigation/                      # Bottom nav destinations (per-section accents) + NavHost
+│   │   │   ├── shared/                          # Shared UI and Compose theme (theme/)
+│   │   │   └── utils/                           # Units, week start, version and profile labels
+│   │   ├── notifications/                       # Habit reminder channel, WorkManager worker + scheduler
 │   │   └── MainActivity.kt
 │   ├── src/main/assets/exercises.json            # Bundled exercise catalog (~1,300 entries)
 │   ├── src/main/res/                             # strings.xml, themes, launcher icons
@@ -63,9 +59,8 @@ Each change is tracked as an issue with a checklist of automated and manual chec
 └── README.md
 ```
 
-Layering is **feature-package**, not layer-based: there is no `domain/` and no `di/`. Each top-level
-package owns its own screens, ViewModel(s), repository, and Firestore models. Cross-feature reuse
-belongs in `ui/`; features must not import each other's repositories. See
+The code has two parents, `backend/` and `frontend/`, each split by component; there is no `domain/` and no `di/`.
+Repositories and stored models live in `backend/database/<component>/`. `backend/` never imports `frontend/`. See
 `.claude/rules/architecture.md` for the invariants and reference implementations.
 
 ---
@@ -235,7 +230,7 @@ Runtime permissions declared in `app/src/main/AndroidManifest.xml`:
 ### Authentication
 
 - Firebase Authentication with **email/password** and **Google Sign-In** (via Credential Manager +
-  `googleid`), handled by `auth/backend/GoogleAuthClient.kt`
+  `googleid`), handled by `backend/auth/GoogleAuthClient.kt`
 - Sign-in renders on a fixed black-and-white screen, independent of the rest of the app's theme
 - Errors surface through `AuthViewModel`'s `_authError: MutableStateFlow<String?>`, wrapped in
   `runCatching { }.onFailure { }`
@@ -322,7 +317,7 @@ Runtime permissions declared in `app/src/main/AndroidManifest.xml`:
 
 - Material 3 with `SectionTheme` per-feature accent colors carried across the bottom nav and each
   section's screens: Calendar orange, Workout blue, Meals green, Diary purple
-  (`navigation/Destination.kt`)
+  (`frontend/navigation/Destination.kt`)
 - `MonochromeTheme` drives the black-and-white sign-in screen
 
 ### Exercise Catalog
@@ -344,23 +339,23 @@ All app data is per-user and lives under `users/{uid}/`:
 
 | Collection                          | Written by                          | Model                    |
 | ----------------------------------- | ----------------------------------- | ------------------------ |
-| `users/{uid}/diaryEntries`          | `diary/journal/backend/FirestoreDiaryRepository.kt` | `DiaryEntry`             |
-| `users/{uid}/bodyMeasurements`      | `diary/measurements/backend/FirestoreBodyCheckInRepository.kt` | `BodyCheckIn` (doc id = date) |
-| `users/{uid}/goals`                 | `diary/goals/backend/FirestoreGoalRepository.kt` | `Goal` (+ habits)        |
-| `users/{uid}/strengthSessions`      | `workout/sessions/backend/FirestoreStrengthRepository.kt` | `StrengthSession`        |
-| `users/{uid}/workoutTemplates`      | `workout/templates/backend/FirestoreWorkoutTemplateRepository.kt` | `WorkoutTemplate`     |
-| `users/{uid}/trainingRoutines`      | `workout/planner/backend/FirestoreTrainingPlanRepository.kt` | `TrainingRoutine` (one version per start date) |
-| `users/{uid}/trainingOverrides`     | `workout/planner/backend/FirestoreTrainingPlanRepository.kt` | `DayOverride` (keyed by the original date) |
-| `users/{uid}/meals`, `favourites`, `water`, `mealDays` | `meals/backend/FirestoreMealsRepository.kt` | planned / eaten meals, favourites, water, rest-day choice |
-| `users/{uid}/recipes`, `shopping`   | `meals/backend/FirestoreRecipesRepository.kt` | recipes, shopping list |
-| `users/{uid}/foods`                 | `meals/foods/backend/FirestoreFoodsRepository.kt` | your foods: values per 100 g / ml, pack size, barcode |
+| `users/{uid}/diaryEntries`          | `backend/database/diary/dao/FirestoreDiaryRepository.kt` | `DiaryEntry`             |
+| `users/{uid}/bodyMeasurements`      | `backend/database/diary/dao/FirestoreBodyCheckInRepository.kt` | `BodyCheckIn` (doc id = date) |
+| `users/{uid}/goals`                 | `backend/database/diary/dao/FirestoreGoalRepository.kt` | `Goal` (+ habits)        |
+| `users/{uid}/strengthSessions`      | `backend/database/workout/dao/FirestoreStrengthRepository.kt` | `StrengthSession`        |
+| `users/{uid}/workoutTemplates`      | `backend/database/workout/dao/FirestoreWorkoutTemplateRepository.kt` | `WorkoutTemplate`     |
+| `users/{uid}/trainingRoutines`      | `backend/database/workout/dao/FirestoreTrainingPlanRepository.kt` | `TrainingRoutine` (one version per start date) |
+| `users/{uid}/trainingOverrides`     | `backend/database/workout/dao/FirestoreTrainingPlanRepository.kt` | `DayOverride` (keyed by the original date) |
+| `users/{uid}/meals`, `favourites`, `water`, `mealDays` | `backend/database/meals/dao/FirestoreMealsRepository.kt` | planned / eaten meals, favourites, water, rest-day choice |
+| `users/{uid}/recipes`, `shopping`   | `backend/database/meals/dao/FirestoreRecipesRepository.kt` | recipes, shopping list |
+| `users/{uid}/foods`                 | `backend/database/meals/dao/FirestoreFoodsRepository.kt` | your foods: values per 100 g / ml, pack size, barcode |
 
 Settings (theme, week start, rest-timer vibration, Do Not Disturb, meal slots and targets) are stored
 on the device with DataStore, not in Firestore.
 
 ### Access Rules
 
-Only repositories touch `data/FirebaseModule.kt` - the app's single singleton, exposing `auth` and
+Only repositories touch `backend/database/FirebaseModule.kt` - the app's single singleton, exposing `auth` and
 `firestore` as `by lazy` vals plus a `userCollection(name)` helper that resolves
 `users/{uid}/<name>` and returns `null` when signed out. ViewModels and composables never call
 Firestore directly.

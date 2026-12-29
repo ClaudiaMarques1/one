@@ -15,17 +15,17 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
-import app.theone.android.auth.backend.AuthViewModel
-import app.theone.android.auth.frontend.SignInScreen
-import app.theone.android.data.E2eMode
-import app.theone.android.data.FirebaseModule
-import app.theone.android.navigation.OneNavHost
+import app.theone.android.backend.auth.AuthViewModel
+import app.theone.android.backend.database.E2eMode
+import app.theone.android.backend.database.FirebaseModule
+import app.theone.android.backend.database.settings.dto.isDark
+import app.theone.android.frontend.auth.SignInScreen
+import app.theone.android.frontend.navigation.OneNavHost
+import app.theone.android.frontend.settings.settingsViewModel
+import app.theone.android.frontend.shared.theme.OneTheme
+import app.theone.android.frontend.utils.LocalUnits
+import app.theone.android.frontend.utils.LocalWeekStart
 import app.theone.android.notifications.WorkoutDoNotDisturb
-import app.theone.android.settings.backend.isDark
-import app.theone.android.settings.frontend.settingsViewModel
-import app.theone.android.ui.LocalUnits
-import app.theone.android.ui.LocalWeekStart
-import app.theone.android.ui.theme.OneTheme
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {

@@ -15,14 +15,18 @@ sections_for_path() {
       ;;
     # Only app code counts from here: unit tests can't break a screen.
     app/src/main/kotlin/app/theone/android/*)
-      case "${1#app/src/main/kotlin/app/theone/android/}" in
+      # A component has the same name in backend/database/, backend/ and frontend/.
+      path="${1#app/src/main/kotlin/app/theone/android/}"
+      path="${path#backend/}"
+      path="${path#frontend/}"
+      case "${path#database/}" in
         auth/*) echo auth ;;
         # Units show in every section that has numbers.
-        settings/backend/Units.kt | ui/LocalUnits.kt) printf '%s\n' dashboard calendar workout meals diary ;;
+        settings/dto/Units.kt | utils/LocalUnits.kt) printf '%s\n' dashboard calendar workout meals diary ;;
         # Settings opens from Home's profile drawer.
         dashboard/* | settings/*) echo dashboard ;;
         # The planner's screens open from Calendar.
-        calendar/* | workout/planner/*) echo calendar ;;
+        calendar/* | workout/planner/* | workout/*TrainingPlan*) echo calendar ;;
         workout/* | exercise/*) echo workout ;;
         meals/*) echo meals ;;
         diary/*) echo diary ;;
