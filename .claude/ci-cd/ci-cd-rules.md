@@ -32,6 +32,16 @@ are the status-check names - renaming one breaks a branch-protection rule that r
   `git update-index --chmod=+x <file>`.
 - Required status checks on `master` are set in the GitHub ruleset `Protect master`, not in code; `develop` has none.
 
+## E2E on demand - `.github/workflows/e2e.yml` (#92)
+
+Only `workflow_dispatch`, never on PRs or pushes, not a required check. Start it from the Actions tab or with
+`gh workflow run e2e.yml --ref <branch> -f run=<what>`; `run` is `smoke` (default), `all` or sections (`meals,diary`).
+
+- One job: build the APK, install Maestro and the Firebase CLI (versions pinned in the file), boot an API 34 emulator,
+  then `scripts/e2e.sh`. With `CI` set the script skips the Google sign-back-in.
+- The `e2e-report` artifact has the report, screenshots and logs. No secrets: placeholder config, `demo-one` project.
+- Keep the Maestro and Firebase versions in step with the README table.
+
 ## Releases
 
 Process: `docs/releases/README.md`. Both workflows run `scripts/release-check.sh`.
@@ -51,12 +61,9 @@ Process: `docs/releases/README.md`. Both workflows run `scripts/release-check.sh
 scripts/tests/release-test.sh        # release rules, runs in the test job
 ./gradlew test lint assembleDebug    # what the three CI jobs run
 scripts/emulator.sh                  # boot Pixel_7 if needed, install + open the app for manual testing
-scripts/e2e.sh                       # Maestro E2E flows vs the Firebase emulators (#80), local only
+scripts/e2e.sh                       # Maestro E2E flows vs the Firebase emulators (#80); in CI on demand
 ```
 
 ## Not in CI (separate tickets)
 
-`connectedAndroidTest` (needs an emulator), `assembleRelease` (#14, R8), a coverage report (#37 Phase 2),
-and the E2E flows (`scripts/e2e.sh`, #80 - local). E2E ticket 2 (own card) adds a CI workflow that runs
-**only on demand** (`workflow_dispatch`): the user starts it for a change they deem big - never on every PR
-or push, and not a required check (~25 min full suite). It needs no secrets (`demo-one` never reaches real Firebase).
+`connectedAndroidTest` (needs an emulator), `assembleRelease` (#14, R8) and a coverage report (#37 Phase 2).

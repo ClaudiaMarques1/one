@@ -135,6 +135,9 @@ else
 fi
 echo "Report: $REPORT"
 
+# CI (#92): a throwaway emulator, no Google account to go back to.
+if [ -n "${CI:-}" ]; then exit "$status"; fi
+
 # The flows end signed in as an emulator-only @one.test user, which can't save anything once the app is back
 # on the real project. Sign back in with the device's Google account so manual testing works straight away.
 echo "Signing back in with the device's Google account (real Firebase)..."

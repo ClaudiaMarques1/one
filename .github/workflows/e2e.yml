@@ -1,0 +1,100 @@
+# Maestro E2E flows on an Android emulator, against local Firebase emulators (#92). Only when started by hand:
+#   Actions tab -> E2E -> Run workflow, or: gh workflow run e2e.yml --ref <branch> -f run=meals,diary
+# Not a required check. No secrets: the flows never reach real Firebase.
+name: E2E
+
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: 'smoke, all, or sections: auth,dashboard,calendar,workout,meals,diary'
+        default: smoke
+  # TEMPORARY (#92): lets the workflow be tried before it is on develop. Remove before review.
+  push:
+    branches: ['feature/cmarques/92-e2e-in-ci']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MAESTRO_VERSION: 2.12.1
+  MAESTRO_SHA256: 54dbb0716425626604973cbb374c585ca30272375d9ce15177a1152765ddd9d7
+  FIREBASE_TOOLS_VERSION: 15.37.0
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      # First, so a typo fails in seconds and only known words reach the command line.
+      - name: Read what to run
+        env:
+          RUN: ${{ inputs.run || 'smoke' }}
+        run: |
+          . scripts/lib/e2e-sections.sh
+          case "$RUN" in
+            smoke) args=--smoke ;;
+            all) args= ;;
+            *)
+              for section in ${RUN//,/ }; do
+                case " $E2E_SECTIONS " in
+                  *" $section "*) ;;
+                  *) echo "::error::Unknown section '$section'. Use smoke, all, or: $E2E_SECTIONS"; exit 1 ;;
+                esac
+              done
+              args="--section ${RUN// /}"
+              ;;
+          esac
+          echo "E2E_ARGS=$args" >> "$GITHUB_ENV"
+          echo "Running: ${args:-every flow}" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: ./.github/actions/placeholder-google-services
+
+      # Before the emulator starts, so the two don't compete for the runner.
+      - name: Build debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Install Maestro and the Firebase CLI
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" \
+            "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$HOME"
+          npm install --global --no-fund --no-audit "firebase-tools@$FIREBASE_TOOLS_VERSION"
+          # The Firebase emulators need Java 21; the runner's default is older.
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+
+      - name: Allow hardware acceleration (KVM)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Same Android version and screen as the local Pixel_7 emulator.
+      - name: Run the flows
+        uses: reactivecircus/android-emulator-runner@e93c997dcab69054e999e3924af3d21c4a736e13 # v2.9.0
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          script: scripts/e2e.sh $E2E_ARGS
+
+      - name: Upload the report and screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report
+          path: |
+            build/e2e/report.html
+            ~/.maestro/tests/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 14

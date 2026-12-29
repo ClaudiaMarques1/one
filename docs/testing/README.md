@@ -64,7 +64,8 @@ Before trusting a new test, break the app on purpose and check that it fails.
 scripts/e2e.sh --smoke                               # E2E: the quick check
 ```
 
-Unit and screen tests also run in CI on every pull request. E2E runs locally only: setup and options are in the
+Unit and screen tests also run in CI on every pull request. E2E runs locally, or on GitHub
+when someone starts it: setup and options are in the
 [main README](../../README.md#end-to-end-tests-e2e), and when to run it is in
 [`test-execution.md`](../../.claude/rules/test-execution.md).
 

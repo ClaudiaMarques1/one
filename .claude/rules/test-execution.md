@@ -36,7 +36,8 @@ A changed on-screen text breaks the flows that tap it: update the flow in the sa
 A flow that fails because the **app** is wrong is a finding for the user, not a test to rewrite.
 Gotchas: `.claude/notes/maestro-e2e.md`.
 CI (`.github/workflows/unit-tests.yml`) runs `test`, `lint` and `build` (`assembleDebug`) as separate
-jobs on every PR; device checks stay local.
+jobs on every PR; device checks stay local. The user can also
+start the E2E flows on GitHub (`e2e.yml`, #92) - never start it yourself unless asked.
 
 ## Screenshots
 
