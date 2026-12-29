@@ -40,7 +40,7 @@ import app.theone.android.frontend.workout.sessions.ActiveWorkoutContent
 import app.theone.android.frontend.workout.sessions.ActiveWorkoutPanel
 import app.theone.android.frontend.workout.sessions.ActiveWorkoutSheet
 import app.theone.android.frontend.workout.sessions.MusicPanel
-import app.theone.android.frontend.workout.sessions.NotesCard
+import app.theone.android.frontend.workout.sessions.components.NotesCard
 import app.theone.android.frontend.workout.templates.TemplateBuilderContent
 import app.theone.android.notifications.WorkoutDoNotDisturb
 

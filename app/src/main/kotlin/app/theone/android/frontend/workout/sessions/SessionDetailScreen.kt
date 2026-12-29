@@ -86,6 +86,8 @@ import app.theone.android.frontend.shared.theme.WarmSecondaryText
 import app.theone.android.frontend.shared.theme.WarmSurface
 import app.theone.android.frontend.shared.theme.WorkoutInk
 import app.theone.android.frontend.utils.LocalUnits
+import app.theone.android.frontend.workout.sessions.components.NotesCard
+import app.theone.android.frontend.workout.sessions.components.SetTable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn

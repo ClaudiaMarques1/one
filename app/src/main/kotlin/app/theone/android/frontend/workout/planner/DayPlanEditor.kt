@@ -53,6 +53,8 @@ import app.theone.android.backend.workout.planner.EditorKind
 import app.theone.android.backend.workout.planner.TrainingPlanViewModel
 import app.theone.android.frontend.shared.dashedBorder
 import app.theone.android.frontend.shared.theme.CalendarColors
+import app.theone.android.frontend.workout.planner.components.RoundButton
+import app.theone.android.frontend.workout.planner.components.TimeDialog
 import java.time.LocalDate
 
 private val C = CalendarColors
