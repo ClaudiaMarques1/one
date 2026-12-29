@@ -16,7 +16,8 @@ Branch `feature/cmarques/92-e2e-in-ci` from `develop` (0c69327, after #142 and #
 ## Checklist
 
 - [x] Workflow, script change, docs
-- [ ] Smoke run green on GitHub
-- [ ] Remove the temporary trigger
+- [x] Smoke run green on GitHub (run 52618659206: 9 min in all, the flow itself 2m 41s). The first run failed: the
+      emulator action was pinned to v2.9.0, an old release; now v2.38.0.
+- [x] Remove the temporary trigger
 - [ ] PR (`Closes #92`)
 - [ ] After the merge: start it once from the Actions tab

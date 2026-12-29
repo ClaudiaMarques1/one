@@ -9,9 +9,6 @@ on:
       run:
         description: 'smoke, all, or sections: auth,dashboard,calendar,workout,meals,diary'
         default: smoke
-  # TEMPORARY (#92): lets the workflow be tried before it is on develop. Remove before review.
-  push:
-    branches: ['feature/cmarques/92-e2e-in-ci']
 
 permissions:
   contents: read
@@ -35,7 +32,7 @@ jobs:
       # First, so a typo fails in seconds and only known words reach the command line.
       - name: Read what to run
         env:
-          RUN: ${{ inputs.run || 'smoke' }}
+          RUN: ${{ inputs.run }}
         run: |
           . scripts/lib/e2e-sections.sh
           case "$RUN" in
