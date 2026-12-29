@@ -63,6 +63,7 @@ check "perf is a fix" "Fixes|data: bound queries - PR #129" "$(note_line "$merge
 check "title that isn't conventional" "Other|Add calendar - PR #129" "$(note_line "$merge" "Add calendar")"
 check "conventional merge subject" "Chores and docs|docs: Restructure README" \
   "$(note_line "chore(docs): Restructure README" "")"
+check "squashed PR" "Features|meals: search recipes (#12)" "$(note_line "feat(meals): search recipes (#12)" "")"
 check "back-merge left out" "" "$(note_line "$merge" "chore(release): merge 0.1.0 back into develop")"
 check "branch sync left out" "" "$(note_line "Merge branch 'develop' into x" "")"
 

@@ -46,16 +46,23 @@ through that PR.
 5. **Tag** the merge commit. Pushing the tag publishes the release:
 
    ```bash
-   git switch master && git pull
-   git tag -a X.Y.Z -m "X.Y.Z"
+   git fetch origin
+   git tag -a X.Y.Z -m "X.Y.Z" origin/master
    git push origin X.Y.Z
    ```
 
-   The Release workflow checks the tag, creates the GitHub release and opens the `master` -> `develop` PR.
+   This tags `master` on GitHub without switching branches. The Release workflow checks the tag, creates the GitHub
+   release and opens the PR that brings the release back into `develop`.
 
-6. **Merge back.** Merge that PR with a merge commit. **Don't click "Delete branch"** - the branch is `master`.
-   If the workflow couldn't open it:
-   `gh pr create --base develop --head master --title "chore(release): merge X.Y.Z back into develop"`.
+6. **Merge back.** Merge that PR (`chore/back-merge-X.Y.Z` -> `develop`) with a merge commit. If no checks start on
+   it, close and reopen it: GitHub doesn't always run them on a PR a workflow opened. If the workflow couldn't open it:
+
+   ```bash
+   git push origin "X.Y.Z^{}:refs/heads/chore/back-merge-X.Y.Z"
+   gh pr create --base develop --head chore/back-merge-X.Y.Z --title "chore(release): merge X.Y.Z back into develop"
+   ```
+
+   Never open it from `master` itself: resolving a conflict on GitHub would merge `develop` into `master`.
 7. **Manual steps.** Do the ones listed in the notes, such as deploying `firestore.rules`.
 8. **Close the release ticket** by hand: GitHub only closes tickets by itself for PRs into `develop`.
 
@@ -64,9 +71,12 @@ through that PR.
 Same steps, cut from `master` with the patch bumped:
 
 ```bash
-git switch master && git pull
-git switch -c hotfix/X.Y.Z
+git fetch origin
+git switch --no-track -c hotfix/X.Y.Z origin/master
 ```
+
+Never switch your folder to an old local `master`: files that were tracked there and are ignored now can be deleted
+by the next pull. If a build then says `google-services.json` is missing, download it again from the Firebase Console.
 
 Run `/release`, commit the fix on the branch, describe it in the notes, and continue from step 3. If a release
 branch is open at the same time, merge `master` into it after the hotfix and raise its `versionCode` by 1.
@@ -85,4 +95,5 @@ branch is open at the same time, merge `master` into it after the hotfix and rai
 
 - Settings -> Actions -> General: enable "Allow GitHub Actions to create and approve pull requests", so the
   workflow can open the back-merge PR.
-- Settings -> Rules -> `NoDeletion`: add `master` and `develop` as target branches and set it to Active.
+- Settings -> Rules -> `Protect master` (active since 2026-12-29): changes only through a PR with `release-check`,
+  `test`, `lint` and `build` green, no deletion, no force push. Keep the check names in step with the workflows.

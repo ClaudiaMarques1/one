@@ -1,6 +1,6 @@
 # Meals -> Food Diary -> add a new meal to Breakfast -> it's listed.
 appId: app.theone.android
-name: 05-meal
+name: meals-happy
 tags:
   - meals
   - happy

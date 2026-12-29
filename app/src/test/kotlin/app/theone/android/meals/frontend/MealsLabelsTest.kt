@@ -110,4 +110,11 @@ class MealsLabelsTest {
         assertNull(parseAmount("-3"))
         assertNull(parseAmount("ten"))
     }
+
+    @Test
+    fun `amount fields - only whole numbers up to the largest Int`() {
+        assertEquals(0, parseAmount("   "))
+        assertEquals(Int.MAX_VALUE, parseAmount("2147483647"))
+        listOf("2147483648", "3.5", "1 2", "!@#", "💪").forEach { assertNull(it, parseAmount(it)) }
+    }
 }

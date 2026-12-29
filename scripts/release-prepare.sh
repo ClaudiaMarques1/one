@@ -4,7 +4,7 @@
 # the index, as two local commits. The version comes from the branch name. Never pushes.
 #
 # Usage: git switch develop && git pull && git switch -c release/X.Y.Z && scripts/release-prepare.sh
-#        git switch master && git pull && git switch -c hotfix/X.Y.Z && scripts/release-prepare.sh
+#        git fetch origin && git switch --no-track -c hotfix/X.Y.Z origin/master && scripts/release-prepare.sh
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -51,6 +51,19 @@ if [ -n "$last" ]; then
   range="refs/tags/$last..HEAD"
 fi
 
+# Draft notes, one line per change on the base branch, newest first: merged PRs, and squashed ones as the single
+# commit they became. Built before anything is written, so a failure here leaves the branch as it was.
+today="$(date +%Y-%m-%d)"
+entries="$(
+  git log -z --first-parent --format='%s%n%b' "$range" |
+    while IFS= read -r -d '' message || [ -n "$message" ]; do
+      { IFS= read -r subject; IFS= read -r body || true; } <<<"$message"
+      note_line "$subject" "$body"
+    done
+)"
+draft="$(build_notes "$version" "$today" <<<"$entries")"
+index="$(add_index_row "$RELEASES_INDEX" "$version" "$today")" || fail "$RELEASES_INDEX has no release table."
+
 # 1. Version bump.
 code=$((master_code + 1))
 sed -i -e "s/versionName = \"[^\"]*\"/versionName = \"$version\"/" \
@@ -58,17 +71,8 @@ sed -i -e "s/versionName = \"[^\"]*\"/versionName = \"$version\"/" \
 git add "$GRADLE_FILE"
 git commit --quiet -m "chore(release): bump version to $version"
 
-# 2. Draft notes, one line per PR merged into the base branch, newest first.
-today="$(date +%Y-%m-%d)"
-entries="$(
-  git log -z --merges --first-parent --format='%s%n%b' "$range" |
-    while IFS= read -r -d '' message || [ -n "$message" ]; do
-      { IFS= read -r subject; IFS= read -r body || true; } <<<"$message"
-      note_line "$subject" "$body"
-    done
-)"
-build_notes "$version" "$today" <<<"$entries" >"$notes"
-index="$(add_index_row "$RELEASES_INDEX" "$version" "$today")" || fail "$RELEASES_INDEX has no release table."
+# 2. Notes and index.
+printf '%s\n' "$draft" >"$notes"
 printf '%s\n' "$index" >"$RELEASES_INDEX"
 git add "$notes" "$RELEASES_INDEX"
 git commit --quiet -m "docs(release): $version release notes"
@@ -81,4 +85,4 @@ Next:
   2. git push -u origin $branch
   3. gh pr create --base master --title \"$(release_title "$version")\" --body-file $notes
   4. After the merge (merge commit), tag master:
-     git switch master && git pull && git tag -a $version -m \"$version\" && git push origin $version"
+     git fetch origin && git tag -a $version -m \"$version\" origin/master && git push origin $version"

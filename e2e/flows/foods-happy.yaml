@@ -1,0 +1,39 @@
+# A food typed by hand: saved per 100 g, logged for 200 g with the values doubled, and a favourite.
+appId: app.theone.android
+name: foods-happy
+tags:
+  - happy
+  - meals
+---
+- runFlow: ../subflows/sign-up.yaml
+- tapOn:
+    text: "Meals"
+    index: -1
+- tapOn: "Plan breakfast"
+- tapOn: "Foods"
+- tapOn: "Add as new"
+- tapOn: "Food name"
+- inputText: "E2E rice"
+- tapOn: "Calories"
+- inputText: "350"
+- tapOn: "Protein"
+- inputText: "7"
+- tapOn: "Carbs"
+- inputText: "78"
+- tapOn: "Fat"
+- inputText: "1"
+- tapOn: "Save"
+- assertVisible: "E2E rice"
+- tapOn: "Add E2E rice to favourites"
+- assertVisible: "Remove E2E rice from favourites"
+# Saving picks the food, with 100 g filled in. A filled field's label is no tap target, so tap the value.
+- tapOn: "100"
+- eraseText
+- inputText: "200"
+- assertVisible: "700 kcal.*"
+- hideKeyboard
+- tapOn: "Favourites"
+- assertVisible: "E2E rice"
+- tapOn: "Add 1 to Breakfast"
+- assertVisible: "E2E rice.*"
+- assertVisible: "700 kcal · P 14 · C 156 · F 2.*"

@@ -30,7 +30,7 @@ are the status-check names - renaming one breaks a branch-protection rule that r
   file as a repository secret - that's its own ticket.
 - `gradlew` and `scripts/*.sh` must stay executable in git (`100755`); fix with
   `git update-index --chmod=+x <file>`.
-- Required status checks on `develop` and `master` are set in GitHub branch protection, not in code.
+- Required status checks on `master` are set in the GitHub ruleset `Protect master`, not in code; `develop` has none.
 
 ## Releases
 
@@ -39,7 +39,7 @@ Process: `docs/releases/README.md`. Both workflows run `scripts/release-check.sh
 | Workflow | Trigger | Does |
 |---|---|---|
 | `release-check.yml` | PR into `master` | Fails unless branch, `versionName`, `versionCode`, notes, index row and title agree, with no `TODO` left |
-| `release.yml` | tag `X.Y.Z` pushed | Checks the tag is on `master`, creates the GitHub release from the notes, opens the `master` -> `develop` PR |
+| `release.yml` | tag `X.Y.Z` pushed | Checks the tag is on `master`, creates the GitHub release from the notes, opens the `chore/back-merge-X.Y.Z` -> `develop` PR |
 
 - `release.yml` is the only workflow with write permissions, and uses the built-in token, no secret. Opening the PR
   needs the repo setting "Allow GitHub Actions to create and approve pull requests"; without it the step only warns.

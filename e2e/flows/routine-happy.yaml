@@ -1,13 +1,12 @@
 # Calendar -> set up a rotating split on every day -> Save plan -> the week card shows planned days.
 appId: app.theone.android
-name: 04-routine
+name: routine-happy
 tags:
   - calendar
   - happy
 ---
-- launchApp:
-    arguments:
-      e2e: "true"
+- runFlow: ../subflows/sign-up.yaml
+- runFlow: ../subflows/create-template.yaml
 - tapOn:
     text: "Calendar"
     index: -1
