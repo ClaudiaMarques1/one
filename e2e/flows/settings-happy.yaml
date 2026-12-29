@@ -1,0 +1,26 @@
+# Settings: energy in kJ, picked in Settings -> Meals, shows on Home and in Meals (2,300 kcal = 9,623 kJ).
+appId: app.theone.android
+name: settings-happy
+tags:
+  - happy
+  - dashboard
+---
+- runFlow: ../subflows/sign-up.yaml
+- assertVisible: "2,300"
+# The avatar has no label of its own, only the initials.
+- tapOn:
+    leftOf: "Good .*"
+- tapOn: "Settings"
+- tapOn: "Meals"
+- scrollUntilVisible:
+    element: "kJ"
+- tapOn: "kJ"
+- back
+- assertVisible: "Appearance"
+- back
+- assertVisible: "9,623"
+- assertVisible: "kJ left"
+- tapOn:
+    text: "Meals"
+    index: -1
+- assertVisible: '9,623\s+kJ left today'

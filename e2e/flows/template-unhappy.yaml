@@ -21,7 +21,7 @@ tags:
 - assertVisible:
     containsChild: "Save template"
     enabled: false
-# A name but the only exercise removed. (Name + exercise saving is 03-template's job: Maestro's
+# A name but the only exercise removed. (Name + exercise saving is smoke's job: Maestro's
 # `enabled: true` doesn't match the enabled Compose button, so it isn't asserted here.)
 - tapOn:
     below: "Template name"

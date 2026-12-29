@@ -17,18 +17,25 @@ tags:
 - inputText: "E2E invalid"
 - tapOn: "Calories"
 - inputText: "100"
-- runFlow:
-    file: ../subflows/meal-bad-amounts.yaml
-    env:
-      FIELD: "Protein"
-- runFlow:
-    file: ../subflows/meal-bad-amounts.yaml
-    env:
-      FIELD: "Carbs"
-- runFlow:
-    file: ../subflows/meal-bad-amounts.yaml
-    env:
-      FIELD: "Fat"
+# One bad value per macro field shows it is wired up; the parsing itself is in MealsLabelsTest.
+- tapOn: "Protein"
+- inputText: "-5"
+- assertVisible:
+    containsChild: "Add to Breakfast"
+    enabled: false
+- eraseText
+- tapOn: "Carbs"
+- inputText: "-5"
+- assertVisible:
+    containsChild: "Add to Breakfast"
+    enabled: false
+- eraseText
+- tapOn: "Fat"
+- inputText: "-5"
+- assertVisible:
+    containsChild: "Add to Breakfast"
+    enabled: false
+- eraseText
 # Calories: clear the valid 100 first (it's not empty, so its label isn't a tap target)
 - tapOn: "100"
 - eraseText

@@ -1,4 +1,4 @@
-# Diary: a journal entry, then a goal with one habit; both are listed after saving.
+# Diary: a journal entry, a body check-in, then a goal with one habit; each is shown after saving.
 appId: app.theone.android
 name: diary-happy
 tags:
@@ -14,6 +14,17 @@ tags:
 - tapOn: "Save entry"
 - assertVisible: "Energy 5/10"
 - assertVisible: "Sleep 8 h"
+# Body check-in
+- scrollUntilVisible:
+    element: "Check in"
+- tapOn: "Check in"
+- tapOn: "Weight"
+- inputText: "72.5"
+- tapOn: "Save check-in"
+- assertVisible: "72.5 kg"
+- scrollUntilVisible:
+    element: "Goals"
+    direction: UP
 - tapOn: "Goals"
 - tapOn: "New goal"
 # "Goal name" is a Text above the field, so tap the field under it.

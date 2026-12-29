@@ -98,6 +98,11 @@ class DayEditorTest {
         val late = editor(15, listOf(DayOverride("2026-10-15", time = "23:00")))
         assertFalse(late.canTimeUp)
         assertTrue(late.canTimeDown)
+        val early = editor(15, listOf(DayOverride("2026-10-15", time = "05:00")))
+        assertTrue(early.canTimeUp)
+        assertFalse(early.canTimeDown)
+        assertEquals(LocalTime.of(23, 0), DayEditor.stepTime(LocalTime.of(23, 0), 30))
+        assertEquals(LocalTime.of(5, 0), DayEditor.stepTime(LocalTime.of(5, 0), -30))
     }
 
     @Test

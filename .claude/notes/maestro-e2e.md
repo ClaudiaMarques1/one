@@ -8,7 +8,8 @@
 - **`hideKeyboard` on Android is Back.** With no keyboard open it leaves the screen (or the app). Only call it
   right after typing, or guarded (`runFlow: when: notVisible: <something the keyboard covers>`).
 - **Labels drawn above a field** (`LabeledField` in the template builder) aren't the field - tap
-  `below: "<label>"`. In-field `label =` texts (Meals, sign-in) are fine to tap while the field is empty.
+  `below: "<label>"`. In-field `label =` texts (Meals, sign-in) are fine to tap while the field is empty;
+  once it has a value, tap the value (`foods-happy`, #132).
 - **Compose buttons:** `enabled` sits on the Button node, its Text child always reports enabled - assert
   `containsChild: "<label>"` + `enabled: false`. `enabled: true` didn't match (2.12.1): prove enabled by
   tapping and checking the result.
@@ -22,7 +23,8 @@
 - **Emulator "failed to attach":** the app process sometimes never starts (blank screen 30 s+, no app log
   lines). Not the app - `subflows/fresh-launch.yaml` retries.
 - Seeding through Firestore REST needs the project id from `google-services.json` (off-limits) - flows
-  create their own data through the UI instead.
+  create their own data through the UI instead. Decision (#132): no seed data; every flow signs up its own account
+  and makes what it needs, so any flow runs alone and in any order. Keep it that way for new flows.
 - **After a run the flows leave the app signed in as an E2E user** (`…@one.test`, emulator-only), which can't
   save anything on the real project (`PERMISSION_DENIED`; 2026-12-11, and the user couldn't save entries on
   2026-12-12). `scripts/e2e.sh` now ends with `e2e/restore-real-account.yaml`: a normal launch with a clean state,

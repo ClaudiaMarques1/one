@@ -1,4 +1,5 @@
-# Planner limits: weekly target 1..7, split 1..6 workouts, a day's time 05:00..23:00 (DayEditor.stepTime).
+# Planner limits: weekly target 1..7, split 1..6 workouts. A day's time limits (05:00..23:00) are in DayEditorTest:
+# reaching them here took 46 taps.
 # Buttons at a limit are disabled. RoundButton carries its own label + enabled state; an IconButton's label
 # sits on its Icon child, so those are matched with containsChild.
 appId: app.theone.android
@@ -56,37 +57,3 @@ tags:
     containsChild: "Remove A"
     enabled: false
 - assertVisible: "Add a workout"
-
-# Every day trains, so today always has a planned session to edit
-- tapOn: "Sunday"
-- tapOn: "Monday"
-- tapOn: "Tuesday"
-- tapOn: "Wednesday"
-- tapOn: "Thursday"
-- tapOn: "Friday"
-- tapOn: "Saturday"
-- tapOn: "Save plan"
-- assertNotVisible: "Save plan"
-
-# Today's day editor: 18:00 -> +30 min x10 = 23:00 (stops), -30 min x36 = 05:00 (stops)
-- evalScript: ${output.today = '' + new Date().getDate()}
-- tapOn: ${output.today}
-- scrollUntilVisible:
-    element: "30 minutes later"
-- assertVisible: "18:00"
-- repeat:
-    times: 10
-    commands:
-      - tapOn: "30 minutes later"
-- assertVisible: "23:00"
-- assertVisible:
-    text: "30 minutes later"
-    enabled: false
-- repeat:
-    times: 36
-    commands:
-      - tapOn: "30 minutes earlier"
-- assertVisible: "05:00"
-- assertVisible:
-    text: "30 minutes earlier"
-    enabled: false
