@@ -1,0 +1,43 @@
+# The quick check after every change: one sign-up, then one real action per section, each saved and read back.
+appId: app.theone.android
+name: smoke
+tags:
+  - smoke
+---
+- runFlow: ../subflows/sign-up.yaml
+# Home: a glass of water is saved
+- tapOn: "Add a glass"
+- assertVisible: "1 of 10 glasses"
+# Meals: a meal is added
+- tapOn:
+    text: "Meals"
+    index: -1
+- tapOn: "Plan breakfast"
+- runFlow: ../subflows/new-whole-meal.yaml
+- tapOn: "Meal name"
+- inputText: "E2E smoke"
+- tapOn: "Calories"
+- inputText: "350"
+- tapOn:
+    text: "Add to Breakfast"
+    index: -1
+- assertVisible: "E2E smoke"
+# Diary: today's entry is saved
+- tapOn:
+    text: "Diary"
+    index: -1
+- tapOn: "Write today's entry"
+- tapOn: "Save entry"
+- assertVisible: "Energy 5/10"
+# Workout: a template is saved
+- runFlow: ../subflows/create-template.yaml
+# Calendar opens
+- tapOn:
+    text: "Calendar"
+    index: -1
+- assertVisible: "Training this week"
+# Home again, with what was saved
+- tapOn:
+    text: "Home"
+    index: -1
+- assertVisible: "1 of 10 glasses"

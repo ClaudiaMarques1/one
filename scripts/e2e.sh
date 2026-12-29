@@ -8,7 +8,11 @@
 # Needs: a booted device/emulator, the Firebase CLI (npm install -g firebase-tools) and the Maestro CLI
 # (zip from github.com/mobile-dev-inc/maestro/releases, found on PATH or ~/maestro/bin).
 #
-# Usage: scripts/e2e.sh                          all flows, in e2e/flows/config.yaml order
+# Usage: scripts/e2e.sh --smoke                  the quick check after every change: one action per section
+#        scripts/e2e.sh --changed                smoke + the sections this branch changed (scripts/lib/e2e-sections.sh)
+#        scripts/e2e.sh --changed --plan         only print what --changed would run (no device needed)
+#        scripts/e2e.sh --section meals,diary    those sections: auth, dashboard, calendar, workout, meals, diary
+#        scripts/e2e.sh                          all flows, in e2e/flows/config.yaml order
 #        scripts/e2e.sh --include-tags unhappy   only flows with that tag (any `maestro test` option works)
 #        E2E_DEVICE=emulator-5556 scripts/e2e.sh which device, when more than one is attached
 #        Each run writes build/e2e/report.html (pass/fail per flow).
@@ -16,13 +20,40 @@
 #                                                until Ctrl+C - the backend for Maestro Studio
 set -euo pipefail
 
-STUDIO=""
-if [ "${1:-}" = "--studio" ]; then
-  STUDIO=1
-  shift
-fi
-
 cd "$(dirname "$0")/.."
+. scripts/lib/e2e-sections.sh
+
+STUDIO=""
+case "${1:-}" in
+  --studio)
+    STUDIO=1
+    shift
+    ;;
+  --smoke)
+    shift
+    set -- --include-tags smoke "$@"
+    ;;
+  --section)
+    [ -n "${2:-}" ] || { echo "Which section? One or more of: $E2E_SECTIONS" >&2; exit 1; }
+    for section in ${2//,/ }; do
+      case " $E2E_SECTIONS " in
+        *" $section "*) ;;
+        *) echo "Unknown section '$section' - use: $E2E_SECTIONS" >&2; exit 1 ;;
+      esac
+    done
+    tags="$2"
+    shift 2
+    set -- --include-tags "$tags" "$@"
+    ;;
+  --changed)
+    shift
+    tags="$(printf 'smoke\n%s' "$(changed_sections)" | paste -sd, -)"
+    echo "Changed on this branch -> ${tags%,}"
+    if [ "${1:-}" = "--plan" ]; then exit 0; fi
+    set -- --include-tags "${tags%,}" "$@"
+    ;;
+esac
+
 . scripts/lib/android-sdk.sh
 
 # Java for the Firebase emulators and Maestro: Android Studio's bundled JDK when none is set.

@@ -4,6 +4,7 @@
 appId: app.theone.android
 name: auth-invalid
 tags:
+  - auth
   - invalid
 ---
 - evalScript: ${output.longEmail = 'e2e' + 'x'.repeat(190) + '@one.test'}

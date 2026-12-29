@@ -4,6 +4,7 @@
 appId: app.theone.android
 name: planner-boundary
 tags:
+  - calendar
   - boundary
 ---
 - runFlow: ../subflows/sign-up.yaml

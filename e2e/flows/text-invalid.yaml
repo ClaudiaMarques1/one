@@ -3,6 +3,8 @@
 appId: app.theone.android
 name: text-invalid
 tags:
+  - meals
+  - workout
   - invalid
 ---
 - runFlow: ../subflows/sign-up.yaml

@@ -2,6 +2,9 @@
 appId: app.theone.android
 name: 01-sign-up
 tags:
+  - auth
+  - workout
+  - calendar
   - happy
 ---
 - runFlow: ../subflows/sign-up.yaml

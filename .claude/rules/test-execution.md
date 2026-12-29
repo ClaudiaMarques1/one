@@ -19,10 +19,18 @@ and ticked by the user after testing on the emulator.
 
 Every `.kt` / `.kts` change also needs `./gradlew lint` (runs ktlint against the baseline).
 
-**E2E (#80):** `scripts/e2e.sh` runs the Maestro flows (`e2e/flows/`, tags happy / unhappy / boundary /
-edge / invalid) against the Firebase emulators; report at `build/e2e/report.html`. Not a per-change check
-(user, 2026-11-29: too long). Only when a change touches a screen the flows use: `--include-tags happy`
-(~3 min). The full suite (~25 min) only when E2E itself changes or the user asks - later in CI instead.
+**E2E (#80), in this order:**
+
+1. **Smoke, after every app change** (code, resources, manifest, Gradle), once the unit tests pass: `scripts/e2e.sh --smoke`.
+   One flow that signs up and saves something real in each section. Not for docs-only or test-only changes.
+2. **The changed sections, before the hand-over** (`/verify`): `scripts/e2e.sh --changed`. Runs the smoke test plus the flows of
+   the sections the branch touches; `--changed --plan` only prints them. By hand: `--section meals,diary`.
+3. **Everything** (no arguments): only when the user asks.
+
+Sections: auth, dashboard (with Settings), calendar (with the planner), workout, meals, diary. Each is a tag in `e2e/flows/*.yaml`;
+`scripts/lib/e2e-sections.sh` maps folders to them - a new feature package needs a line there, a new flow a section tag.
+Shared code (`ui/`, `navigation/`, `data/`, `notifications/`) maps to no section: the smoke test covers it; add `--section` for a
+section it clearly affects. After a fix, re-run only the failing flow (`scripts/e2e.sh e2e/flows/<flow>.yaml`).
 A changed on-screen text breaks the flows that tap it: update the flow in the same change.
 A flow that fails because the **app** is wrong is a finding for the user, not a test to rewrite.
 Gotchas: `.claude/notes/maestro-e2e.md`.

@@ -18,6 +18,7 @@ assignees: ClaudiaMarques1
 - [ ] `./gradlew lint`
 - [ ] `./gradlew assembleDebug`
 - [ ] Installed and opened on the emulator
+- [ ] E2E: smoke test + the changed sections (`scripts/e2e.sh --changed`)
 ### Manual (emulator)
 <!-- Front-facing / data / platform only. Ticked by you after testing. One numbered step each. -->
 - [ ] 1. <step> - expect <result>

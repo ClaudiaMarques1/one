@@ -4,6 +4,7 @@
 appId: app.theone.android
 name: meals-invalid
 tags:
+  - meals
   - invalid
 ---
 - runFlow: ../subflows/sign-up.yaml

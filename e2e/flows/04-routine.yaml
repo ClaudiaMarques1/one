@@ -2,6 +2,7 @@
 appId: app.theone.android
 name: 04-routine
 tags:
+  - calendar
   - happy
 ---
 - launchApp:

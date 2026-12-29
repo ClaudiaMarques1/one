@@ -1,0 +1,34 @@
+# Diary: a journal entry, then a goal with one habit; both are listed after saving.
+appId: app.theone.android
+name: diary-happy
+tags:
+  - happy
+  - diary
+---
+- runFlow: ../subflows/sign-up.yaml
+- tapOn:
+    text: "Diary"
+    index: -1
+- tapOn: "Write today's entry"
+- tapOn: "More sleep"
+- tapOn: "Save entry"
+- assertVisible: "Energy 5/10"
+- assertVisible: "Sleep 8 h"
+- tapOn: "Goals"
+- tapOn: "New goal"
+# "Goal name" is a Text above the field, so tap the field under it.
+- tapOn:
+    below: "Goal name"
+    index: 0
+- inputText: "E2E goal"
+- hideKeyboard
+# The "Habit name" hint sits behind its field, so Maestro can't see it: tap the field left of the count.
+- tapOn:
+    leftOf: "0 times"
+    below: "Goal name"
+    index: 0
+- inputText: "E2E habit"
+- hideKeyboard
+- tapOn: "Save goal"
+- assertVisible: "E2E goal"
+- assertVisible: "E2E habit.*"

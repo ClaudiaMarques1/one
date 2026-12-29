@@ -3,6 +3,7 @@
 appId: app.theone.android
 name: meals-boundary
 tags:
+  - meals
   - boundary
 ---
 - runFlow: ../subflows/sign-up.yaml
