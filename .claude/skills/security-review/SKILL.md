@@ -14,8 +14,8 @@ general checks too. Changes nothing in the app: findings first, fixes only once 
   account or anyone's real data. Emulators not available? Report part 2 as "not tested" - don't use the real project instead.
 - No load or denial-of-service testing. Nothing against third parties (Google sign-in, Open Food Facts, TheMealDB, jsDelivr).
 - Never read or echo `app/google-services.json`.
-- The repo is public. Reports stay in `documents/`, which git ignores: don't commit them, or paste a finding into an issue,
-  a PR or a commit message, unless the user says so.
+- Reports are committed, and the repo is public, so keep secrets and personal data out of them. Once the app is live, ask the
+  user before committing a report with an unfixed High or Critical finding.
 
 ## Part 1 - Security review (reads the code)
 
@@ -49,7 +49,7 @@ A check that did not run is never a pass.
 ## Report
 
 Write `documents/YYYY-MM-DD-security-report.md` (add `-2`, `-3` if it exists; never overwrite one). No tokens, passwords, real
-emails or real user data in it. Use this shape:
+emails or real user data in it. Add a row to the table in `documents/README.md`. Use this shape:
 
 ```markdown
 # Security report - YYYY-MM-DD

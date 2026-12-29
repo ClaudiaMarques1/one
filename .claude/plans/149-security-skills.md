@@ -7,7 +7,7 @@ Branch `feature/dsantana/149-security-skills` from `develop` (eee1124).
 - User (Diogo), 2026-12-29: the review and the pen test always run together, and write one report to `documents/`.
 - One skill, `security-review`, started by `/security-review` or `/pen-test`. A project skill with that name replaces Claude Code's
   built-in one, so it also does the general pass. This replaces the decision in #27.
-- `documents/` is git-ignored except its README: the repo is public and a report can describe an unfixed weakness.
+- Reports are committed (user, 2026-12-29: the app isn't live). Once it is, ask first when a High or Critical finding is unfixed.
 - `scripts/pen-test.sh` has fixed local addresses and no options, so it can't reach the real project. Bash and curl only.
 
 ## Checklist
