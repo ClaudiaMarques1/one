@@ -12,6 +12,7 @@ Use the first one that can prove it, and don't repeat it in the next.
 | **Unit test** | Rules, limits, labels, ViewModel state | Nothing | `app/src/test/`, next to the class it tests |
 | **Screen test** | What one screen shows, and what its buttons do | Nothing | `app/src/test/`, `<Screen>Test.kt` |
 | **End-to-end (E2E)** | Signing in, and a real save per section | Emulator, Firebase emulators, Maestro | `e2e/flows/` |
+| **Security review and pen test** | Whether someone can reach another user's data, and what is left on the phone | Firebase emulators; an Android emulator for the app checks | `scripts/pen-test.sh`, `/security-review` |
 
 Example, adding a meal:
 
@@ -67,6 +68,7 @@ Before trusting a new test, break the app on purpose and check that it fails.
 ./gradlew test                                       # unit and screen tests
 ./gradlew testDebugUnitTest --tests "*MealsScreenTest"   # one class
 scripts/e2e.sh --smoke                               # E2E: the quick check
+scripts/pen-test.sh                                  # attacks the Firestore rules; start the Firebase emulators first
 ```
 
 Unit and screen tests also run in CI on every pull request. E2E runs locally, or on GitHub
@@ -76,7 +78,7 @@ when someone starts it: setup and options are in the
 
 ## What screen tests don't check
 
-- Real saves to Firebase, or the Firestore rules.
+- Real saves to Firebase (E2E does), or the Firestore rules (the pen test does).
 - How the app looks on a phone.
 - The newest Android version. They run on the JVM with [Robolectric](https://robolectric.org), simulating SDK 35 rather than
   the app's target of 37, because Compose's test library brings in an older Espresso. The setting is in
@@ -86,6 +88,35 @@ when someone starts it: setup and options are in the
 
 Every flow signs up its own account and makes its own data, so any flow or section runs alone and in any order. There
 is no seed data. That independence costs a sign-up per flow, which is why a check on one screen belongs in a screen test.
+
+## Security review and pen test
+
+Run it before a release, and when a change touches sign-in, the Firestore rules or anything else listed in
+[`security.md`](../../.claude/rules/security.md). Decided in [#149](https://github.com/ClaudiaMarques1/one/issues/149).
+
+In Claude Code, `/security-review` and `/pen-test` do the same thing:
+
+1. **Review the code** for security problems.
+2. **Attack the backend** with `scripts/pen-test.sh`: another user, or nobody signed in, tries to read, search, change or
+   delete someone's data. Every attack must be refused.
+3. **Check the app** on an Android emulator: what is left after signing out, what the sign-in messages give away, and what
+   ends up in the device log.
+4. **Write a report** to [`documents/`](../../documents/README.md). A check that couldn't run is listed as "not tested".
+
+It asks before fixing anything.
+
+To run the attacks on their own, start the Firebase emulators in a second terminal first:
+
+```bash
+firebase emulators:start --only auth,firestore --project demo-one
+scripts/pen-test.sh
+```
+
+It says "Every attack was refused", or lists the ones that got through. It only works on the local emulators and removes
+what it creates.
+
+**Never test against the real Firebase project.** When opening the app by script, use `scripts/ui.sh launch-e2e`; plain
+`launch` connects to the real one.
 
 ## Where each section stands
 
