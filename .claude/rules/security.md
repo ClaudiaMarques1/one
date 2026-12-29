@@ -14,9 +14,9 @@ a repository's collection path, `AndroidManifest.xml`, `.github/workflows/`, or 
 | Area | Check | Current baseline |
 |---|---|---|
 | Firestore rules | Every path stays under `users/{uid}/...` with `request.auth.uid == uid`; no wildcard widening, no `allow ... if true` | `firestore.rules:9-11` - owner-only, deny by default |
-| New collections | Repository writes under `users/{uid}/<collection>`, so the existing rule covers it; a top-level collection needs its own rule | `FirebaseModule.userCollection(name)` (`data/FirebaseModule.kt`) |
-| Auth | Errors surface via `_authError` without leaking tokens/credentials; sign-out clears both Credential Manager and Firebase | `auth/backend/AuthViewModel.kt` and `GoogleAuthClient.kt`, `signOut()` in both |
-| Manifest | New `<activity>`/`<receiver>`/`<service>` is `exported="false"` unless it needs an intent filter; new permissions justified | Only `MainActivity` exported (launcher); `INTERNET`, `POST_NOTIFICATIONS`, `VIBRATE`, `ACCESS_NOTIFICATION_POLICY` |
+| New collections | Repository writes under `users/{uid}/<collection>`, so the existing rule covers it; a top-level collection needs its own rule | `FirebaseModule.userCollection(name)` (`backend/database/FirebaseModule.kt`) |
+| Auth | Errors surface via `_authError` without leaking tokens/credentials; sign-out clears both Credential Manager and Firebase | `backend/auth/AuthViewModel.kt` `signOut()` |
+| Manifest | New `<activity>`/`<receiver>`/`<service>` is `exported="false"` unless it needs an intent filter; new permissions justified | Only `MainActivity` exported (launcher); `INTERNET`, `POST_NOTIFICATIONS` |
 | Logging | No user data (diary text, emails, uids, tokens) in `Log.*` or `println` | No `Log.*` calls in `app/src/main` |
 | Secrets/config | `app/google-services.json` never read, echoed, or committed (gitignored); no keys in source or workflows | CI uses a placeholder, no repo secrets |
 
@@ -24,3 +24,8 @@ a repository's collection path, `AndroidManifest.xml`, `.github/workflows/`, or 
 
 `android:allowBackup="true"` (`AndroidManifest.xml:38`) - Firestore data is server-side, but local
 cache/prefs are included in device backups. Raise it only if a change adds sensitive local storage.
+
+## More on the baseline
+
+- **Auth:** sign-out is in two places, `AuthViewModel.kt` and `GoogleAuthClient.kt` (both in `backend/auth/`). Check both.
+- **Manifest:** the app also has the permissions `VIBRATE` and `ACCESS_NOTIFICATION_POLICY` (do not disturb during a workout).
