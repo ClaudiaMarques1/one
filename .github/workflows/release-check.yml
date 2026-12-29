@@ -1,0 +1,32 @@
+# Gate for pull requests into master (docs/releases/README.md): only release/X.Y.Z or hotfix/X.Y.Z
+# branches, versionName and versionCode bumped, finished notes in docs/releases/X.Y.Z.md listed in the
+# index, and the title "chore(release): X.Y.Z".
+name: Release check
+
+on:
+  pull_request:
+    branches: [master]
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  release-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # tags and origin/master, to compare against the last release
+
+      # Branch and title are user input: only ever passed through env, never into the script text.
+      - name: Check version, notes and title
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: scripts/release-check.sh --pr

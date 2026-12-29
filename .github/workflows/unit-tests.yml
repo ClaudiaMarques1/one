@@ -2,9 +2,10 @@ name: CI
 
 on:
   pull_request:
-    branches: [develop, master]
+    branches: [develop, master, 'release/**', 'hotfix/**']
+  # Not on pushes to release/** or hotfix/**: their PR into master runs the same checks.
   push:
-    branches: [develop, master, 'release/**']
+    branches: [develop, master]
   workflow_dispatch:
 
 permissions:
@@ -22,6 +23,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+
+      - name: Test release scripts
+        run: scripts/tests/release-test.sh
 
       # Caches ~/.gradle (wrapper, dependencies, and the JDK 25 daemon toolchain that
       # gradle/gradle-daemon-jvm.properties provisions via Foojay on first run).
