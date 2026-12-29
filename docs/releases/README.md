@@ -5,7 +5,7 @@ the body of the GitHub release.
 
 | Release | Date | Notes |
 | ------- | ---- | ----- |
-| [0.1.0](0.1.0.md) | 2026-12-29 | TODO: one-line summary |
+| [0.1.0](0.1.0.md) | 2026-12-29 | First release: workouts, meals, diary, goals and calendar in one app |
 
 ## Versioning
 
