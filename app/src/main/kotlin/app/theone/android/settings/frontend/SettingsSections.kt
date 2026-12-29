@@ -35,8 +35,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.theone.android.R
-import app.theone.android.meals.backend.MealSettings
-import app.theone.android.settings.backend.WaterUnit
+import app.theone.android.backend.database.meals.dto.MealSettings
+import app.theone.android.backend.database.settings.dto.WaterUnit
 import app.theone.android.ui.appVersionLabel
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.NeutralIconTile

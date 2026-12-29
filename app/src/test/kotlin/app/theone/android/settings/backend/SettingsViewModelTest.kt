@@ -1,7 +1,10 @@
 package app.theone.android.settings.backend
 
-import app.theone.android.meals.backend.MealSettings
-import app.theone.android.meals.backend.MealSlot
+import app.theone.android.backend.database.meals.dto.MealSettings
+import app.theone.android.backend.database.meals.dto.MealSlot
+import app.theone.android.backend.database.settings.FakeSettingsRepository
+import app.theone.android.backend.database.settings.dto.ThemeMode
+import app.theone.android.backend.database.settings.dto.WeekStart
 import app.theone.android.testing.MainDispatcherRule
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest

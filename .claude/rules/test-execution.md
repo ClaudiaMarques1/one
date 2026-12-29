@@ -30,7 +30,7 @@ Every `.kt` / `.kts` change also needs `./gradlew lint` (runs ktlint against the
 Sections: auth, dashboard (with Settings), calendar (with the planner), workout, meals, diary. Each is a tag in `e2e/flows/*.yaml`;
 `scripts/lib/e2e-sections.sh` maps folders to them - a new feature package needs a line there, a new flow a section tag.
 Every flow signs up its own account and makes its own data (no order, no seed data). Repeated input checks belong in unit tests.
-Shared code (`ui/`, `navigation/`, `data/`, `notifications/`) maps to no section: the smoke test covers it; add `--section` for a
+Shared code (`ui/`, `navigation/`, `backend/database/FirebaseModule.kt`, `notifications/`) maps to no section: the smoke test covers it; add `--section` for a
 section it clearly affects. After a fix, re-run only the failing flow (`scripts/e2e.sh e2e/flows/<flow>.yaml`).
 A changed on-screen text breaks the flows that tap it: update the flow in the same change.
 A flow that fails because the **app** is wrong is a finding for the user, not a test to rewrite.

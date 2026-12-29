@@ -1,8 +1,8 @@
 package app.theone.android.calendar.backend
 
-import app.theone.android.diary.journal.backend.DiaryEntry
-import app.theone.android.meals.backend.PlannedMeal
-import app.theone.android.workout.sessions.backend.StrengthSession
+import app.theone.android.backend.database.diary.dto.DiaryEntry
+import app.theone.android.backend.database.meals.dto.PlannedMeal
+import app.theone.android.backend.database.workout.dto.StrengthSession
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

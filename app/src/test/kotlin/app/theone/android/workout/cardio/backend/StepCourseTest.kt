@@ -1,5 +1,10 @@
 package app.theone.android.workout.cardio.backend
 
+import app.theone.android.backend.database.workout.dto.CardioActivity
+import app.theone.android.backend.database.workout.dto.CardioSession
+import app.theone.android.backend.database.workout.dto.DEFAULT_LENGTH_MINUTES
+import app.theone.android.backend.database.workout.dto.Intensity
+import app.theone.android.backend.database.workout.dto.isValidStepGoal
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

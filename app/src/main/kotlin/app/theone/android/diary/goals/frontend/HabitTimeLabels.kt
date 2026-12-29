@@ -3,8 +3,8 @@ package app.theone.android.diary.goals.frontend
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
-import app.theone.android.diary.goals.backend.HabitReminder
-import app.theone.android.diary.goals.backend.TimeOfDay
+import app.theone.android.backend.database.diary.dto.HabitReminder
+import app.theone.android.backend.database.diary.dto.TimeOfDay
 import app.theone.android.ui.theme.AfternoonLabelBackground
 import app.theone.android.ui.theme.AfternoonLabelText
 import app.theone.android.ui.theme.EveningLabelBackground

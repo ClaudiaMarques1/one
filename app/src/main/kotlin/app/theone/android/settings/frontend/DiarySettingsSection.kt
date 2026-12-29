@@ -30,10 +30,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.theone.android.diary.cycle.backend.CycleSettings
-import app.theone.android.diary.cycle.backend.MIN_CYCLE_LENGTH
+import app.theone.android.backend.database.diary.dto.CycleSettings
+import app.theone.android.backend.database.diary.dto.MIN_CYCLE_LENGTH
+import app.theone.android.backend.database.settings.dto.LengthUnit
 import app.theone.android.diary.cycle.backend.cycleLengthText
-import app.theone.android.settings.backend.LengthUnit
 import app.theone.android.ui.theme.NeutralSwitchOff
 import app.theone.android.ui.theme.NeutralSwitchOnThumb
 import app.theone.android.ui.theme.NeutralTheme

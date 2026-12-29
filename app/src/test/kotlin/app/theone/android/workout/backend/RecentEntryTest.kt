@@ -1,8 +1,8 @@
 package app.theone.android.workout.backend
 
-import app.theone.android.workout.cardio.backend.CardioSession
+import app.theone.android.backend.database.workout.dto.CardioSession
+import app.theone.android.backend.database.workout.dto.StrengthSession
 import app.theone.android.workout.cardio.backend.summary
-import app.theone.android.workout.sessions.backend.StrengthSession
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

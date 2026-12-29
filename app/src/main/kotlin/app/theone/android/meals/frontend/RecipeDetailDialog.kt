@@ -40,8 +40,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import app.theone.android.meals.backend.AISLES
-import app.theone.android.meals.backend.Recipe
+import app.theone.android.backend.database.meals.dto.AISLES
+import app.theone.android.backend.database.meals.dto.Recipe
 import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.DeleteRed

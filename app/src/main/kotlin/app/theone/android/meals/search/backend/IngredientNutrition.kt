@@ -1,7 +1,7 @@
 package app.theone.android.meals.search.backend
 
-import app.theone.android.meals.backend.RecipeIngredient
-import app.theone.android.meals.foods.backend.SavedFood
+import app.theone.android.backend.database.meals.dto.RecipeIngredient
+import app.theone.android.backend.database.meals.dto.SavedFood
 import app.theone.android.meals.foods.backend.toIngredientFood
 import kotlin.math.min
 import kotlin.math.roundToInt

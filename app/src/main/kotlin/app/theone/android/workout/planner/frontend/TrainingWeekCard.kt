@@ -41,7 +41,7 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import app.theone.android.settings.backend.DataStoreSettingsRepository
+import app.theone.android.backend.database.settings.dao.DataStoreSettingsRepository
 import app.theone.android.ui.theme.CalendarColors
 import app.theone.android.workout.planner.backend.TrainingPlanViewModel
 import app.theone.android.workout.planner.backend.TrainingWeekUi

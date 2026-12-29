@@ -1,6 +1,6 @@
 package app.theone.android.workout.planner.backend
 
-import app.theone.android.workout.templates.backend.WorkoutTemplate
+import app.theone.android.backend.database.workout.dto.WorkoutTemplate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

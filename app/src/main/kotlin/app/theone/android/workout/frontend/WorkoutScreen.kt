@@ -21,7 +21,9 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import app.theone.android.exercise.backend.Exercise
+import app.theone.android.backend.database.exercise.dto.Exercise
+import app.theone.android.backend.database.workout.dto.StrengthSession
+import app.theone.android.backend.database.workout.dto.WorkoutTemplate
 import app.theone.android.exercise.frontend.ExercisePickerDialog
 import app.theone.android.notifications.WorkoutDoNotDisturb
 import app.theone.android.settings.backend.SettingsViewModel
@@ -33,14 +35,12 @@ import app.theone.android.workout.backend.lastDoneByTemplate
 import app.theone.android.workout.cardio.backend.CardioViewModel
 import app.theone.android.workout.cardio.frontend.CardioListContent
 import app.theone.android.workout.cardio.frontend.cardioViewModel
-import app.theone.android.workout.sessions.backend.StrengthSession
 import app.theone.android.workout.sessions.backend.StrengthViewModel
 import app.theone.android.workout.sessions.frontend.ActiveWorkoutContent
 import app.theone.android.workout.sessions.frontend.ActiveWorkoutPanel
 import app.theone.android.workout.sessions.frontend.ActiveWorkoutSheet
 import app.theone.android.workout.sessions.frontend.MusicPanel
 import app.theone.android.workout.sessions.frontend.NotesCard
-import app.theone.android.workout.templates.backend.WorkoutTemplate
 import app.theone.android.workout.templates.backend.WorkoutTemplateViewModel
 import app.theone.android.workout.templates.frontend.TemplateBuilderContent
 

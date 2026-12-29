@@ -18,8 +18,8 @@ The target structure is in the ticket. No behaviour changes in any step.
 ## Checklist
 
 - [x] Mixed files split
-- [ ] Files moved; `rules.keep`, ktlint baseline, `e2e-sections.sh` and docs updated
-- [ ] Same 621 tests as before, lint, debug and release builds, smoke test
+- [x] Files moved; `rules.keep`, ktlint baseline, `e2e-sections.sh` and docs updated
+- [x] Same 621 tests as before, lint, debug and release builds, smoke test
 - [ ] PR for step 1 (`Part of #143`)
 - [ ] Step 2: screens into `frontend/`, one section per commit
 - [ ] Step 3: split the largest screens into `components/`

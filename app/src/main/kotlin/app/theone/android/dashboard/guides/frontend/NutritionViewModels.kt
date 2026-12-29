@@ -5,9 +5,9 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import app.theone.android.dashboard.guides.backend.NutritionContentLoader
+import app.theone.android.backend.database.dashboard.dao.NutritionContentLoader
+import app.theone.android.backend.database.settings.dao.DataStoreSettingsRepository
 import app.theone.android.dashboard.guides.backend.NutritionViewModel
-import app.theone.android.settings.backend.DataStoreSettingsRepository
 
 /** A [NutritionViewModel] on the device's settings and the bundled tips / guides - Home and the Guide page. */
 @Composable

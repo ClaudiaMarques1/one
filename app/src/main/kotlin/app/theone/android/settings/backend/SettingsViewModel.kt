@@ -2,8 +2,15 @@ package app.theone.android.settings.backend
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.theone.android.meals.backend.MealSettings
-import app.theone.android.workout.templates.backend.DEFAULT_REST_SECONDS
+import app.theone.android.backend.database.meals.dto.MealSettings
+import app.theone.android.backend.database.settings.SettingsRepository
+import app.theone.android.backend.database.settings.dao.DEFAULT_MUSIC_APP
+import app.theone.android.backend.database.settings.dao.DEFAULT_VIBRATE_ON_REST_END
+import app.theone.android.backend.database.settings.dto.DEFAULT_THEME_MODE
+import app.theone.android.backend.database.settings.dto.ThemeMode
+import app.theone.android.backend.database.settings.dto.Units
+import app.theone.android.backend.database.settings.dto.WeekStart
+import app.theone.android.backend.database.workout.dto.DEFAULT_REST_SECONDS
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

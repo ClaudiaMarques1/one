@@ -1,5 +1,7 @@
 package app.theone.android.diary.goals.backend
 
+import app.theone.android.backend.database.diary.dto.HabitReminder
+import app.theone.android.backend.database.diary.dto.minuteOfDay
 import java.util.UUID
 
 // Reminder-time rules for the goal builder: parsing typed times, the 15-minute dropdown steps and the

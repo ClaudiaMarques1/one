@@ -1,5 +1,7 @@
 package app.theone.android.diary.cycle.backend
 
+import app.theone.android.backend.database.diary.dto.PeriodFlow
+import app.theone.android.backend.database.diary.dto.PeriodLog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

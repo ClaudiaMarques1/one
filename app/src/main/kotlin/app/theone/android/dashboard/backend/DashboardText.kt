@@ -1,11 +1,11 @@
 package app.theone.android.dashboard.backend
 
-import app.theone.android.diary.goals.backend.Goal
-import app.theone.android.diary.journal.backend.DiaryEntry
-import app.theone.android.diary.journal.backend.effectiveSoreness
+import app.theone.android.backend.database.diary.dto.DiaryEntry
+import app.theone.android.backend.database.diary.dto.Goal
+import app.theone.android.backend.database.diary.dto.effectiveSoreness
+import app.theone.android.backend.database.settings.dto.EnergyUnit
+import app.theone.android.backend.database.settings.dto.WeightUnit
 import app.theone.android.meals.backend.SlotMeals
-import app.theone.android.settings.backend.EnergyUnit
-import app.theone.android.settings.backend.WeightUnit
 import app.theone.android.workout.planner.backend.DayState
 import app.theone.android.workout.planner.backend.PlanDay
 import app.theone.android.workout.planner.backend.PlannedSession

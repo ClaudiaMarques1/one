@@ -2,11 +2,14 @@ package app.theone.android.meals.backend
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.theone.android.settings.backend.SettingsRepository
-import app.theone.android.workout.cardio.backend.CardioRepository
-import app.theone.android.workout.cardio.backend.FirestoreCardioRepository
-import app.theone.android.workout.sessions.backend.FirestoreStrengthRepository
-import app.theone.android.workout.sessions.backend.StrengthRepository
+import app.theone.android.backend.database.meals.MealsRepository
+import app.theone.android.backend.database.meals.dao.FirestoreMealsRepository
+import app.theone.android.backend.database.meals.dto.PlannedMeal
+import app.theone.android.backend.database.settings.SettingsRepository
+import app.theone.android.backend.database.workout.CardioRepository
+import app.theone.android.backend.database.workout.StrengthRepository
+import app.theone.android.backend.database.workout.dao.FirestoreCardioRepository
+import app.theone.android.backend.database.workout.dao.FirestoreStrengthRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

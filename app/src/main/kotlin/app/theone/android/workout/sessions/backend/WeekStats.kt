@@ -1,5 +1,6 @@
 package app.theone.android.workout.sessions.backend
 
+import app.theone.android.backend.database.workout.dto.StrengthSession
 import java.time.LocalDate
 
 // Home dashboard (#82): PRs over a week and how long a template's last session took. Built on Session

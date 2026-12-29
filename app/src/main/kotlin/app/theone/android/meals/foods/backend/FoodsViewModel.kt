@@ -2,6 +2,14 @@ package app.theone.android.meals.foods.backend
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.theone.android.backend.database.meals.FoodLookupRepository
+import app.theone.android.backend.database.meals.FoodsRepository
+import app.theone.android.backend.database.meals.dao.FirestoreFoodsRepository
+import app.theone.android.backend.database.meals.dao.OpenFoodFactsRepository
+import app.theone.android.backend.database.meals.dto.FoodDraft
+import app.theone.android.backend.database.meals.dto.SavedFood
+import app.theone.android.backend.database.meals.dto.sameBarcode
+import app.theone.android.backend.database.meals.dto.toDraft
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

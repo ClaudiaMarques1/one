@@ -2,6 +2,9 @@ package app.theone.android.meals.search.backend
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.theone.android.backend.database.meals.RecipeSearchRepository
+import app.theone.android.backend.database.meals.dao.TheMealDbRepository
+import app.theone.android.backend.database.meals.dto.RecipeIdea
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch

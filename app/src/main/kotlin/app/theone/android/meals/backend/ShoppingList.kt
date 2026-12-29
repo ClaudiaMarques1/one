@@ -1,5 +1,12 @@
 package app.theone.android.meals.backend
 
+import app.theone.android.backend.database.meals.dto.AISLES
+import app.theone.android.backend.database.meals.dto.ManualShoppingItem
+import app.theone.android.backend.database.meals.dto.OTHER_AISLE
+import app.theone.android.backend.database.meals.dto.PlannedMeal
+import app.theone.android.backend.database.meals.dto.Recipe
+import app.theone.android.backend.database.meals.dto.RecipeIngredient
+import app.theone.android.backend.database.meals.dto.ShoppingState
 import java.time.LocalDate
 
 /** One shopping list row. [key] identifies a recipe item's tick; own items are keyed by position. */

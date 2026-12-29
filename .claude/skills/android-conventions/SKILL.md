@@ -11,8 +11,8 @@ short version; this is the "how exactly" version with runnable-shaped examples.
 ## New Repository
 
 An interface (what ViewModels and tests see) plus a `Firestore*` implementation (the only class that
-touches `FirebaseModule`). Reference: `workout/sessions/backend/StrengthRepository.kt` +
-`FirestoreStrengthRepository.kt`.
+touches `FirebaseModule`). Reference: `backend/database/workout/StrengthRepository.kt` +
+`backend/database/workout/dao/FirestoreStrengthRepository.kt`.
 
 ```kotlin
 interface FooRepository {

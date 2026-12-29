@@ -1,5 +1,9 @@
 package app.theone.android.workout.planner.backend
 
+import app.theone.android.backend.database.workout.dto.DayOverride
+import app.theone.android.backend.database.workout.dto.PlanMode
+import app.theone.android.backend.database.workout.dto.TrainingRoutine
+import app.theone.android.backend.database.workout.dto.WeekdaySlot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

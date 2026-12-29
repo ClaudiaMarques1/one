@@ -1,8 +1,10 @@
 package app.theone.android.diary.measurements.backend
 
-import app.theone.android.settings.backend.LengthUnit
-import app.theone.android.settings.backend.Units
-import app.theone.android.settings.backend.WeightUnit
+import app.theone.android.backend.database.diary.BodyCheckInRepository
+import app.theone.android.backend.database.diary.dto.BodyCheckIn
+import app.theone.android.backend.database.settings.dto.LengthUnit
+import app.theone.android.backend.database.settings.dto.Units
+import app.theone.android.backend.database.settings.dto.WeightUnit
 import app.theone.android.testing.MainDispatcherRule
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

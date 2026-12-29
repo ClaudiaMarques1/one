@@ -1,5 +1,6 @@
 package app.theone.android.workout.planner.backend
 
+import app.theone.android.backend.database.workout.dto.DayOverride
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime

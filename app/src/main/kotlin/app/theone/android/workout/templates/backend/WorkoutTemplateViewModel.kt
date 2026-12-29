@@ -2,6 +2,11 @@ package app.theone.android.workout.templates.backend
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.theone.android.backend.database.workout.WorkoutTemplateRepository
+import app.theone.android.backend.database.workout.dao.FirestoreWorkoutTemplateRepository
+import app.theone.android.backend.database.workout.dto.DEFAULT_REST_SECONDS
+import app.theone.android.backend.database.workout.dto.TemplateExercise
+import app.theone.android.backend.database.workout.dto.WorkoutTemplate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

@@ -79,7 +79,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.theone.android.exercise.backend.ExerciseCatalogLoader
+import app.theone.android.backend.database.exercise.dao.ExerciseCatalogLoader
+import app.theone.android.backend.database.workout.dto.StrengthSet
 import app.theone.android.exercise.backend.gifUrlFor
 import app.theone.android.exercise.backend.gifUrlsByName
 import app.theone.android.exercise.frontend.ExerciseDemoDialog
@@ -112,7 +113,6 @@ import app.theone.android.workout.sessions.backend.ActiveExercise
 import app.theone.android.workout.sessions.backend.ActiveSet
 import app.theone.android.workout.sessions.backend.RestState
 import app.theone.android.workout.sessions.backend.RestVibrator
-import app.theone.android.workout.sessions.backend.StrengthSet
 import app.theone.android.workout.sessions.backend.TemplateUpdate
 import app.theone.android.workout.sessions.backend.doneSetCount
 import app.theone.android.workout.sessions.backend.elapsedFraction

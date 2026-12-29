@@ -50,6 +50,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.theone.android.backend.database.workout.dto.Scene
+import app.theone.android.backend.database.workout.dto.isValidStepGoal
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.WarmCardBorder
 import app.theone.android.ui.theme.WarmDivider
@@ -61,9 +63,7 @@ import app.theone.android.ui.theme.WorkoutAccent
 import app.theone.android.ui.theme.WorkoutInk
 import app.theone.android.workout.cardio.backend.CourseDetail
 import app.theone.android.workout.cardio.backend.CourseStep
-import app.theone.android.workout.cardio.backend.Scene
 import app.theone.android.workout.cardio.backend.formatClock
-import app.theone.android.workout.cardio.backend.isValidStepGoal
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 

@@ -1,5 +1,8 @@
 package app.theone.android.workout.sessions.backend
 
+import app.theone.android.backend.database.workout.dto.StrengthExercise
+import app.theone.android.backend.database.workout.dto.StrengthSession
+import app.theone.android.backend.database.workout.dto.StrengthSet
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 

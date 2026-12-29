@@ -1,9 +1,9 @@
 package app.theone.android.workout.cardio.frontend
 
-import app.theone.android.settings.backend.DistanceUnit
-import app.theone.android.workout.cardio.backend.CardioActivity
+import app.theone.android.backend.database.settings.dto.DistanceUnit
+import app.theone.android.backend.database.workout.dto.CardioActivity
+import app.theone.android.backend.database.workout.dto.Intensity
 import app.theone.android.workout.cardio.backend.CourseRun
-import app.theone.android.workout.cardio.backend.Intensity
 import app.theone.android.workout.cardio.backend.formatClock
 import app.theone.android.workout.cardio.backend.formatSteps
 import app.theone.android.workout.cardio.backend.metricValue

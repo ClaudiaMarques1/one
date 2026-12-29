@@ -48,6 +48,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.theone.android.backend.database.workout.dto.TemplateExercise
+import app.theone.android.backend.database.workout.dto.TemplateSet
 import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.OneTheme
@@ -66,8 +68,6 @@ import app.theone.android.ui.theme.WorkoutContainer
 import app.theone.android.ui.theme.WorkoutDeep
 import app.theone.android.ui.theme.WorkoutInk
 import app.theone.android.ui.theme.WorkoutSoft
-import app.theone.android.workout.templates.backend.TemplateExercise
-import app.theone.android.workout.templates.backend.TemplateSet
 import sh.calvin.reorderable.ReorderableColumn
 
 // 1d in the workout redesign handoff.

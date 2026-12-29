@@ -61,7 +61,9 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import app.theone.android.exercise.backend.ExerciseCatalogLoader
+import app.theone.android.backend.database.exercise.dao.ExerciseCatalogLoader
+import app.theone.android.backend.database.workout.dto.StrengthSession
+import app.theone.android.backend.database.workout.dto.WorkoutTemplate
 import app.theone.android.ui.ErrorBanner
 import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.theme.CardSurface
@@ -83,9 +85,7 @@ import app.theone.android.workout.sessions.backend.ActiveExercise
 import app.theone.android.workout.sessions.backend.ExerciseLog
 import app.theone.android.workout.sessions.backend.SessionDetail
 import app.theone.android.workout.sessions.backend.SessionDetailViewModel
-import app.theone.android.workout.sessions.backend.StrengthSession
 import app.theone.android.workout.sessions.backend.isUp
-import app.theone.android.workout.templates.backend.WorkoutTemplate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn

@@ -35,14 +35,14 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.theone.android.backend.database.workout.dto.MAX_STEP_GOAL
+import app.theone.android.backend.database.workout.dto.MIN_STEP_GOAL
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.WarmButtonOutline
 import app.theone.android.ui.theme.WarmCardBorder
 import app.theone.android.ui.theme.WarmIcon
 import app.theone.android.ui.theme.WarmOnSurface
 import app.theone.android.ui.theme.WarmSecondaryText
-import app.theone.android.workout.cardio.backend.MAX_STEP_GOAL
-import app.theone.android.workout.cardio.backend.MIN_STEP_GOAL
 import app.theone.android.workout.cardio.backend.formatSteps
 import app.theone.android.workout.cardio.backend.groupDigits
 import app.theone.android.workout.cardio.backend.groupedOffset

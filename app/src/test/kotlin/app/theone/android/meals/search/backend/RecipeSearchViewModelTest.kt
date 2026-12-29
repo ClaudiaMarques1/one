@@ -1,5 +1,7 @@
 package app.theone.android.meals.search.backend
 
+import app.theone.android.backend.database.meals.FakeRecipeSearchRepository
+import app.theone.android.backend.database.meals.dto.RecipeIdea
 import app.theone.android.testing.MainDispatcherRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

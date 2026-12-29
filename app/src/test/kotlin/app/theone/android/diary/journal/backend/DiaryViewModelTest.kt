@@ -1,9 +1,12 @@
 package app.theone.android.diary.journal.backend
 
+import app.theone.android.backend.database.diary.FakeCycleRepository
+import app.theone.android.backend.database.diary.FakeDiaryRepository
+import app.theone.android.backend.database.diary.dto.DiaryEntry
+import app.theone.android.backend.database.diary.dto.PeriodFlow
+import app.theone.android.backend.database.diary.dto.PeriodLog
+import app.theone.android.backend.database.diary.dto.flow
 import app.theone.android.diary.cycle.backend.CycleEntry
-import app.theone.android.diary.cycle.backend.FakeCycleRepository
-import app.theone.android.diary.cycle.backend.PeriodFlow
-import app.theone.android.diary.cycle.backend.PeriodLog
 import app.theone.android.testing.MainDispatcherRule
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest

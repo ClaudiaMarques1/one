@@ -1,5 +1,7 @@
 package app.theone.android.diary.cycle.backend
 
+import app.theone.android.backend.database.diary.dto.CycleSettings
+import app.theone.android.backend.database.diary.dto.PeriodLog
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale

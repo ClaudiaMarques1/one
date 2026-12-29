@@ -58,13 +58,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import app.theone.android.backend.database.diary.dto.DiaryEntry
+import app.theone.android.backend.database.diary.dto.effectiveSoreness
+import app.theone.android.backend.database.diary.dto.flow
 import app.theone.android.diary.cycle.backend.CycleEntry
 import app.theone.android.diary.journal.backend.DiaryDateKeys
-import app.theone.android.diary.journal.backend.DiaryEntry
 import app.theone.android.diary.journal.backend.clampSleepHours
 import app.theone.android.diary.journal.backend.cycleSorenessLevel
-import app.theone.android.diary.journal.backend.effectiveSoreness
-import app.theone.android.diary.journal.backend.flow
 import app.theone.android.diary.journal.backend.sorenessCount
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.DiaryAccent

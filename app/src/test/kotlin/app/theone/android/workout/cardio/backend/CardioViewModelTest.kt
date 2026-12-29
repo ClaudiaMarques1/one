@@ -1,6 +1,10 @@
 package app.theone.android.workout.cardio.backend
 
-import app.theone.android.settings.backend.FakeSettingsRepository
+import app.theone.android.backend.database.settings.FakeSettingsRepository
+import app.theone.android.backend.database.workout.FakeCardioRepository
+import app.theone.android.backend.database.workout.dto.CardioActivity
+import app.theone.android.backend.database.workout.dto.CardioPrefs
+import app.theone.android.backend.database.workout.dto.Scene
 import app.theone.android.testing.MainDispatcherRule
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest

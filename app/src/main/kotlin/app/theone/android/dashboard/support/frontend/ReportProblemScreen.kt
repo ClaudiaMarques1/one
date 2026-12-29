@@ -14,10 +14,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.theone.android.R
-import app.theone.android.dashboard.support.backend.DeviceInfo
+import app.theone.android.backend.database.dashboard.dto.DeviceInfo
+import app.theone.android.backend.database.dashboard.dto.label
 import app.theone.android.dashboard.support.backend.ProblemSection
 import app.theone.android.dashboard.support.backend.ReportProblemViewModel
-import app.theone.android.dashboard.support.backend.label
 import app.theone.android.ui.appVersionLabel
 
 /** Report a problem (#104, handover 5e / 5j). The screenshot is a later card (it needs Firebase Storage). */

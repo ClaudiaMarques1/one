@@ -1,5 +1,8 @@
 package app.theone.android.workout.cardio.backend
 
+import app.theone.android.backend.database.workout.dto.CardioActivity
+import app.theone.android.backend.database.workout.dto.DEFAULT_BODY_WEIGHT_KG
+import app.theone.android.backend.database.workout.dto.Intensity
 import kotlin.math.ceil
 
 const val MAX_EXTRA_MINUTES = 30

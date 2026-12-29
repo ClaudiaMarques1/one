@@ -1,9 +1,9 @@
 package app.theone.android.workout.backend
 
-import app.theone.android.workout.cardio.backend.CardioSession
-import app.theone.android.workout.sessions.backend.StrengthSession
+import app.theone.android.backend.database.workout.dto.CardioSession
+import app.theone.android.backend.database.workout.dto.StrengthSession
+import app.theone.android.backend.database.workout.dto.WorkoutTemplate
 import app.theone.android.workout.sessions.backend.localDate
-import app.theone.android.workout.templates.backend.WorkoutTemplate
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters

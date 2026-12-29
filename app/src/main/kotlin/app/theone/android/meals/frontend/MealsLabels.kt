@@ -1,11 +1,11 @@
 package app.theone.android.meals.frontend
 
+import app.theone.android.backend.database.meals.dto.PlannedMeal
+import app.theone.android.backend.database.settings.dto.EnergyUnit
+import app.theone.android.backend.database.settings.dto.WaterUnit
 import app.theone.android.meals.backend.DayState
-import app.theone.android.meals.backend.PlannedMeal
 import app.theone.android.meals.backend.ShoppingGroup
 import app.theone.android.meals.backend.servingsLabel
-import app.theone.android.settings.backend.EnergyUnit
-import app.theone.android.settings.backend.WaterUnit
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat

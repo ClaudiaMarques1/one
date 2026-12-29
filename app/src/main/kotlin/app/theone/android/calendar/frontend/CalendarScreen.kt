@@ -80,6 +80,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.theone.android.backend.database.diary.dto.DiaryEntry
+import app.theone.android.backend.database.meals.dto.PlannedMeal
+import app.theone.android.backend.database.settings.dto.WeightUnit
+import app.theone.android.backend.database.workout.dto.CardioSession
+import app.theone.android.backend.database.workout.dto.StrengthExercise
+import app.theone.android.backend.database.workout.dto.StrengthSession
+import app.theone.android.backend.database.workout.dto.StrengthSet
 import app.theone.android.calendar.backend.ActivityType
 import app.theone.android.calendar.backend.CalendarDateKeys
 import app.theone.android.calendar.backend.CalendarView
@@ -91,10 +98,7 @@ import app.theone.android.calendar.backend.monthStats
 import app.theone.android.diary.cycle.backend.CycleCalendar
 import app.theone.android.diary.cycle.backend.CycleViewModel
 import app.theone.android.diary.cycle.frontend.cycleViewModel
-import app.theone.android.diary.journal.backend.DiaryEntry
 import app.theone.android.diary.journal.frontend.bodyPartLabels
-import app.theone.android.meals.backend.PlannedMeal
-import app.theone.android.settings.backend.WeightUnit
 import app.theone.android.ui.ErrorBanner
 import app.theone.android.ui.GuideInfoButton
 import app.theone.android.ui.GuideSection
@@ -103,7 +107,6 @@ import app.theone.android.ui.LocalWeekStart
 import app.theone.android.ui.theme.CalendarColors
 import app.theone.android.ui.theme.DiaryInk
 import app.theone.android.ui.theme.OneTheme
-import app.theone.android.workout.cardio.backend.CardioSession
 import app.theone.android.workout.cardio.backend.summary
 import app.theone.android.workout.planner.backend.DayState
 import app.theone.android.workout.planner.backend.EditorKind
@@ -113,9 +116,6 @@ import app.theone.android.workout.planner.frontend.TrainingPlanDayCard
 import app.theone.android.workout.planner.frontend.TrainingPlanSheet
 import app.theone.android.workout.planner.frontend.TrainingWeekCard
 import app.theone.android.workout.planner.frontend.trainingPlanViewModel
-import app.theone.android.workout.sessions.backend.StrengthExercise
-import app.theone.android.workout.sessions.backend.StrengthSession
-import app.theone.android.workout.sessions.backend.StrengthSet
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.YearMonth

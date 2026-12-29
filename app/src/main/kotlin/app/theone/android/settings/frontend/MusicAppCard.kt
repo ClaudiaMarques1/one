@@ -32,7 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.theone.android.settings.backend.DEFAULT_MUSIC_APP
+import app.theone.android.backend.database.settings.dao.DEFAULT_MUSIC_APP
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.NeutralSelected
 import app.theone.android.ui.theme.WarmCardBorder

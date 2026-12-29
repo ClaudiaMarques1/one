@@ -1,7 +1,7 @@
 package app.theone.android.workout.sessions.frontend
 
-import app.theone.android.settings.backend.WeightUnit
-import app.theone.android.workout.sessions.backend.StrengthSet
+import app.theone.android.backend.database.settings.dto.WeightUnit
+import app.theone.android.backend.database.workout.dto.StrengthSet
 import app.theone.android.workout.sessions.backend.formatWeightInput
 
 // Display text for the active workout screen.

@@ -1,7 +1,7 @@
 package app.theone.android.meals.backend
 
-import app.theone.android.workout.cardio.backend.CardioRepository
-import app.theone.android.workout.sessions.backend.StrengthRepository
+import app.theone.android.backend.database.workout.CardioRepository
+import app.theone.android.backend.database.workout.StrengthRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 

@@ -2,7 +2,8 @@ package app.theone.android.dashboard.guides.backend
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.theone.android.settings.backend.SettingsRepository
+import app.theone.android.backend.database.dashboard.dto.NutritionContent
+import app.theone.android.backend.database.settings.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

@@ -1,5 +1,12 @@
 package app.theone.android.meals.backend
 
+import app.theone.android.backend.database.meals.dto.DEFAULT_REST_TARGETS
+import app.theone.android.backend.database.meals.dto.DEFAULT_WATER_GLASSES
+import app.theone.android.backend.database.meals.dto.MealSettings
+import app.theone.android.backend.database.meals.dto.MealSlot
+import app.theone.android.backend.database.meals.dto.MealTargets
+import app.theone.android.backend.database.meals.dto.PlannedMeal
+
 /** kcal and grams of protein, carbs and fat added up over some meals. */
 data class MacroTotals(
     val kcal: Int = 0,

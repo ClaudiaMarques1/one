@@ -5,8 +5,8 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import app.theone.android.backend.database.settings.dao.DataStoreSettingsRepository
 import app.theone.android.diary.cycle.backend.CycleViewModel
-import app.theone.android.settings.backend.DataStoreSettingsRepository
 
 /** A [CycleViewModel] on the device's settings - used by Settings > Diary, the journal composer and the Calendar. */
 @Composable

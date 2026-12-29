@@ -50,8 +50,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import app.theone.android.backend.database.diary.dto.BodyCheckIn
 import app.theone.android.diary.journal.frontend.DiaryDateLabels
-import app.theone.android.diary.measurements.backend.BodyCheckIn
 import app.theone.android.diary.measurements.backend.BodyMeasure
 import app.theone.android.diary.measurements.backend.isValidMeasure
 import app.theone.android.diary.measurements.backend.summary

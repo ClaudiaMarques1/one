@@ -36,11 +36,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import app.theone.android.backend.database.settings.dto.DistanceUnit
+import app.theone.android.backend.database.settings.dto.WeightUnit
 import app.theone.android.notifications.WorkoutDoNotDisturb
 import app.theone.android.notifications.dndAccessSettingsIntent
-import app.theone.android.settings.backend.DistanceUnit
 import app.theone.android.settings.backend.SettingsViewModel
-import app.theone.android.settings.backend.WeightUnit
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.NeutralSwitchOff
 import app.theone.android.ui.theme.NeutralSwitchOnThumb

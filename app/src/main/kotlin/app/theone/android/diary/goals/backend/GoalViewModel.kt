@@ -2,6 +2,14 @@ package app.theone.android.diary.goals.backend
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.theone.android.backend.database.diary.GoalRepository
+import app.theone.android.backend.database.diary.dao.FirestoreGoalRepository
+import app.theone.android.backend.database.diary.dto.Goal
+import app.theone.android.backend.database.diary.dto.Habit
+import app.theone.android.backend.database.diary.dto.HabitReminder
+import app.theone.android.backend.database.diary.dto.forSave
+import app.theone.android.backend.database.diary.dto.sortedByTime
+import app.theone.android.backend.database.diary.dto.withMigratedReminders
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

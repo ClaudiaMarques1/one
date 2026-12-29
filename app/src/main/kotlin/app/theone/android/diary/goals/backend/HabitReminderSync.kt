@@ -1,6 +1,8 @@
 package app.theone.android.diary.goals.backend
 
 import android.content.Context
+import app.theone.android.backend.database.diary.dto.Habit
+import app.theone.android.backend.database.diary.dto.partOf
 import app.theone.android.notifications.HabitReminderScheduler
 
 // Keeps WorkManager habit reminders in step with a goal's habits when it is saved or deleted.

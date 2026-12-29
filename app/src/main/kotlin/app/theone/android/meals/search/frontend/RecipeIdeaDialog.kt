@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import app.theone.android.meals.search.backend.RecipeIdea
+import app.theone.android.backend.database.meals.dto.RecipeIdea
 import app.theone.android.meals.search.backend.RecipeIdeaText
 import app.theone.android.ui.theme.MealsColors
 import app.theone.android.ui.theme.WarmDivider

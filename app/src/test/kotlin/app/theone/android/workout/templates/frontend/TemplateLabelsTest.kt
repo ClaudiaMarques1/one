@@ -1,6 +1,6 @@
 package app.theone.android.workout.templates.frontend
 
-import app.theone.android.workout.templates.backend.TemplateSet
+import app.theone.android.backend.database.workout.dto.TemplateSet
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

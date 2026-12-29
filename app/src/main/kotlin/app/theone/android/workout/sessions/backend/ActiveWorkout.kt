@@ -1,10 +1,13 @@
 package app.theone.android.workout.sessions.backend
 
-import app.theone.android.settings.backend.WeightUnit
-import app.theone.android.workout.templates.backend.DEFAULT_REST_SECONDS
-import app.theone.android.workout.templates.backend.TemplateExercise
-import app.theone.android.workout.templates.backend.TemplateSet
-import app.theone.android.workout.templates.backend.WorkoutTemplate
+import app.theone.android.backend.database.settings.dto.WeightUnit
+import app.theone.android.backend.database.workout.dto.DEFAULT_REST_SECONDS
+import app.theone.android.backend.database.workout.dto.StrengthExercise
+import app.theone.android.backend.database.workout.dto.StrengthSession
+import app.theone.android.backend.database.workout.dto.StrengthSet
+import app.theone.android.backend.database.workout.dto.TemplateExercise
+import app.theone.android.backend.database.workout.dto.TemplateSet
+import app.theone.android.backend.database.workout.dto.WorkoutTemplate
 import java.io.Serializable
 import java.util.UUID
 import kotlin.math.ceil

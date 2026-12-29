@@ -1,5 +1,8 @@
 package app.theone.android.meals.backend
 
+import app.theone.android.backend.database.meals.dto.MealSlot
+import app.theone.android.backend.database.meals.dto.PlannedMeal
+import app.theone.android.backend.database.meals.dto.Recipe
 import kotlin.math.roundToInt
 
 // #88: how many servings of a recipe were eaten. The planned meal stores the scaled kcal and macros, so the

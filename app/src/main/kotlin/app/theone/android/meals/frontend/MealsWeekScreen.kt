@@ -62,12 +62,12 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import app.theone.android.backend.database.settings.dao.DataStoreSettingsRepository
 import app.theone.android.meals.backend.ChipState
 import app.theone.android.meals.backend.DayState
 import app.theone.android.meals.backend.MealsWeekPlan
 import app.theone.android.meals.backend.MealsWeekViewModel
 import app.theone.android.meals.backend.WeekPlanDay
-import app.theone.android.settings.backend.DataStoreSettingsRepository
 import app.theone.android.ui.ErrorBanner
 import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.theme.CardSurface

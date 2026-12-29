@@ -1,15 +1,15 @@
 package app.theone.android.dashboard.backend
 
-import app.theone.android.diary.goals.backend.Goal
-import app.theone.android.diary.journal.backend.DiaryEntry
-import app.theone.android.meals.backend.MealSettings
+import app.theone.android.backend.database.diary.dto.DiaryEntry
+import app.theone.android.backend.database.diary.dto.Goal
+import app.theone.android.backend.database.meals.dto.MealSettings
+import app.theone.android.backend.database.settings.dto.EnergyUnit
+import app.theone.android.backend.database.settings.dto.Units
+import app.theone.android.backend.database.settings.dto.WeightUnit
+import app.theone.android.backend.database.workout.dto.StrengthSession
 import app.theone.android.meals.backend.MealsDay
-import app.theone.android.settings.backend.EnergyUnit
-import app.theone.android.settings.backend.Units
-import app.theone.android.settings.backend.WeightUnit
 import app.theone.android.workout.planner.backend.PlanSnapshot
 import app.theone.android.workout.planner.backend.TrainingWeek
-import app.theone.android.workout.sessions.backend.StrengthSession
 import app.theone.android.workout.sessions.backend.lastDurationMinutes
 import app.theone.android.workout.sessions.backend.weekPrs
 import java.time.LocalDate

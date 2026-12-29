@@ -1,6 +1,7 @@
 package app.theone.android.diary.measurements.backend
 
-import app.theone.android.settings.backend.Units
+import app.theone.android.backend.database.diary.dto.BodyCheckIn
+import app.theone.android.backend.database.settings.dto.Units
 import app.theone.android.ui.formatDisplayDate
 import kotlin.math.abs
 

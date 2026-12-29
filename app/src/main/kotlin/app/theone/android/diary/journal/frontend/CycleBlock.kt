@@ -34,8 +34,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.theone.android.backend.database.diary.dto.PeriodFlow
 import app.theone.android.diary.cycle.backend.CYCLE_SYMPTOMS
-import app.theone.android.diary.cycle.backend.PeriodFlow
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.CycleColors
 import app.theone.android.ui.theme.DiaryAccent

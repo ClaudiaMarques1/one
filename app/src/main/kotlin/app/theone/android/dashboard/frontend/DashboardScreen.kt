@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.theone.android.R
 import app.theone.android.auth.backend.UserProfile
+import app.theone.android.backend.database.dashboard.dto.GuideAccent
 import app.theone.android.dashboard.backend.CalorieRing
 import app.theone.android.dashboard.backend.DashboardText
 import app.theone.android.dashboard.backend.DashboardUi
@@ -81,7 +82,6 @@ import app.theone.android.dashboard.backend.UpNextUi
 import app.theone.android.dashboard.backend.WeekCell
 import app.theone.android.dashboard.backend.WeekCellLook
 import app.theone.android.dashboard.backend.WeekUi
-import app.theone.android.dashboard.guides.backend.GuideAccent
 import app.theone.android.dashboard.guides.backend.GuideCardUi
 import app.theone.android.dashboard.guides.backend.NutritionText
 import app.theone.android.dashboard.guides.backend.NutritionViewModel
@@ -635,7 +635,7 @@ private fun previewUi(): DashboardUi = DashboardUi.build(
     now = LocalDateTime.of(2026, 11, 25, 9, 41),
     displayName = "Claudia Marques",
     mealsDay = app.theone.android.meals.backend.MealsDay(date = "2026-11-25", waterGlasses = 5),
-    mealSettings = app.theone.android.meals.backend.MealSettings(),
+    mealSettings = app.theone.android.backend.database.meals.dto.MealSettings(),
     plan = null,
     sessions = emptyList(),
     diaryEntries = emptyList(),

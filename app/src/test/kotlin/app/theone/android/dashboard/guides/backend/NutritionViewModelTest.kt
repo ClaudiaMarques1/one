@@ -1,6 +1,7 @@
 package app.theone.android.dashboard.guides.backend
 
-import app.theone.android.settings.backend.FakeSettingsRepository
+import app.theone.android.backend.database.dashboard.dto.NutritionContent
+import app.theone.android.backend.database.settings.FakeSettingsRepository
 import app.theone.android.testing.MainDispatcherRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

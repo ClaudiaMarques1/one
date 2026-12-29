@@ -1,5 +1,7 @@
 package app.theone.android.workout.planner.backend
 
+import app.theone.android.backend.database.workout.dto.PlanMode
+import app.theone.android.backend.database.workout.dto.TrainingRoutine
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter

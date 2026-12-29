@@ -1,6 +1,6 @@
 package app.theone.android.meals.search.backend
 
-import app.theone.android.meals.backend.RecipeIngredient
+import app.theone.android.backend.database.meals.dto.RecipeIngredient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

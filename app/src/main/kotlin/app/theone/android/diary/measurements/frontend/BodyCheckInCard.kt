@@ -23,7 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.theone.android.diary.measurements.backend.BodyCheckIn
+import app.theone.android.backend.database.diary.dto.BodyCheckIn
 import app.theone.android.diary.measurements.backend.summary
 import app.theone.android.diary.measurements.backend.weightChange
 import app.theone.android.ui.LocalUnits

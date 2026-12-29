@@ -2,6 +2,11 @@ package app.theone.android.dashboard.support.backend
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.theone.android.backend.database.dashboard.SupportRepository
+import app.theone.android.backend.database.dashboard.dao.FirestoreSupportRepository
+import app.theone.android.backend.database.dashboard.dto.DeviceInfo
+import app.theone.android.backend.database.dashboard.dto.SUPPORT_MESSAGE_MAX_LENGTH
+import app.theone.android.backend.database.dashboard.dto.SupportMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

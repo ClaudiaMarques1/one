@@ -45,12 +45,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import app.theone.android.meals.backend.AISLES
-import app.theone.android.meals.backend.OTHER_AISLE
-import app.theone.android.meals.backend.Recipe
-import app.theone.android.meals.backend.RecipeIngredient
+import app.theone.android.backend.database.meals.dto.AISLES
+import app.theone.android.backend.database.meals.dto.OTHER_AISLE
+import app.theone.android.backend.database.meals.dto.Recipe
+import app.theone.android.backend.database.meals.dto.RecipeIngredient
+import app.theone.android.backend.database.meals.dto.SavedFood
 import app.theone.android.meals.backend.recipeFromDraft
-import app.theone.android.meals.foods.backend.SavedFood
 import app.theone.android.meals.foods.backend.suggestFoods
 import app.theone.android.meals.search.backend.IngredientNutrition
 import app.theone.android.ui.LocalUnits

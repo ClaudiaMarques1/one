@@ -1,8 +1,9 @@
 package app.theone.android.meals.search.backend
 
-import app.theone.android.meals.backend.OTHER_AISLE
-import app.theone.android.meals.backend.Recipe
-import app.theone.android.meals.backend.RecipeIngredient
+import app.theone.android.backend.database.meals.dto.OTHER_AISLE
+import app.theone.android.backend.database.meals.dto.Recipe
+import app.theone.android.backend.database.meals.dto.RecipeIdea
+import app.theone.android.backend.database.meals.dto.RecipeIngredient
 
 /** Pure helpers for Search Recipe (#87): rows, measures, aisles and the draft saved to Owned. */
 object RecipeIdeaText {

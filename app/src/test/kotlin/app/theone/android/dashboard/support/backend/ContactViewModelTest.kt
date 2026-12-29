@@ -1,5 +1,8 @@
 package app.theone.android.dashboard.support.backend
 
+import app.theone.android.backend.database.dashboard.FakeSupportRepository
+import app.theone.android.backend.database.dashboard.dto.SUPPORT_MESSAGE_MAX_LENGTH
+import app.theone.android.backend.database.dashboard.dto.SupportMessage
 import app.theone.android.testing.MainDispatcherRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

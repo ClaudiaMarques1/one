@@ -1,12 +1,20 @@
 package app.theone.android.meals.backend
 
-import app.theone.android.settings.backend.FakeSettingsRepository
-import app.theone.android.settings.backend.WeekStart
+import app.theone.android.backend.database.meals.FakeMealsRepository
+import app.theone.android.backend.database.meals.dto.DEFAULT_REST_TARGETS
+import app.theone.android.backend.database.meals.dto.DEFAULT_TRAINING_TARGETS
+import app.theone.android.backend.database.meals.dto.FavouriteMeal
+import app.theone.android.backend.database.meals.dto.MealSettings
+import app.theone.android.backend.database.meals.dto.MealSlot
+import app.theone.android.backend.database.meals.dto.MealTargets
+import app.theone.android.backend.database.meals.dto.PlannedMeal
+import app.theone.android.backend.database.settings.FakeSettingsRepository
+import app.theone.android.backend.database.settings.dto.WeekStart
+import app.theone.android.backend.database.workout.FakeCardioRepository
+import app.theone.android.backend.database.workout.FakeStrengthRepository
+import app.theone.android.backend.database.workout.dto.CardioSession
+import app.theone.android.backend.database.workout.dto.StrengthSession
 import app.theone.android.testing.MainDispatcherRule
-import app.theone.android.workout.cardio.backend.CardioSession
-import app.theone.android.workout.cardio.backend.FakeCardioRepository
-import app.theone.android.workout.sessions.backend.FakeStrengthRepository
-import app.theone.android.workout.sessions.backend.StrengthSession
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest

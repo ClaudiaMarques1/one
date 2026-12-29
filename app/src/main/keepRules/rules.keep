@@ -5,36 +5,36 @@
 # no-arg constructor and getters/setters, so R8 must not rename or remove any of them - otherwise
 # saved data silently stops (de)serializing. Keep this list in sync with every class passed to
 # toObject()/set()/add() in a *Repository, including nested types and enums. KeepRulesTest checks it.
--keep class app.theone.android.diary.journal.backend.DiaryEntry { *; }
--keep class app.theone.android.diary.goals.backend.Goal { *; }
--keep class app.theone.android.diary.goals.backend.Habit { *; }
--keep class app.theone.android.diary.goals.backend.HabitReminder { *; }
--keep enum app.theone.android.diary.goals.backend.TimeOfDay { *; }
--keep class app.theone.android.workout.sessions.backend.StrengthSession { *; }
--keep class app.theone.android.workout.sessions.backend.StrengthExercise { *; }
--keep class app.theone.android.workout.sessions.backend.StrengthSet { *; }
--keep class app.theone.android.workout.templates.backend.WorkoutTemplate { *; }
--keep class app.theone.android.workout.templates.backend.TemplateExercise { *; }
--keep class app.theone.android.workout.templates.backend.TemplateSet { *; }
--keep class app.theone.android.diary.cycle.backend.PeriodLog { *; }
--keep class app.theone.android.diary.measurements.backend.BodyCheckIn { *; }
--keep class app.theone.android.meals.backend.PlannedMeal { *; }
--keep class app.theone.android.meals.backend.MealDayChoice { *; }
--keep class app.theone.android.meals.backend.FavouriteMeal { *; }
--keep class app.theone.android.meals.backend.WaterLog { *; }
--keep class app.theone.android.meals.backend.Recipe { *; }
--keep class app.theone.android.meals.backend.RecipeIngredient { *; }
--keep class app.theone.android.meals.backend.ShoppingState { *; }
--keep class app.theone.android.meals.backend.ManualShoppingItem { *; }
--keep class app.theone.android.meals.foods.backend.SavedFood { *; }
--keep class app.theone.android.workout.cardio.backend.CardioSession { *; }
--keep class app.theone.android.workout.planner.backend.TrainingRoutine { *; }
--keep class app.theone.android.workout.planner.backend.WeekdaySlot { *; }
--keep class app.theone.android.workout.planner.backend.DayOverride { *; }
--keep enum app.theone.android.workout.planner.backend.PlanMode { *; }
--keep enum app.theone.android.workout.planner.backend.ReminderOffset { *; }
--keep class app.theone.android.dashboard.support.backend.SupportMessage { *; }
--keep class app.theone.android.dashboard.support.backend.DeviceInfo { *; }
+-keep class app.theone.android.backend.database.diary.dto.DiaryEntry { *; }
+-keep class app.theone.android.backend.database.diary.dto.Goal { *; }
+-keep class app.theone.android.backend.database.diary.dto.Habit { *; }
+-keep class app.theone.android.backend.database.diary.dto.HabitReminder { *; }
+-keep enum app.theone.android.backend.database.diary.dto.TimeOfDay { *; }
+-keep class app.theone.android.backend.database.workout.dto.StrengthSession { *; }
+-keep class app.theone.android.backend.database.workout.dto.StrengthExercise { *; }
+-keep class app.theone.android.backend.database.workout.dto.StrengthSet { *; }
+-keep class app.theone.android.backend.database.workout.dto.WorkoutTemplate { *; }
+-keep class app.theone.android.backend.database.workout.dto.TemplateExercise { *; }
+-keep class app.theone.android.backend.database.workout.dto.TemplateSet { *; }
+-keep class app.theone.android.backend.database.diary.dto.PeriodLog { *; }
+-keep class app.theone.android.backend.database.diary.dto.BodyCheckIn { *; }
+-keep class app.theone.android.backend.database.meals.dto.PlannedMeal { *; }
+-keep class app.theone.android.backend.database.meals.dto.MealDayChoice { *; }
+-keep class app.theone.android.backend.database.meals.dto.FavouriteMeal { *; }
+-keep class app.theone.android.backend.database.meals.dto.WaterLog { *; }
+-keep class app.theone.android.backend.database.meals.dto.Recipe { *; }
+-keep class app.theone.android.backend.database.meals.dto.RecipeIngredient { *; }
+-keep class app.theone.android.backend.database.meals.dto.ShoppingState { *; }
+-keep class app.theone.android.backend.database.meals.dto.ManualShoppingItem { *; }
+-keep class app.theone.android.backend.database.meals.dto.SavedFood { *; }
+-keep class app.theone.android.backend.database.workout.dto.CardioSession { *; }
+-keep class app.theone.android.backend.database.workout.dto.TrainingRoutine { *; }
+-keep class app.theone.android.backend.database.workout.dto.WeekdaySlot { *; }
+-keep class app.theone.android.backend.database.workout.dto.DayOverride { *; }
+-keep enum app.theone.android.backend.database.workout.dto.PlanMode { *; }
+-keep enum app.theone.android.backend.database.workout.dto.ReminderOffset { *; }
+-keep class app.theone.android.backend.database.dashboard.dto.SupportMessage { *; }
+-keep class app.theone.android.backend.database.dashboard.dto.DeviceInfo { *; }
 
 # Room databases are created by reflection through their generated *_Impl no-arg constructor.
 # WorkManager's WorkDatabase_Impl had it stripped under R8 (WorkManager 2.10.0), crashing the

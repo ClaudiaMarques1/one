@@ -1,7 +1,10 @@
 package app.theone.android.dashboard.guides.backend
 
+import app.theone.android.backend.database.dashboard.dto.Guide
+import app.theone.android.backend.database.dashboard.dto.GuideAccent
+import app.theone.android.backend.database.dashboard.dto.Tip
+import app.theone.android.backend.database.settings.dto.EnergyUnit
 import app.theone.android.dashboard.backend.DashboardText
-import app.theone.android.settings.backend.EnergyUnit
 import java.time.LocalDate
 
 /** What the tip card shows (#94, handover 3a "Tip card"). */

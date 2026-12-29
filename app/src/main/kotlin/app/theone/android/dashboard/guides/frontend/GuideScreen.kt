@@ -37,8 +37,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.theone.android.dashboard.guides.backend.Guide
-import app.theone.android.dashboard.guides.backend.GuideSection
+import app.theone.android.backend.database.dashboard.dto.Guide
+import app.theone.android.backend.database.dashboard.dto.GuideSection
 import app.theone.android.dashboard.guides.backend.NutritionText
 import app.theone.android.dashboard.guides.backend.NutritionViewModel
 import app.theone.android.meals.backend.MealsViewModel

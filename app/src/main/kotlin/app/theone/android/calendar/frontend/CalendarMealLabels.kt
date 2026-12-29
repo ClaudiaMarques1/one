@@ -1,6 +1,6 @@
 package app.theone.android.calendar.frontend
 
-import app.theone.android.settings.backend.EnergyUnit
+import app.theone.android.backend.database.settings.dto.EnergyUnit
 import java.text.NumberFormat
 import java.util.Locale
 

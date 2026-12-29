@@ -47,12 +47,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.theone.android.backend.database.workout.dto.WorkoutTemplate
 import app.theone.android.ui.dashedBorder
 import app.theone.android.ui.theme.CalendarColors
 import app.theone.android.workout.planner.backend.DayEditorUi
 import app.theone.android.workout.planner.backend.EditorKind
 import app.theone.android.workout.planner.backend.TrainingPlanViewModel
-import app.theone.android.workout.templates.backend.WorkoutTemplate
 import java.time.LocalDate
 
 private val C = CalendarColors

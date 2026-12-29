@@ -1,5 +1,6 @@
 package app.theone.android.exercise.backend
 
+import app.theone.android.backend.database.exercise.dto.Exercise
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.theone.android.backend.database.workout.dto.WorkoutTemplate
 import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.theme.WarmButtonOutline
 import app.theone.android.ui.theme.WarmDivider
@@ -45,7 +46,6 @@ import app.theone.android.ui.theme.WarmSurface
 import app.theone.android.ui.theme.WorkoutInk
 import app.theone.android.ui.theme.WorkoutSoft
 import app.theone.android.workout.backend.setCount
-import app.theone.android.workout.templates.backend.WorkoutTemplate
 import app.theone.android.workout.templates.frontend.setSummary
 import java.time.LocalDate
 

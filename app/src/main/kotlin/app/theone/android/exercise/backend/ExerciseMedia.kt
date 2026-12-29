@@ -1,5 +1,7 @@
 package app.theone.android.exercise.backend
 
+import app.theone.android.backend.database.exercise.dto.Exercise
+
 // A workout exercise keeps only its catalog name, so its demo GIF is looked up by name (#86).
 
 /** Catalog GIF urls keyed by exercise name, ignoring case and surrounding spaces. */

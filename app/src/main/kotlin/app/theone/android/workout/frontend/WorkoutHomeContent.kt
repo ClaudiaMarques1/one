@@ -50,6 +50,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.theone.android.backend.database.workout.dto.CardioSession
+import app.theone.android.backend.database.workout.dto.StrengthExercise
+import app.theone.android.backend.database.workout.dto.StrengthSession
+import app.theone.android.backend.database.workout.dto.StrengthSet
+import app.theone.android.backend.database.workout.dto.TemplateExercise
+import app.theone.android.backend.database.workout.dto.TemplateSet
+import app.theone.android.backend.database.workout.dto.WorkoutTemplate
 import app.theone.android.ui.EditDeleteMenu
 import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.LocalWeekStart
@@ -72,16 +79,9 @@ import app.theone.android.workout.backend.lastDoneByTemplate
 import app.theone.android.workout.backend.recentEntries
 import app.theone.android.workout.backend.setCount
 import app.theone.android.workout.backend.workoutsThisWeek
-import app.theone.android.workout.cardio.backend.CardioSession
 import app.theone.android.workout.cardio.backend.summary
-import app.theone.android.workout.sessions.backend.StrengthExercise
-import app.theone.android.workout.sessions.backend.StrengthSession
-import app.theone.android.workout.sessions.backend.StrengthSet
 import app.theone.android.workout.sessions.backend.durationMinutes
 import app.theone.android.workout.sessions.backend.localDate
-import app.theone.android.workout.templates.backend.TemplateExercise
-import app.theone.android.workout.templates.backend.TemplateSet
-import app.theone.android.workout.templates.backend.WorkoutTemplate
 import java.time.LocalDate
 
 // 1a in the workout redesign handoff.

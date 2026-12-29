@@ -42,6 +42,7 @@ import androidx.navigation.navArgument
 import app.theone.android.R
 import app.theone.android.auth.backend.AuthViewModel
 import app.theone.android.auth.frontend.AccountDetailsScreen
+import app.theone.android.backend.database.workout.dto.Scene
 import app.theone.android.calendar.frontend.CalendarScreen
 import app.theone.android.dashboard.frontend.DashboardScreen
 import app.theone.android.dashboard.frontend.ProfileDrawerSheet
@@ -67,7 +68,6 @@ import app.theone.android.ui.theme.SectionAccent
 import app.theone.android.ui.theme.SectionTheme
 import app.theone.android.ui.theme.WarmIcon
 import app.theone.android.ui.theme.WarmOnSurface
-import app.theone.android.workout.cardio.backend.Scene
 import app.theone.android.workout.cardio.frontend.CourseDetailScreen
 import app.theone.android.workout.cardio.frontend.CourseRunScreen
 import app.theone.android.workout.cardio.frontend.cardioViewModel

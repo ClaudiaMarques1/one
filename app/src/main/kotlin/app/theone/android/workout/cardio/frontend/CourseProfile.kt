@@ -32,12 +32,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.theone.android.R
+import app.theone.android.backend.database.workout.dto.CardioActivity
+import app.theone.android.backend.database.workout.dto.Intensity
+import app.theone.android.backend.database.workout.dto.Scene
 import app.theone.android.ui.theme.CardioColors
 import app.theone.android.ui.theme.CourseRunColors
 import app.theone.android.ui.theme.WorkoutAccent
-import app.theone.android.workout.cardio.backend.CardioActivity
-import app.theone.android.workout.cardio.backend.Intensity
-import app.theone.android.workout.cardio.backend.Scene
 import app.theone.android.workout.cardio.backend.Segment
 
 // Shared by the course list (5a), detail (5b) and course in progress (5e).

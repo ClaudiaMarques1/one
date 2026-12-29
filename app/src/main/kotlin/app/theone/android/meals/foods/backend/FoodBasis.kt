@@ -1,5 +1,8 @@
 package app.theone.android.meals.foods.backend
 
+import app.theone.android.backend.database.meals.dto.formatAmount
+import app.theone.android.backend.database.meals.dto.parseDecimal
+
 /** What the values typed in the food form are for (#89). A food always stores them per 100 g or ml. */
 enum class FoodBasis {
     ONE,

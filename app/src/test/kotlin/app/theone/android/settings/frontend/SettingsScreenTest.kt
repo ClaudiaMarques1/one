@@ -8,12 +8,12 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import app.theone.android.backend.database.diary.FakeCycleRepository
+import app.theone.android.backend.database.settings.FakeSettingsRepository
+import app.theone.android.backend.database.settings.dto.EnergyUnit
+import app.theone.android.backend.database.settings.dto.ThemeMode
 import app.theone.android.diary.cycle.backend.CycleViewModel
-import app.theone.android.diary.cycle.backend.FakeCycleRepository
-import app.theone.android.settings.backend.EnergyUnit
-import app.theone.android.settings.backend.FakeSettingsRepository
 import app.theone.android.settings.backend.SettingsViewModel
-import app.theone.android.settings.backend.ThemeMode
 import app.theone.android.ui.theme.NeutralTheme
 import app.theone.android.ui.theme.OneTheme
 import org.junit.Assert.assertEquals

@@ -1,6 +1,8 @@
 package app.theone.android.workout.cardio.backend
 
-import app.theone.android.settings.backend.DistanceUnit
+import app.theone.android.backend.database.settings.dto.DistanceUnit
+import app.theone.android.backend.database.workout.dto.CardioActivity
+import app.theone.android.backend.database.workout.dto.Intensity
 import java.util.Locale
 import kotlin.math.roundToInt
 

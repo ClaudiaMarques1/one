@@ -53,11 +53,11 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import app.theone.android.backend.database.settings.dao.DataStoreSettingsRepository
 import app.theone.android.meals.backend.ShoppingGroup
 import app.theone.android.meals.backend.ShoppingItem
 import app.theone.android.meals.backend.ShoppingListUiState
 import app.theone.android.meals.backend.ShoppingListViewModel
-import app.theone.android.settings.backend.DataStoreSettingsRepository
 import app.theone.android.ui.ErrorBanner
 import app.theone.android.ui.theme.CardSurface
 import app.theone.android.ui.theme.MealsColors

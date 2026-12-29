@@ -1,8 +1,8 @@
 package app.theone.android.workout.templates.frontend
 
-import app.theone.android.settings.backend.WeightUnit
+import app.theone.android.backend.database.settings.dto.WeightUnit
+import app.theone.android.backend.database.workout.dto.TemplateSet
 import app.theone.android.workout.sessions.backend.formatWeightInput
-import app.theone.android.workout.templates.backend.TemplateSet
 
 // Display text for a template's exercises - shared by the start sheet (1b) and the builder (1d).
 

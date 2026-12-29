@@ -1,6 +1,6 @@
 package app.theone.android.calendar.frontend
 
-import app.theone.android.workout.sessions.backend.StrengthSet
+import app.theone.android.backend.database.workout.dto.StrengthSet
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

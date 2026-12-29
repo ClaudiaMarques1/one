@@ -1,15 +1,15 @@
 package app.theone.android.dashboard.backend
 
-import app.theone.android.meals.backend.MealSettings
+import app.theone.android.backend.database.meals.dto.MealSettings
+import app.theone.android.backend.database.workout.dto.StrengthExercise
+import app.theone.android.backend.database.workout.dto.StrengthSession
+import app.theone.android.backend.database.workout.dto.StrengthSet
+import app.theone.android.backend.database.workout.dto.TemplateExercise
+import app.theone.android.backend.database.workout.dto.WorkoutTemplate
 import app.theone.android.meals.backend.MealsDay
 import app.theone.android.workout.planner.backend.PlanSnapshot
 import app.theone.android.workout.planner.backend.PlanSnapshots
 import app.theone.android.workout.planner.backend.PlannedSession
-import app.theone.android.workout.sessions.backend.StrengthExercise
-import app.theone.android.workout.sessions.backend.StrengthSession
-import app.theone.android.workout.sessions.backend.StrengthSet
-import app.theone.android.workout.templates.backend.TemplateExercise
-import app.theone.android.workout.templates.backend.WorkoutTemplate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

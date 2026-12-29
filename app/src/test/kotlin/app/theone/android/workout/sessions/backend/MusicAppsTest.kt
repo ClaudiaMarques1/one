@@ -1,6 +1,6 @@
 package app.theone.android.workout.sessions.backend
 
-import app.theone.android.settings.backend.DEFAULT_MUSIC_APP
+import app.theone.android.backend.database.settings.dao.DEFAULT_MUSIC_APP
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

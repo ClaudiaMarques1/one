@@ -1,5 +1,10 @@
 package app.theone.android.meals.backend
 
+import app.theone.android.backend.database.meals.dto.ManualShoppingItem
+import app.theone.android.backend.database.meals.dto.PlannedMeal
+import app.theone.android.backend.database.meals.dto.Recipe
+import app.theone.android.backend.database.meals.dto.RecipeIngredient
+import app.theone.android.backend.database.meals.dto.ShoppingState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

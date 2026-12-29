@@ -1,6 +1,11 @@
 package app.theone.android.meals.backend
 
-import app.theone.android.settings.backend.WeekStart
+import app.theone.android.backend.database.meals.dto.DEFAULT_SLOT_TIMES
+import app.theone.android.backend.database.meals.dto.DEFAULT_TRAINING_TARGETS
+import app.theone.android.backend.database.meals.dto.MealSettings
+import app.theone.android.backend.database.meals.dto.MealSlot
+import app.theone.android.backend.database.meals.dto.PlannedMeal
+import app.theone.android.backend.database.settings.dto.WeekStart
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

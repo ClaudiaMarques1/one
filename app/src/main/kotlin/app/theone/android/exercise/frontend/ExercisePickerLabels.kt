@@ -1,6 +1,6 @@
 package app.theone.android.exercise.frontend
 
-import app.theone.android.exercise.backend.Exercise
+import app.theone.android.backend.database.exercise.dto.Exercise
 import java.util.Locale
 
 // Display text for the exercise picker.

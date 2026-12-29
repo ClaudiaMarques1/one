@@ -39,7 +39,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.theone.android.dashboard.guides.backend.GuideAccent
+import app.theone.android.backend.database.dashboard.dto.GuideAccent
 import app.theone.android.dashboard.guides.backend.GuideCardUi
 import app.theone.android.dashboard.guides.backend.TipCardUi
 import app.theone.android.ui.theme.HomeAccent

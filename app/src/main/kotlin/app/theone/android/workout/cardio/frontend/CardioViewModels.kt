@@ -7,7 +7,7 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import app.theone.android.settings.backend.DataStoreSettingsRepository
+import app.theone.android.backend.database.settings.dao.DataStoreSettingsRepository
 import app.theone.android.workout.cardio.backend.CardioViewModel
 import app.theone.android.workout.cardio.backend.CourseRunViewModel
 

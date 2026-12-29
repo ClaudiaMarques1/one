@@ -2,7 +2,12 @@ package app.theone.android.diary.cycle.backend
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.theone.android.settings.backend.SettingsRepository
+import app.theone.android.backend.database.diary.CycleRepository
+import app.theone.android.backend.database.diary.dao.FirestoreCycleRepository
+import app.theone.android.backend.database.diary.dto.CycleSettings
+import app.theone.android.backend.database.diary.dto.DEFAULT_CYCLE_LENGTH
+import app.theone.android.backend.database.diary.dto.PeriodLog
+import app.theone.android.backend.database.settings.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

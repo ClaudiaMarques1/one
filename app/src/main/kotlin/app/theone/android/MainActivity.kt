@@ -17,11 +17,11 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import app.theone.android.auth.backend.AuthViewModel
 import app.theone.android.auth.frontend.SignInScreen
-import app.theone.android.data.E2eMode
-import app.theone.android.data.FirebaseModule
+import app.theone.android.backend.database.E2eMode
+import app.theone.android.backend.database.FirebaseModule
+import app.theone.android.backend.database.settings.dto.isDark
 import app.theone.android.navigation.OneNavHost
 import app.theone.android.notifications.WorkoutDoNotDisturb
-import app.theone.android.settings.backend.isDark
 import app.theone.android.settings.frontend.settingsViewModel
 import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.LocalWeekStart

@@ -1,5 +1,9 @@
 package app.theone.android.workout.templates.backend
 
+import app.theone.android.backend.database.workout.FakeWorkoutTemplateRepository
+import app.theone.android.backend.database.workout.dto.TemplateExercise
+import app.theone.android.backend.database.workout.dto.TemplateSet
+import app.theone.android.backend.database.workout.dto.WorkoutTemplate
 import app.theone.android.testing.MainDispatcherRule
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest

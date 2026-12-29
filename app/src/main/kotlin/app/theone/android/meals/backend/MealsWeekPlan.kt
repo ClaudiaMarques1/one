@@ -1,5 +1,8 @@
 package app.theone.android.meals.backend
 
+import app.theone.android.backend.database.meals.dto.MealSettings
+import app.theone.android.backend.database.meals.dto.MealSlot
+import app.theone.android.backend.database.meals.dto.PlannedMeal
 import kotlin.math.abs
 
 /** Where a Week plan row sits relative to today: past days show what was eaten, future days what's planned. */

@@ -1,6 +1,8 @@
 package app.theone.android.diary.cycle.backend
 
-import app.theone.android.settings.backend.FakeSettingsRepository
+import app.theone.android.backend.database.diary.FakeCycleRepository
+import app.theone.android.backend.database.diary.dto.PeriodLog
+import app.theone.android.backend.database.settings.FakeSettingsRepository
 import app.theone.android.testing.MainDispatcherRule
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope

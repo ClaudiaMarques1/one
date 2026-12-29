@@ -59,9 +59,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import app.theone.android.exercise.backend.EXERCISE_MEDIA_ATTRIBUTION
-import app.theone.android.exercise.backend.Exercise
-import app.theone.android.exercise.backend.ExerciseCatalogLoader
+import app.theone.android.backend.database.exercise.dao.ExerciseCatalogLoader
+import app.theone.android.backend.database.exercise.dto.EXERCISE_MEDIA_ATTRIBUTION
+import app.theone.android.backend.database.exercise.dto.Exercise
 import app.theone.android.exercise.backend.categoriesOf
 import app.theone.android.exercise.backend.preselectedIds
 import app.theone.android.exercise.backend.selectedCountByCategory

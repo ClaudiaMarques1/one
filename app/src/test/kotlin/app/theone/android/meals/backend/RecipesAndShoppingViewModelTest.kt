@@ -1,12 +1,19 @@
 package app.theone.android.meals.backend
 
-import app.theone.android.meals.foods.backend.FoodPortion
-import app.theone.android.meals.foods.backend.SavedFood
-import app.theone.android.settings.backend.FakeSettingsRepository
-import app.theone.android.settings.backend.WeekStart
+import app.theone.android.backend.database.meals.FakeMealsRepository
+import app.theone.android.backend.database.meals.FakeRecipesRepository
+import app.theone.android.backend.database.meals.dto.FavouriteMeal
+import app.theone.android.backend.database.meals.dto.FoodPortion
+import app.theone.android.backend.database.meals.dto.MealSlot
+import app.theone.android.backend.database.meals.dto.PlannedMeal
+import app.theone.android.backend.database.meals.dto.Recipe
+import app.theone.android.backend.database.meals.dto.RecipeIngredient
+import app.theone.android.backend.database.meals.dto.SavedFood
+import app.theone.android.backend.database.settings.FakeSettingsRepository
+import app.theone.android.backend.database.settings.dto.WeekStart
+import app.theone.android.backend.database.workout.FakeCardioRepository
+import app.theone.android.backend.database.workout.FakeStrengthRepository
 import app.theone.android.testing.MainDispatcherRule
-import app.theone.android.workout.cardio.backend.FakeCardioRepository
-import app.theone.android.workout.sessions.backend.FakeStrengthRepository
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

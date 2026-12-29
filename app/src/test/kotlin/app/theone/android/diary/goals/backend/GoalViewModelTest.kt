@@ -1,5 +1,9 @@
 package app.theone.android.diary.goals.backend
 
+import app.theone.android.backend.database.diary.FakeGoalRepository
+import app.theone.android.backend.database.diary.dto.Goal
+import app.theone.android.backend.database.diary.dto.Habit
+import app.theone.android.backend.database.diary.dto.HabitReminder
 import app.theone.android.testing.MainDispatcherRule
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest

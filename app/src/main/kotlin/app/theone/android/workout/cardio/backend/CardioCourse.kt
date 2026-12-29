@@ -1,5 +1,11 @@
 package app.theone.android.workout.cardio.backend
 
+import app.theone.android.backend.database.workout.dto.CardioActivity
+import app.theone.android.backend.database.workout.dto.DEFAULT_STEP_GOAL
+import app.theone.android.backend.database.workout.dto.Intensity
+import app.theone.android.backend.database.workout.dto.MAX_STEP_GOAL
+import app.theone.android.backend.database.workout.dto.MIN_STEP_GOAL
+
 /** One timed block of a course. */
 data class Segment(val seconds: Int, val intensity: Intensity)
 

@@ -1,11 +1,15 @@
 package app.theone.android.workout.sessions.backend
 
 import androidx.lifecycle.SavedStateHandle
+import app.theone.android.backend.database.workout.FakeStrengthRepository
+import app.theone.android.backend.database.workout.FakeWorkoutTemplateRepository
+import app.theone.android.backend.database.workout.dto.StrengthExercise
+import app.theone.android.backend.database.workout.dto.StrengthSession
+import app.theone.android.backend.database.workout.dto.StrengthSet
+import app.theone.android.backend.database.workout.dto.TemplateExercise
+import app.theone.android.backend.database.workout.dto.TemplateSet
+import app.theone.android.backend.database.workout.dto.WorkoutTemplate
 import app.theone.android.testing.MainDispatcherRule
-import app.theone.android.workout.templates.backend.FakeWorkoutTemplateRepository
-import app.theone.android.workout.templates.backend.TemplateExercise
-import app.theone.android.workout.templates.backend.TemplateSet
-import app.theone.android.workout.templates.backend.WorkoutTemplate
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope

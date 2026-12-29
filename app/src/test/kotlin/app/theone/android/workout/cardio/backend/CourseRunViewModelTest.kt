@@ -1,5 +1,9 @@
 package app.theone.android.workout.cardio.backend
 
+import app.theone.android.backend.database.workout.FakeCardioRepository
+import app.theone.android.backend.database.workout.dto.CardioActivity
+import app.theone.android.backend.database.workout.dto.CardioPrefs
+import app.theone.android.backend.database.workout.dto.Intensity
 import app.theone.android.testing.MainDispatcherRule
 import kotlinx.coroutines.flow.MutableSharedFlow
 import org.junit.Assert.assertEquals

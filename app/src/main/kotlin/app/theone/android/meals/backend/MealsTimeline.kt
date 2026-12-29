@@ -1,6 +1,9 @@
 package app.theone.android.meals.backend
 
-import app.theone.android.settings.backend.WeekStart
+import app.theone.android.backend.database.meals.dto.MealSettings
+import app.theone.android.backend.database.meals.dto.MealSlot
+import app.theone.android.backend.database.meals.dto.PlannedMeal
+import app.theone.android.backend.database.settings.dto.WeekStart
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 

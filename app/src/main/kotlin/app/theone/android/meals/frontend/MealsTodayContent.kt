@@ -56,10 +56,10 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.theone.android.meals.backend.MealSettings
-import app.theone.android.meals.backend.MealSlot
+import app.theone.android.backend.database.meals.dto.MealSettings
+import app.theone.android.backend.database.meals.dto.MealSlot
+import app.theone.android.backend.database.meals.dto.PlannedMeal
 import app.theone.android.meals.backend.MealsDay
-import app.theone.android.meals.backend.PlannedMeal
 import app.theone.android.meals.backend.SlotMeals
 import app.theone.android.meals.backend.buildMealsDay
 import app.theone.android.ui.LocalUnits

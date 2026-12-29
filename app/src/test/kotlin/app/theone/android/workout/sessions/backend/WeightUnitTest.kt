@@ -1,10 +1,11 @@
 package app.theone.android.workout.sessions.backend
 
-import app.theone.android.settings.backend.DistanceUnit
-import app.theone.android.settings.backend.WeightUnit
-import app.theone.android.workout.cardio.backend.CardioActivity
-import app.theone.android.workout.cardio.backend.CardioSession
-import app.theone.android.workout.cardio.backend.Intensity
+import app.theone.android.backend.database.settings.dto.DistanceUnit
+import app.theone.android.backend.database.settings.dto.WeightUnit
+import app.theone.android.backend.database.workout.dto.CardioActivity
+import app.theone.android.backend.database.workout.dto.CardioSession
+import app.theone.android.backend.database.workout.dto.Intensity
+import app.theone.android.backend.database.workout.dto.StrengthSet
 import app.theone.android.workout.cardio.backend.stepSpeed
 import app.theone.android.workout.cardio.backend.summary
 import app.theone.android.workout.cardio.backend.target

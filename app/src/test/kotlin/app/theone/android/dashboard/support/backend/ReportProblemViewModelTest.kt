@@ -1,5 +1,9 @@
 package app.theone.android.dashboard.support.backend
 
+import app.theone.android.backend.database.dashboard.FakeSupportRepository
+import app.theone.android.backend.database.dashboard.dto.DeviceInfo
+import app.theone.android.backend.database.dashboard.dto.SupportMessage
+import app.theone.android.backend.database.dashboard.dto.label
 import app.theone.android.testing.MainDispatcherRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -2,7 +2,11 @@ package app.theone.android.workout.cardio.backend
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.theone.android.settings.backend.DistanceUnit
+import app.theone.android.backend.database.settings.dto.DistanceUnit
+import app.theone.android.backend.database.workout.CardioRepository
+import app.theone.android.backend.database.workout.dao.FirestoreCardioRepository
+import app.theone.android.backend.database.workout.dto.CardioPrefs
+import app.theone.android.backend.database.workout.dto.CardioSession
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow

@@ -75,15 +75,15 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.theone.android.backend.database.workout.dto.DEFAULT_TRAINING_TIME
+import app.theone.android.backend.database.workout.dto.PlanMode
+import app.theone.android.backend.database.workout.dto.WorkoutTemplate
 import app.theone.android.ui.ErrorBanner
 import app.theone.android.ui.theme.CalendarColors
-import app.theone.android.workout.planner.backend.DEFAULT_TRAINING_TIME
-import app.theone.android.workout.planner.backend.PlanMode
 import app.theone.android.workout.planner.backend.PlanSheetUi
 import app.theone.android.workout.planner.backend.PlanTab
 import app.theone.android.workout.planner.backend.TrainingPlanText
 import app.theone.android.workout.planner.backend.TrainingPlanViewModel
-import app.theone.android.workout.templates.backend.WorkoutTemplate
 import java.time.DayOfWeek
 import java.time.LocalTime
 

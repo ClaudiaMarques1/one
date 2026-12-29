@@ -66,11 +66,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.core.view.WindowCompat
+import app.theone.android.backend.database.workout.dto.Intensity
+import app.theone.android.backend.database.workout.dto.Scene
 import app.theone.android.ui.LocalUnits
 import app.theone.android.ui.theme.CourseRunColors
 import app.theone.android.workout.cardio.backend.CourseRun
-import app.theone.android.workout.cardio.backend.Intensity
-import app.theone.android.workout.cardio.backend.Scene
 import app.theone.android.workout.cardio.backend.formatClock
 import app.theone.android.workout.cardio.backend.metricValue
 import app.theone.android.workout.cardio.backend.targetText

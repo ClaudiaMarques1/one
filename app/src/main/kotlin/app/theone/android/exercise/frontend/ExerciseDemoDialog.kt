@@ -19,7 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.theone.android.exercise.backend.EXERCISE_MEDIA_ATTRIBUTION
+import app.theone.android.backend.database.exercise.dto.EXERCISE_MEDIA_ATTRIBUTION
 import app.theone.android.ui.theme.WarmField
 import app.theone.android.ui.theme.WarmHint
 import app.theone.android.ui.theme.WarmSecondaryText

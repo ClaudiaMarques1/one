@@ -3,9 +3,12 @@ package app.theone.android.workout.sessions.backend
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.theone.android.settings.backend.WeightUnit
-import app.theone.android.workout.templates.backend.DEFAULT_REST_SECONDS
-import app.theone.android.workout.templates.backend.WorkoutTemplate
+import app.theone.android.backend.database.settings.dto.WeightUnit
+import app.theone.android.backend.database.workout.StrengthRepository
+import app.theone.android.backend.database.workout.dao.FirestoreStrengthRepository
+import app.theone.android.backend.database.workout.dto.DEFAULT_REST_SECONDS
+import app.theone.android.backend.database.workout.dto.StrengthSession
+import app.theone.android.backend.database.workout.dto.WorkoutTemplate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

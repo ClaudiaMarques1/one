@@ -1,7 +1,7 @@
 package app.theone.android.workout.backend
 
-import app.theone.android.workout.cardio.backend.CardioSession
-import app.theone.android.workout.sessions.backend.StrengthSession
+import app.theone.android.backend.database.workout.dto.CardioSession
+import app.theone.android.backend.database.workout.dto.StrengthSession
 
 /** One row of Workout -> Recent: a strength workout or a saved cardio course (#85). */
 sealed interface RecentEntry {

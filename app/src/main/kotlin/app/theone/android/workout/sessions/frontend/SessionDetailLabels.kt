@@ -1,6 +1,6 @@
 package app.theone.android.workout.sessions.frontend
 
-import app.theone.android.settings.backend.WeightUnit
+import app.theone.android.backend.database.settings.dto.WeightUnit
 import app.theone.android.workout.sessions.backend.Comparison
 import app.theone.android.workout.sessions.backend.SetLog
 import app.theone.android.workout.sessions.backend.formatWeightInput

@@ -1,5 +1,9 @@
 package app.theone.android.dashboard.guides.backend
 
+import app.theone.android.backend.database.dashboard.dto.Guide
+import app.theone.android.backend.database.dashboard.dto.GuideAccent
+import app.theone.android.backend.database.dashboard.dto.NutritionContent
+import app.theone.android.backend.database.dashboard.dto.Tip
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

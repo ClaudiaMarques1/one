@@ -1,5 +1,7 @@
 package app.theone.android.exercise.backend
 
+import app.theone.android.backend.database.exercise.dto.Exercise
+
 // What the exercise picker shows and returns - pure, so it's unit-tested apart from the dialog.
 
 /** The rail's categories (body parts), alphabetical. */

@@ -1,10 +1,10 @@
 package app.theone.android.meals.foods.frontend
 
-import app.theone.android.meals.foods.backend.FoodDraft
-import app.theone.android.meals.foods.backend.SavedFood
-import app.theone.android.meals.foods.backend.formatAmount
-import app.theone.android.meals.foods.backend.valuesFor
-import app.theone.android.settings.backend.EnergyUnit
+import app.theone.android.backend.database.meals.dto.FoodDraft
+import app.theone.android.backend.database.meals.dto.SavedFood
+import app.theone.android.backend.database.meals.dto.formatAmount
+import app.theone.android.backend.database.meals.dto.valuesFor
+import app.theone.android.backend.database.settings.dto.EnergyUnit
 
 /** `525 kcal · P 13.4 · C 112.5 · F 1.7` for [amount] of the food; two decimals for small amounts, such as 1 g. */
 internal fun foodValuesLine(food: SavedFood, amount: Double, energy: EnergyUnit): String {

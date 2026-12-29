@@ -1,6 +1,10 @@
 package app.theone.android.workout.cardio.backend
 
-import app.theone.android.settings.backend.DistanceUnit
+import app.theone.android.backend.database.settings.dto.DistanceUnit
+import app.theone.android.backend.database.workout.dto.CardioActivity
+import app.theone.android.backend.database.workout.dto.CardioSession
+import app.theone.android.backend.database.workout.dto.Intensity
+import app.theone.android.backend.database.workout.dto.activityLabel
 import kotlin.math.roundToInt
 
 /** `m:ss`, e.g. 65 -> `1:05`, 2400 -> `40:00`; `h:mm:ss` from an hour (step courses, #108): 5406 -> `1:30:06`. */

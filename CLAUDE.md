@@ -20,34 +20,34 @@ needs a JDK to launch: if `JAVA_HOME` is unset, use Android Studio's `jbr` (see 
 ## Architecture Overview
 
 Single `:app` module. **Feature-package** layering, not layer-based — no `domain/`, no `di/`. Each top-level
-package under `app/src/main/kotlin/app/theone/android/` owns its screens, ViewModel(s), repository and models:
+package under `app/src/main/kotlin/app/theone/android/` owns its screens and ViewModel(s); all data access is in `backend/database/`:
 
 ```
+api/             FirebaseModule (only Firebase singleton); <section>/ repository interfaces, dao/ reads + writes, dto/ stored models
 auth/            backend/ AuthViewModel (+ UserProfile), GoogleAuthClient; frontend/ SignIn + Account details
 calendar/        backend/ ViewModel + date keys; frontend/ screen + date labels (workout/diary by date)
 dashboard/       frontend/ Home/overview screen + profile drawer (Home and its sub-screens use NeutralTheme)
-data/            FirebaseModule — the app's only Firebase singleton
-diary/           frontend/ overview (tabs); journal/, measurements/, goals/, each backend/ (VMs, repos) + frontend/ (UI)
-exercise/        backend/ catalog model + asset loader; frontend/ category picker dialog
-meals/           backend/ meals, recipes, shopping repos + VMs; frontend/ Food Diary + Recipes tabs
+diary/           frontend/ overview (tabs); journal/, measurements/, goals/, each backend/ (VMs, logic) + frontend/ (UI)
+exercise/        backend/ catalog search; frontend/ category picker dialog
+meals/           backend/ meals, recipes, shopping VMs + logic; frontend/ Food Diary + Recipes tabs
 navigation/      Bottom nav destinations (per-section accent colors) and NavHost - flat, app plumbing
 notifications/   Reminder channel, worker + scheduler - flat: WorkManager stores the worker class name
-settings/        backend/ local DataStore settings repo + ViewModel (no network); frontend/ Settings screen
+settings/        backend/ ViewModel; frontend/ Settings screen
 ui/              Compose theme (ui/theme/) and shared UI
 workout/         frontend/ overview + home list; templates/, sessions/, planner/ - each backend/ + frontend/
 ```
 
-Cross-feature reuse belongs in `ui/` — features must not import each other's repositories.
+Cross-feature reuse belongs in `ui/`; `backend/database/` never imports a feature or `ui/`.
 
 ## Key Constraints
 
 - **Dependency versions**: `gradle/libs.versions.toml` (version catalog) only — never a literal
   version string in `app/build.gradle.kts`.
-- **Data access**: only repositories touch `FirebaseModule` (`data/FirebaseModule.kt`, the sole
+- **Data access**: only repositories touch `FirebaseModule` (`backend/database/FirebaseModule.kt`, the sole
   singleton — `object FirebaseModule` with `auth`/`firestore` as lazy vals). ViewModels and
   composables never call Firestore directly.
 - **Reads/writes**: reads use `callbackFlow` + `.addSnapshotListener` + `awaitClose`; writes use
-  `suspend fun` + `.await()` (see `workout/sessions/backend/FirestoreStrengthRepository.kt`).
+  `suspend fun` + `.await()` (see `backend/database/workout/dao/FirestoreStrengthRepository.kt`).
 - **Firestore models**: all fields defaulted; repositories apply `.copy(id = doc.id)` after `toObject()`.
 - **State**: ViewModels expose `stateIn(..., WhileSubscribed(5000), <empty>)`; composables only render.
 - **Theme**: Material3, `SectionTheme` per-feature accent colors.

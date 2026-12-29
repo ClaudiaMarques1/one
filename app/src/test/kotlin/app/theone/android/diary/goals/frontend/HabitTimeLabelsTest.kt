@@ -1,7 +1,7 @@
 package app.theone.android.diary.goals.frontend
 
-import app.theone.android.diary.goals.backend.Habit
-import app.theone.android.diary.goals.backend.HabitReminder
+import app.theone.android.backend.database.diary.dto.Habit
+import app.theone.android.backend.database.diary.dto.HabitReminder
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before

@@ -1,5 +1,11 @@
 package app.theone.android.diary.goals.backend
 
+import app.theone.android.backend.database.diary.dto.Habit
+import app.theone.android.backend.database.diary.dto.HabitReminder
+import app.theone.android.backend.database.diary.dto.TimeOfDay
+import app.theone.android.backend.database.diary.dto.forSave
+import app.theone.android.backend.database.diary.dto.partOf
+import app.theone.android.backend.database.diary.dto.withMigratedReminders
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
