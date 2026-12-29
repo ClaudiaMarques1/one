@@ -3,10 +3,9 @@
 One document per release, named after its tag (`0.1.0.md`). It is written on the release branch and becomes
 the body of the GitHub release.
 
-_No releases yet._
-
 | Release | Date | Notes |
 | ------- | ---- | ----- |
+| [0.1.0](0.1.0.md) | 2026-12-29 | First release: workouts, meals, diary, goals and calendar in one app |
 
 ## Versioning
 
