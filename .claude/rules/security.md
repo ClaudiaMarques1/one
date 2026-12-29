@@ -1,12 +1,12 @@
 # Security Review
 
-Read on demand. Use Claude Code's built-in `/security-review` for the diff-level pass; this file
-adds the project-specific checks it can't know. Decision (#27): a project rules file on top of the
-built-in command, not a full project skill - the surface below is small enough not to need one.
+Read on demand. The project's checklist, used by the `security-review` skill (`/security-review` or `/pen-test`), which
+reviews the code, attacks the backend on the local emulators and writes one report to `documents/`. Decision (#149): that
+skill replaces the built-in command, which #27 had chosen when there was no pen test.
 
 ## When it applies
 
-Run `/security-review` and this checklist when a change touches any of: `firestore.rules`, `auth/`,
+Run it before a release, and when a change touches any of: `firestore.rules`, `auth/`,
 a repository's collection path, `AndroidManifest.xml`, `.github/workflows/`, or logging.
 
 ## Checklist
@@ -22,5 +22,10 @@ a repository's collection path, `AndroidManifest.xml`, `.github/workflows/`, or 
 
 ## Known, not a fresh finding
 
-`android:allowBackup="true"` (`AndroidManifest.xml:14`) - Firestore data is server-side, but local
+`android:allowBackup="true"` (`AndroidManifest.xml:38`) - Firestore data is server-side, but local
 cache/prefs are included in device backups. Raise it only if a change adds sensitive local storage.
+
+## More on the baseline
+
+- **Auth:** sign-out is in two places, `AuthViewModel.kt` and `GoogleAuthClient.kt` (both in `backend/auth/`). Check both.
+- **Manifest:** the app also has the permissions `VIBRATE` and `ACCESS_NOTIFICATION_POLICY` (do not disturb during a workout).

@@ -75,7 +75,7 @@ rules.
 Not `@`-imported (0 tokens until read) - open the one that matches the task:
 
 - `.claude/rules/test-execution.md` — checks per change type (every app change: unit tests, then `scripts/e2e.sh --smoke`), ticket workflow, known failures.
-- `.claude/rules/security.md` — project checklist to run alongside `/security-review`.
+- `.claude/rules/security.md` — project checklist used by `/security-review` (review + pen test, report in `documents/`).
 - `.claude/rules/self-healing.md` — where a correction goes, and the format for a new rule.
 - `.claude/ci-cd/ci-cd-rules.md` — CI triggers, job, placeholder config, local equivalents.
 - `.claude/skills/skills.md` — every skill, its trigger, and its branch restrictions.

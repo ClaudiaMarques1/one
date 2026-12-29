@@ -30,6 +30,7 @@
       "Bash(scripts/e2e.sh:*)",
       "Bash(scripts/release-prepare.sh:*)",
       "Bash(scripts/release-check.sh:*)",
+      "Bash(scripts/pen-test.sh)",
       "Bash(scripts/tests/release-test.sh:*)",
       "Bash(gh pr create:*)",
       "Bash(gh pr list:*)",
