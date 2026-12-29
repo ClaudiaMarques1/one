@@ -1,7 +1,7 @@
 # Security Review
 
 Read on demand. The project's checklist, used by the `security-review` skill (`/security-review` or `/pen-test`), which
-reviews the code, attacks the backend on the local emulators and writes one report to `documents/`. Decision (#149): that
+reviews the code, attacks the backend on the local emulators and writes two reports to `docs/security/`. Decision (#149): that
 skill replaces the built-in command, which #27 had chosen when there was no pen test.
 
 ## When it applies
