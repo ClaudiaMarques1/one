@@ -1,0 +1,313 @@
+# Ingredient nutrition for Search Recipe estimates (#87). kcal / protein / carbs / fat per 100 g from USDA FoodData Central, SR Legacy (public domain, CC0 1.0).
+# Names on one row share that food's values. Piece, bunch, pack and slice weights are typical values, partly our own. flag: t = trace (herbs, spices, water), o = cooking oil.
+# names	fdcId	kcal	protein	carbs	fat	cupG	pieceG	bunchG	packG	sliceG	flag	usdaFood
+water,pickle juice,pickled scallion head brine,ice cube,soda water	173647	0	0	0	0	237					t	Beverages, water, tap, drinking
+salt,sea salt,kosher salt,celery salt,onion salt,coarse salt	173468	0	0	0	0	292					t	Salt, table
+pepper,black pepper,peppercorn,white pepper,sichuan pepper,szechuan peppercorn,kampot pepper	170931	251	10.39	63.95	3.26	110					t	Spices, pepper, black
+paprika,pul biber	171329	282	14.14	53.99	12.89	109					t	Spices, paprika
+cinnamon,cinnamon stick	171320	247	3.99	80.59	1.24	125	3				t	Spices, cinnamon, ground
+cumin,cumin seed	170923	375	17.81	44.24	22.27	96					t	Spices, cumin seed
+nutmeg	171326	525	5.84	49.29	36.31	112					t	Spices, nutmeg, ground
+allspice,allspice berry,juniper berry,mixed spice,gingerbread spice,speculaas spice mix	171315	263	6.09	72.12	8.69	96					t	Spices, allspice, ground
+clove,ground clove	171321	274	5.97	65.53	13	104	0.1				t	Spices, cloves, ground
+turmeric,saffron,sumac,sazon,sazon goya with azafran,achiote,achiote seed,achiote paste,annatto	172231	312	9.68	67.14	3.25	150					t	Spices, turmeric, ground
+cardamom,cardomom	170919	311	10.76	68.47	6.7	93	0.2				t	Spices, cardamom
+ground coriander,coriander seed,star anise,fenugreek,mahleb,khus khu	170922	298	12.37	54.99	17.77	80	1				t	Spices, coriander seed
+ground ginger	170926	335	8.98	71.62	4.24	83					t	Spices, ginger, ground
+chilli powder,chili powder,cayenne pepper,cayenne,chilli flake,red pepper flake,red chilli flake,red chilli powder,cajun,jerk,harissa spice,taco seasoning,fajita seasoning	171319	282	13.46	49.7	14.28	128					t	Spices, chili powder
+curry powder,garam masala,biryani masala,ras el hanout,kabse spice,five spice powder,all purpose seasoning,seasoning,italian seasoning	170924	325	14.29	55.83	14.01	101					t	Spices, curry powder
+garlic powder,garlic granule	171325	331	16.55	72.73	0.73	155					t	Spices, garlic powder
+ground onion,onion powder	171327	341	10.41	79.12	1.04	110					t	Spices, onion powder
+mustard powder,ground mustard,mustard seed	170929	508	26.08	28.09	36.24	101					t	Spices, mustard seed, ground
+fennel seed,caraway seed,caraway	171323	345	15.8	52.29	14.87	93					t	Spices, fennel seed
+oregano,dried oregano,marjoram,bouquet garni,savoury,summer savoury,sorrel	171328	265	9	68.92	4.28	48					t	Spices, oregano, dried
+bay leaf,bay leave,lime leave,curry leave,banana leave,pandan leave	170917	313	7.61	74.97	8.36	29	0.2				t	Spices, bay leaf
+thyme	170938	276	9.11	63.94	7.43	43	1				t	Spices, thyme, dried
+rosemary,sage	171333	331	4.88	64.06	15.22	53	1				t	Spices, rosemary, dried
+parsley	170416	36	2.97	6.33	0.79	60	1	60			t	Parsley, fresh
+coriander,cilantro,coriander leave,cilantro leave	169997	23	2.13	3.67	0.52	16	1	60			t	Coriander (cilantro) leaves, raw
+basil,basil leave,tarragon,tarragon leave	172232	23	3.15	2.65	0.64	24	0.5	40			t	Basil, fresh
+mint,dried mint	173475	44	3.29	8.41	0.73	91	0.5	40			t	Spearmint, fresh
+dill,chive,dried dill	169994	30	3.27	4.35	0.73	48	1	30			t	Chives, raw
+baking powder,bicarbonate of soda,baking soda,cream of tartar	175040	0	0	0	0	221					t	Leavening agents, baking soda
+vanilla,vanilla extract,almond extract,almond essence,vanilla pod,vanilla bean paste,vanilla powder,vanilla essence	173471	288	0.06	12.65	0.06	208	2				t	Vanilla extract
+food colouring,orange blossom water,rose water	173647	0	0	0	0	237					t	Beverages, water, tap, drinking
+lemon zest,orange zest,lime zest	167749	47	1.5	16	0.3	96	3				t	Lemon peel, raw
+yeast	175043	325	40.44	41.22	7.61	192			7			Leavening agents, yeast, baker's, active dry
+garlic,garlic clove,garlic bulb,wild garlic leave	169230	149	6.36	33.06	0.5	136	3	40				Garlic, raw
+onion,chopped onion	170000	40	1.1	9.34	0.1	160	110					Onions, raw
+shallot,challot	170499	72	2.5	16.8	0.1	160	25					Shallots, raw
+spring onion,scallion	170005	32	1.83	7.34	0.19	100	15	100				Onions, spring or scallions (includes tops and bulb), raw
+leek	169246	61	1.5	14.15	0.3	89	150					Leeks, (bulb and lower leaf-portion), raw
+tomato,chopped tomatoe,vine tomato,plum tomato,beef tomato	170457	18	0.88	3.89	0.2	149	123					Tomatoes, red, ripe, raw, year round average
+cherry tomato,grape tomato,baby plum tomato	170457	18	0.88	3.89	0.2	149	17					Tomatoes, red, ripe, raw, year round average
+tinned tomato,chopped tomato,diced tomato,canned tomato,passata,tinned tomatos	170051	16	0.79	3.47	0.25	240			400			Tomatoes, red, ripe, canned, packed in tomato juice
+tomato puree,tomato paste	170459	82	4.32	18.91	0.47	264						Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)
+tomato sauce,enchilada sauce	170054	24	1.2	5.31	0.3	245						Tomato products, canned, sauce
+tomato ketchup,ketchup	168556	101	1.04	27.4	0.1	240						Catsup
+sun dried tomato	168567	258	14.11	55.76	2.97	54						Tomatoes, sun-dried
+potato,russet potato,floury potato,red potato	170026	77	2.05	17.49	0.09	150	213					Potatoes, flesh and skin, raw
+new potato,small potato,jersey royal potato,charlotte potato,baby new potato	170026	77	2.05	17.49	0.09	150	60					Potatoes, flesh and skin, raw
+sweet potato,yam,taro,yautia	168482	86	1.57	20.12	0.05	133	130					Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)
+cassava,yuca,yucca,cassaba	169985	160	1.36	38.06	0.28	206	400					Cassava, raw
+carrot	170393	41	0.93	9.58	0.24	128	61					Carrots, raw
+celery	169988	14	0.69	2.97	0.17	101	40	400				Celery, raw
+celeriac	170400	42	1.5	9.2	0.3	156	450					Celeriac, raw
+turnip,swede	168454	37	1.08	8.62	0.16	140	386					Rutabagas, raw
+parsnip	170417	75	1.2	17.99	0.3	133	130					Parsnips, raw
+beetroot,beet	169145	43	1.61	9.56	0.17	136	82					Beets, raw
+radish,daikon radish	169276	16	0.68	3.4	0.1	116	4.5					Radishes, raw
+fennel,fennel bulb	169385	31	1.24	7.3	0.2	87	234					Fennel, bulb, raw
+red pepper,yellow pepper,romano pepper,mixed pepper,roasted pepper,sweet red pepper,banana pepper,peppadew pepper	170108	26	0.99	6.03	0.3	149	119					Peppers, sweet, red, raw
+green pepper,padron pepper	170427	20	0.86	4.64	0.17	149	119					Peppers, sweet, green, raw
+red chilli,green chilli,chilli,chili,birds eye chilly,birds eye chilli,jalapeno,scotch bonnet,habanero pepper,ancho chilly,dried chilly,red chilly,green chilly,chilly	170106	40	1.87	8.81	0.44	150	15					Peppers, hot chili, red, raw
+ginger,galangal,minced ginger	169231	80	1.82	17.77	0.75	96	15					Ginger root, raw
+lemongrass,lemongrass stalk	168573	99	1.82	25.31	0.49	67	10				t	Lemon grass (citronella), raw
+mushroom,wild mushroom,wood ear mushroom	169251	22	3.09	3.26	0.34	70	15					Mushrooms, white, raw
+spinach,callaloo,morning glory,mulukhiyah	168462	23	2.86	3.63	0.39	30		250				Spinach, raw
+kale	168421	35	2.92	4.42	1.49	21		200				Kale, raw
+rocket	169387	25	2.58	3.65	0.66	20						Arugula, raw
+lettuce,iceberg lettuce	169248	14	0.9	2.97	0.14	72	500					Lettuce, iceberg (includes crisphead types), raw
+little gem lettuce,baby lettuce leave	169247	17	1.23	3.29	0.3	47	100					Lettuce, cos or romaine, raw
+cabbage,cabbage leave	169975	25	1.28	5.8	0.1	89	900					Cabbage, raw
+pak choi,bok choi,pak koi,chinese cabbage,chinese leaf,napa cabbage	170390	13	1.5	2.18	0.2	70	150					Cabbage, chinese (pak-choi), raw
+sauerkraut	169279	19	0.91	4.28	0.14	142						Sauerkraut, canned, solids and liquids
+broccoli,chinese broccoli	170379	34	2.82	6.64	0.37	91	350					Broccoli, raw
+asparagus,white asparagu	168389	20	2.2	3.88	0.12	134	16	250				Asparagus, raw
+aubergine,eggplant,egg plant	169228	25	0.98	5.88	0.18	82	450					Eggplant, raw
+courgette,zucchini	169291	17	1.21	3.11	0.32	124	196					Squash, summer, zucchini, includes skin, raw
+cucumber	168409	15	0.65	3.63	0.11	104	300					Cucumber, with peel, raw
+pickle,dill pickle,pickled scallion head	168558	12	0.5	2.41	0.3	143	65					Pickles, cucumber, dill or kosher dill
+pumpkin,pumpkin puree	168448	26	1	6.5	0.1	116	2000					Pumpkin, raw
+squash,butternut squash	169295	45	1	11.69	0.1	140	900					Squash, winter, butternut, raw
+pea,petit poi	170016	77	5.22	13.62	0.4	134						Peas, green, frozen, unprepared (Includes foods for USDA's Food Distribution Program)
+sugar snap pea,snow pea	170010	42	2.8	7.55	0.2	98						Peas, edible-podded, raw
+green bean,runner bean,chinese long bean	169961	31	1.83	6.97	0.22	100	6					Beans, snap, green, raw
+broad bean	170377	72	5.6	11.7	0.6	109						Broadbeans, immature seeds, raw
+sweetcorn,creamed corn,corn on the cob	169998	86	3.27	18.7	1.35	145	100					Corn, sweet, yellow, raw
+bean sprout,mung bean sprout	169957	30	3.04	5.94	0.18	104						Mung beans, mature seeds, sprouted, raw
+bamboo shoot	169210	27	2.6	5.2	0.3	151						Bamboo shoots, raw
+water chestnut	170067	50	0.88	12.3	0.06	140						Waterchestnuts, chinese, canned, solids and liquids
+avocado	171705	160	2	8.53	14.66	150	150					Avocados, raw, all commercial varieties
+plantain,breadfruit	168215	152	1.25	36.66	0.07		220					Plantains, green, raw
+black olive,green olive,olive	169094	116	0.84	6.04	10.9	134	3.2					Olives, ripe, canned (small-extra large)
+caper	172238	23	2.36	4.89	0.86	138						Capers, canned
+artichoke,jerusalem artichoke	169236	73	2	17.44	0.01	150	60					Jerusalem-artichokes, raw
+vegetable,stir fry vegetable,raw vegetable,roasted vegetable	170471	72	3.33	13.47	0.52							Vegetables, mixed, frozen, unprepared
+lemon	167746	29	1.1	9.32	0.3	212	84					Lemons, raw, without peel
+lime	168155	30	0.7	10.54	0.2		67					Limes, raw
+lemon juice	167747	22	0.35	6.9	0.24	244	40					Lemon juice, raw
+lime juice	168156	25	0.42	8.42	0.07	242	30					Lime juice, raw
+orange	169097	47	0.94	11.75	0.12	180	131					Oranges, raw, all commercial varieties
+orange juice	169098	45	0.7	10.4	0.2	248						Orange juice, raw (Includes foods for USDA's Food Distribution Program)
+pineapple juice	169947	53	0.36	12.87	0.12	250						Pineapple juice, canned or bottled, unsweetened, without added ascorbic acid
+apple,braeburn apple,cooking apple	171689	48	0.27	12.76	0.13	110	182					Apples, raw, without skin
+bramley apple	171689	48	0.27	12.76	0.13	110	250					Apples, raw, without skin
+banana	173944	89	1.09	22.84	0.33	225	118					Bananas, raw
+mango	169910	60	0.82	14.98	0.38	165	336					Mangos, raw
+pear	169118	57	0.36	15.23	0.14	140	178					Pears, raw
+peach,peache	169928	39	0.91	9.54	0.25	154	150					Peaches, yellow, raw
+apricot	171697	48	1.4	11.12	0.39	155	35					Apricots, raw
+fig	173021	74	0.75	19.18	0.3		50					Figs, raw
+cherry,glace cherry	171719	63	1.06	16.01	0.2	138	8					Cherries, sweet, raw
+strawberry	167762	32	0.67	7.68	0.3	152	12					Strawberries, raw
+raspberry	167755	52	1.2	11.94	0.65	123						Raspberries, raw
+blackberry,mixed berry,saskatoon berry,redcurrant,frozen mixed berry	173946	43	1.39	9.61	0.49	144						Blackberries, raw
+blueberry	171711	57	0.74	14.49	0.33	148						Blueberries, raw
+cranberry	171722	46	0.46	11.97	0.13	110						Cranberries, raw
+dried cranberry	171723	308	0.17	82.8	1.09	160						Cranberries, dried, sweetened (Includes foods for USDA's Food Distribution Program)
+pineapple,pineapple chunk	169124	50	0.54	13.12	0.12	165	900					Pineapple, raw, all varieties
+grapefruit	174673	42	0.77	10.66	0.14	230	250					Grapefruit, raw, pink and red, all areas
+rhubarb	167758	21	0.9	4.54	0.2	122	51					Rhubarb, raw
+pomegranate	169134	83	1.67	18.7	1.17	174	282					Pomegranates, raw
+raisin,currant,sultana,dried fruit,mixed peel,candied peel,fruit mix,dried cherry	168165	299	3.3	79.32	0.25	165						Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)
+date,medjool date	168191	277	1.81	74.97	0.15		24					Dates, medjool
+prune	168162	240	2.18	63.88	0.38	174	9.5					Plums, dried (prunes), uncooked
+dried apricot	173941	241	3.39	62.64	0.51	130	7					Apricots, dried, sulfured, uncooked
+olive oil,extra virgin olive oil,truffle oil	171413	884	0	0	100	216					o	Oil, olive, salad or cooking
+oil,vegetable oil,sunflower oil,canola oil,rapeseed oil,peanut oil,ground nut oil,cooking oil	172336	884	0	0	100	218					o	Oil, canola
+sesame oil,sesame seed oil	171016	884	0	0	100	218					o	Oil, sesame, salad or cooking
+coconut oil	171412	892	0	0	99.06	218					o	Oil, coconut
+butter,unsalted butter	173430	717	0.85	0.06	81.11	227	227					Butter, without salt
+salted butter	173410	717	0.85	0.06	81.11	227						Butter, salted
+ghee	171314	900	0	0	100							Butter, Clarified butter (ghee)
+lard,duck fat,goose fat,lamb fat,suet	171401	902	0	0	100	205						Lard
+shortening,vegetable shortening	171011	884	0	0	100	205						Shortening, household, soybean (partially hydrogenated)-cottonseed (partially hydrogenated)
+vegan butter	172346	717	0.16	0.7	80.71	227						Margarine, regular, 80% fat, composite, stick, with salt
+egg,free range egg,egg wash	171287	143	12.56	0.72	9.51	243	50					Egg, whole, raw, fresh
+egg yolk	172184	322	15.86	3.59	26.54	243	17					Egg, yolk, raw, fresh
+egg white	172183	52	10.9	0.73	0.17	243	33					Egg, white, raw, fresh
+milk,whole milk,sour milk	171265	61	3.15	4.8	3.25	244						Milk, whole, 3.25% milkfat, with added vitamin D
+semi skimmed milk	171267	50	3.3	4.8	1.98	244						Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D
+buttermilk	170874	40	3.31	4.79	1.07	245						Milk, buttermilk, fluid, cultured, lowfat
+almond milk,vegetable millk,soya milk	172446	54	3.27	6.28	1.75	243						Soymilk, original and vanilla, unfortified
+evaporated milk	171276	134	6.81	10.04	7.56	252						Milk, canned, evaporated, with added vitamin D and without added vitamin A
+condensed milk,sweetened condensed milk	171275	321	7.91	54.4	8.7	306			397			Milk, canned, condensed, sweetened
+dulce de leche,caramel,caramel sauce,toffee	173461	315	6.84	55.35	7.35	304						Dulce de Leche
+double cream,heavy cream,whipping cream,cream,clotted cream,malai	170859	340	2.84	2.84	36.08	238						Cream, fluid, heavy whipping
+single cream	170857	195	2.96	3.66	19.1	240						Cream, fluid, light (coffee cream or table cream)
+sour cream,soured cream,creme fraiche,fromage frais,sweet quark	171257	198	2.44	4.63	19.35	230						Cream, sour, cultured
+yogurt,yoghurt,natural yoghurt	171284	61	3.47	4.66	3.25	245						Yogurt, plain, whole milk
+greek yogurt,strained yoghurt	171304	97	9	3.98	5							Yogurt, Greek, plain, whole milk
+cheese,cheddar cheese,cheddar,mature cheddar,monterey jack cheese,colby jack cheese,mexican cheese,liquid cheese,cheese curd	170899	410	24.25	2.13	33.82	113						Cheese, cheddar, sharp, sliced
+parmesan,parmesan cheese,pecorino,parmigiano reggiano,manchego	171247	420	28.42	13.91	27.84	100						Cheese, parmesan, grated
+mozzarella,mozzarella ball,queso fresco,paneer,panquehue cheese	170845	299	22.17	2.4	22.14	112	125					Cheese, mozzarella, whole milk
+feta,feta cheese,goat cheese,bryndza cheese	173420	265	14.21	3.88	21.49	150						Cheese, feta
+cream cheese,mascarpone	173418	350	6.15	5.52	34.44	232						Cheese, cream
+ricotta	170851	150	7.54	7.27	10.18	248						Cheese, ricotta, whole milk
+cottage cheese,farmer cheese	172179	98	11.12	3.38	4.3	210						Cheese, cottage, creamed, large or small curd
+gruyere,gruyère,swiss cheese,emmentaler cheese,västerbottensost cheese	171242	413	29.81	0.36	32.34	132						Cheese, gruyere
+gouda cheese	171241	356	24.94	2.22	27.44							Cheese, gouda
+brie	172177	334	20.75	0.45	27.68	144						Cheese, brie
+stilton cheese,blue cheese	172175	353	21.4	2.34	28.74	135						Cheese, blue
+ice cream	167575	207	3.5	23.6	11							Ice creams, vanilla
+custard	169608	130	1.45	22.6	3.78							Puddings, vanilla, ready-to-eat
+custard powder,tapioca,starch,cornstarch,corn flour,cornflour,potato starch,sticky rice flour	169698	381	0.26	91.27	0.05	128						Cornstarch
+flour,plain flour,all purpose flour,white flour,wheat flour,tempura flour	169761	364	10.33	76.31	0.98	125						Wheat flour, white, all-purpose, unenriched
+self raising flour	168895	354	9.89	74.22	0.97	125						Wheat flour, white, all-purpose, self-rising, enriched
+bread flour,strong white flour,white bread mix	168896	361	11.98	72.53	1.66	137						Wheat flour, white, bread, enriched
+wholemeal flour,whole wheat	168944	332	9.61	74.48	1.95							Wheat flour, whole-grain, soft wheat
+rice flour	169714	366	5.95	80.13	1.42	158						Rice flour, white, unenriched
+rye flour,rye,rye grain	168886	349	10.88	75.43	1.52	102						Rye flour, medium
+buckwheat,buckwheat flour	170687	335	12.62	70.59	3.1	120						Buckwheat flour, whole-groat
+chickpea flour	174288	387	22.39	57.82	6.69	92						Chickpea flour (besan)
+almond flour,ground almond	170567	579	21.15	21.55	49.93	96						Nuts, almonds
+cassava flour,farine,casabe,masarepa	169985	160	1.36	38.06	0.28	206						Cassava, raw
+semolina,semolina flour	168933	360	12.68	72.83	1.05	167						Semolina, unenriched
+cornmeal,grit,polenta	168929	370	7.11	79.45	1.75	157						Cornmeal, degermed, unenriched, yellow
+couscou	169699	376	12.76	77.43	0.64	173						Couscous, dry
+bulgur wheat,freekeh,mixed grain	170688	342	12.29	75.87	1.33	140						Bulgur, dry
+quinoa	168874	368	14.12	64.16	6.07	170						Quinoa, uncooked
+oat,rolled oat,porridge oat,oatmeal,ground oat	173904	379	13.15	67.7	6.52	81						Cereals, oats, regular and quick, not fortified, dry
+sugar,caster sugar,granulated sugar,ground sugar,vanilla sugar,sugar syrup	169655	387	0	99.98	0	200						Sugars, granulated
+brown sugar,muscovado sugar,demerara sugar,palm sugar,coco sugar,brown soft sugar,soft brown sugar	168833	380	0.12	98.09	0	220						Sugars, brown
+icing sugar,powdered sugar	169656	389	0	99.77	0	120						Sugars, powdered
+honey	169640	304	0.3	82.4	0	339						Honey
+golden syrup,maple syrup,dutch stroop,sirop de liège	169661	260	0.04	67.04	0.06	315						Syrups, maple
+molasse,black treacle,treacle,pomegranate molasse,date molasse	168820	290	0	74.73	0.1	337						Molasses
+jam,raspberry jam,apricot jam,plum jam,blackcurrant jam,red wine jelly	169641	278	0.37	68.86	0.07	320						Jams and preserves
+marzipan,almond paste	170160	458	9	47.81	27.74	227						Nuts, almond paste
+dark chocolate,plain chocolate,dark chocolate chip,chocolate chip	170272	579	6.12	52.42	38.31	170						Chocolate, dark, 60-69% cacao solids
+milk chocolate,mar bar	167587	535	7.65	59.4	29.66	168						Candies, milk chocolate
+white chocolate,white chocolate chip	167571	539	5.87	59.24	32.09	170						Candies, white chocolate
+cocoa,cocoa powder,cacao	169593	228	19.6	57.9	13.7	86						Cocoa, dry powder, unsweetened
+marshmallow	167995	318	1.8	81.3	0.2	50						Candies, marshmallows
+digestive biscuit,oreo cream biscuit,graham cracker crumb,maria cooky,peanut cooky	174083	386	5.71	77.96	5.71							Cookies, graham crackers, plain or honey, lowfat
+rice,jasmine rice,paella rice,sushi rice,dessert rice,glutinous rice,arborio rice,basmati rice	169756	365	7.13	79.95	0.66	185						Rice, white, long-grain, regular, raw, unenriched
+brown rice	169703	367	7.54	76.25	3.2	185						Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)
+pasta,spaghetti,macaroni,linguine,linguine pasta,fettuccine,farfalle,rigatoni,penne rigate,paccheri pasta,bowtie pasta,vermicelli pasta,lasagne sheet,tagliatelle,pappardelle,fideo	168927	371	13.04	74.67	1.51	100						Pasta, dry, unenriched
+noodle,egg noodle,udon noodle	169755	384	14.16	71.27	4.44	38						Noodles, egg, dry, unenriched
+rice noodle,rice stick noodle,rice vermicelli,vermicelli rice noodle,brown rice noodle,rice paper sheet	169742	364	5.95	80.18	0.56		10					Rice noodles, dry
+lentil,mung bean,brown lentil,french lentil,red lentil	172420	352	24.63	63.35	1.06	192						Lentils, raw
+split pea,toor dal	172428	364	23.12	61.63	3.89	196						Peas, green, split, mature seeds, raw
+chickpea	173800	139	7.05	22.53	2.77				240			Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids
+kidney bean	174285	124	7.98	21.49	1.05				240			Beans, kidney, red, mature seeds, canned, drained solids
+black bean,black eyed pea,fermented black bean	175238	91	6.03	16.55	0.29	240			240			Beans, black, mature seeds, canned, low sodium
+cannellini bean,white bean,butter bean,haricot bean,navy bean,northern bean,lima bean,borlotti bean,pinto bean,canned bean	175204	114	7.26	21.2	0.29	262			240			Beans, white, mature seeds, canned
+dried white bean,dried white navy bean	175202	333	23.36	60.27	0.85	202						Beans, white, mature seeds, raw
+baked bean	175182	94	4.75	21.14	0.37	254			400			Beans, baked, canned, plain or vegetarian
+refried bean	172438	90	4.98	13.55	2.01	238			400			Refried beans, canned, traditional style
+soya bean	174270	446	36.49	30.16	19.94	186						Soybeans, mature seeds, raw
+tofu,silken tofu,marinated tofu,tempeh	172476	76	8.08	1.87	4.78	248	350		350			Tofu, raw, regular, prepared with calcium sulfate
+hummu	174289	237	7.78	15	17.82	246						Hummus, commercial
+falafel	172455	333	13.31	31.84	17.8		17					Falafel, home-prepared
+almond,flaked almond	170567	579	21.15	21.55	49.93	143	1.2					Nuts, almonds
+walnut	170187	654	15.23	13.71	65.21	117	4					Nuts, walnuts, english
+peanut,roasted peanut	172430	567	25.8	16.13	49.24	146						Peanuts, all types, raw
+cashew,cashew nut	170162	553	18.22	30.19	43.85							Nuts, cashew nuts, raw
+pistachio	170184	560	20.16	27.17	45.32	123						Nuts, pistachio nuts, raw
+pecan nut,pecan	170182	691	9.17	13.86	71.97	109						Nuts, pecans
+pine nut	170591	673	13.69	13.08	68.37	135						Nuts, pine nuts, dried
+hazelnut,hazlenut	170581	628	14.95	16.7	60.75	115						Nuts, hazelnuts or filberts
+chestnut	170190	245	3.17	52.96	2.2	143	8					Nuts, chestnuts, european, roasted
+sesame seed	170150	573	17.73	23.45	49.67	144						Seeds, sesame seeds, whole, dried
+poppy seed,ground poppy seed	171330	525	17.99	28.13	41.56	141						Spices, poppy seed
+seed	170562	584	20.78	20	51.46	46						Seeds, sunflower seed kernels, dried
+peanut butter	172470	598	22.21	22.31	51.36	258						Peanut butter, smooth style, without salt
+tahini,tahini paste,sesame sauce	170189	595	17	21.19	53.76	240						Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)
+coconut,desiccated coconut,coconut flake,shredded coconut	170170	660	6.88	23.65	64.53	85						Nuts, coconut meat, dried (desiccated), not sweetened
+coconut milk	170173	197	2.02	2.81	21.33	226			400			Nuts, coconut milk, canned (liquid expressed from grated meat and water)
+coconut cream	170171	357	1.17	53.21	16.31	296			400			Nuts, coconut cream, canned, sweetened
+bread,white bread,crusty bread,cuban bread,toast,bread roll,stale bread	174925	290	9	54.5	4	45	30			30		Bread, white, commercially prepared, toasted
+rye bread	172684	259	8.5	48.3	3.3		32			32		Bread, rye
+wholegrain bread	172689	306	16.27	51.16	4.07		32			32		Bread, whole-wheat, commercially prepared, toasted
+baguette,ciabatta	172675	272	10.75	51.88	2.42		250					Bread, french or vienna (includes sourdough)
+pita bread,pitta	172816	275	9.1	55.7	1.2		60					Bread, pita, white, unenriched
+naan bread,naan	171845	291	9.62	50.43	5.65		90					Bread, naan, plain, commercially prepared, refrigerated
+bun,egg roll,sesame seed burger bun,burger bun,english muffin	172796	279	9.77	50.12	3.91		44					Rolls, hamburger or hotdog, plain
+tortilla,flour tortilla	175037	306	8.2	49.38	7.99		45					Tortillas, ready-to-bake or -fry, flour, refrigerated
+corn tortilla,taco shell	175036	218	5.7	44.64	2.85		24					Tortillas, ready-to-bake or -fry, corn
+breadcrumb	174928	395	13.35	71.98	5.3	108						Bread, crumbs, dry, grated, plain
+puff pastry	172790	551	7.3	45.1	38.1				375			Puff pastry, frozen, ready-to-bake
+filo pastry,phyllo dough,wonton skin,egg roll wrapper	172791	299	7.1	52.6	6		19					Phyllo dough
+shortcrust pastry	175065	457	3.9	44.1	29.2				375			Pie crust, standard-type, frozen, ready-to-bake, unenriched
+pretzel	167555	384	10.04	80.39	2.93							Snacks, pretzels, hard, plain, salted
+fry	170452	194	2.9	31.66	6.76							Potatoes, french fried, shoestring, salt added in processing, frozen, oven-heated
+chicken,shredded meat	171052	119	21.39	0	3.08		174	900				Chicken, broilers or fryers, meat only, raw
+chicken breast	171077	120	22.5	0	2.62		174					Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw
+chicken thigh	172385	221	16.52	0.25	16.61		130					Chicken, broilers or fryers, thigh, meat and skin, raw
+chicken leg	172378	214	16.37	0.17	15.95		220					Chicken, broilers or fryers, leg, meat and skin, raw
+chicken drumstick	172373	161	18.08	0.11	9.2		80					Chicken, broilers or fryers, drumstick, meat and skin, raw
+chicken wing	172390	191	17.52	0	12.85		50					Chicken, broilers or fryers, wing, meat and skin, raw
+chicken liver	171060	119	16.92	0.73	4.83							Chicken, liver, all classes, raw
+turkey	171480	115	22.64	0.14	1.93							Turkey, whole, meat only, raw
+turkey mince	171505	148	19.66	0	7.66							Turkey, Ground, raw
+ham,turkey ham,smoked ham,deli ham,prosciutto,parma ham,serrano ham,jamón ibérico	173864	164	16.6	3.63	8.8		28			28		Ham, sliced, regular (approximately 11% fat)
+duck,duck leg	172408	404	11.49	0	39.34		250					Duck, domesticated, meat and skin, raw
+beef,beef brisket,beef shin,stewing beef,oxtail,chuck roast,feather blade beef,beef cut,hind shank,veal,doner meat	170809	124	21.9	0.21	3.99		200					Beef, chuck for stew, separable lean and fat, select, raw
+minced beef,ground beef,beef mince,lean minced steak,minced steak	171796	215	18.59	0	15							Beef, ground, 85% lean meat / 15% fat, raw (Includes foods for USDA's Food Distribution Program)
+steak,sirloin steak,beef fillet,flank steak,beef tenderloin,beef cutlet,skirty steak,sirloin steak tip	168728	214	19.92	0	14.28		225					Beef, top sirloin, steak, separable lean and fat, trimmed to 1/8" fat, choice, raw
+corned beef	170602	250	27.1	0	14.93							Beef, cured, corned beef, canned
+lamb,lamb leg,goat meat	174372	209	18.47	0	14.42		1800					Lamb, leg, whole (shank and sirloin), separable lean and fat, trimmed to 1/8" fat, choice, raw
+lamb mince,ground lamb	174370	282	16.56	0	23.41							Lamb, ground, raw
+lamb shoulder,lamb shank	172553	244	17.07	0	18.96		400					Lamb, shoulder, whole (arm and blade), separable lean and fat, trimmed to 1/8" fat, choice, raw
+lamb loin chop,lamb chop	172551	279	17.18	0	22.75		100					Lamb, loin, separable lean and fat, trimmed to 1/8" fat, choice, raw
+pork,pork chop,pork tenderloin,pork loin,pork knuckle	167818	198	19.74	0	12.58		170					Pork, fresh, loin, whole, separable lean and fat, raw
+pork shoulder,pork shoulder steak,pig trotter	167843	236	17.18	0	17.99							Pork, fresh, shoulder, whole, separable lean and fat, raw
+pork belly slice,pork belly	167812	518	9.34	0	53.01		100					Pork, fresh, belly, raw
+pork back rib,rib	168299	224	19.07	0	16.33		800					Pork, fresh, backribs, separable lean and fat, raw
+minced pork,ground pork,pork mince	167902	263	16.88	0	21.19							Pork, fresh, ground, raw
+bacon,bacon lardon,streaky bacon,pancetta	168277	393	13.66	0	37.13		28			28		Pork, cured, bacon, unprepared
+sausage,pork sausage,fennel sausage,german sausage,kielbasa,kabano,kabanos sausage,black pudding,morcilla	172934	288	15.39	0.93	24.8		68					Pork sausage, link/patty, unprepared
+chorizo	173859	296	13.63	3.78	25.1		60					Sausage, pork, chorizo, link or ground, raw
+salmon	175167	208	20.42	0	13.42		170					Fish, salmon, Atlantic, farmed, raw
+smoked salmon	173687	117	18.28	0	4.32	136						Fish, salmon, chinook, smoked
+tuna	171986	116	25.51	0	0.82				112			Fish, tuna, light, canned in water, without salt, drained solids
+cod,white fish,fish fillet,hake,haddock,monkfish,smoked haddock,pike	171955	82	17.81	0	0.67		150					Fish, cod, Atlantic, raw
+salt cod,codfish	174190	290	62.82	0	2.37							Fish, cod, Atlantic, dried and salted
+sea bass fillet,sea bass,barramundi,red snapper	175142	97	18.43	0	2		130					Fish, sea bass, mixed species, raw
+trout,rainbow trout	175153	148	20.77	0	6.61		150					Fish, trout, mixed species, raw
+mackerel,herring	175119	205	18.6	0	13.89		110					Fish, mackerel, Atlantic, raw
+sardine,pilchard	175139	208	24.62	0	11.45	149	60		90			Fish, sardine, Atlantic, canned in oil, drained solids with bone
+anchovy fillet,anchovy	174183	210	28.89	0	9.71		4					Fish, anchovy, european, canned in oil, drained solids
+prawn,shrimp,dried shrimp,seafood mix	174210	71	13.61	0.91	1.01		15					Crustaceans, shrimp, mixed species, raw (may contain additives to retain moisture)
+squid,baby squid	174223	92	15.58	3.08	1.38		150					Mollusks, squid, mixed species, raw
+mussel	174216	86	11.9	3.69	2.24	150	5					Mollusks, mussel, blue, raw
+clam,conch,oyster	174214	86	14.67	3.57	0.96	227	14					Mollusks, clam, mixed species, raw
+lobster,crab	174208	77	16.52	0	0.75		150					Crustaceans, lobster, northern, raw
+stock,chicken stock,beef stock,vegetable stock,fish stock,lamb stock,seafood stock,shrimp stock	174536	6	0.64	0.44	0.21	240	240					Soup, chicken broth, ready-to-serve
+stock cube,chicken stock cube,vegetable stock cube,beef stock cube,fish stock cube,chicken stock concentrate,bouillon cube,chicken bouillon powder,beef stock concentrate	171563	198	14.6	23.5	4.7		5					Soup, chicken broth cubes, dry
+beef gravy	171564	53	3.75	4.81	2.36	233						Gravy, beef, canned, ready-to-serve
+soy sauce	174277	53	8.14	4.93	0.57	255						Soy sauce made from soy and wheat (shoyu)
+fish sauce,shrimp paste	174531	35	5.06	3.64	0.01	288						Sauce, fish, ready-to-serve
+oyster sauce,worcestershire sauce,barbeque sauce,hoisin sauce,plum sauce,duck sauce,caramelized sugar sauce	172886	220	3.31	44.08	3.39	256						Sauce, hoisin, ready-to-serve
+hotsauce,hot sauce,sriracha,tabasco sauce,tobasco sauce,red pepper sauce,red pepper paste,chilli bean paste,doubanjiang,gochujang,chilli sauce	174528	12	1.29	0.8	0.76	226						Sauce, ready-to-serve, pepper, TABASCO
+sweet chilli sauce,thai chilli jam	174066	154	0.27	38.22	0.02	280						Sauce, sweet and sour, ready-to-serve
+curry paste,madras paste	174524	29	1.52	6.64	0.17	260						Sauce, salsa, ready-to-serve
+salsa,pico de gallo sauce	174524	29	1.52	6.64	0.17	260						Sauce, salsa, ready-to-serve
+mayonnaise,aïoli,garlic sauce	171009	680	0.96	0.57	74.85	220						Salad dressing, mayonnaise, regular
+vinaigrette dressing,chimichurri sauce	171019	240	0.41	12.12	21.12	235						Salad dressing, italian dressing, commercial, regular
+mustard	172234	60	3.74	5.83	3.34	249						Mustard, prepared, yellow
+horseradish	173472	48	1.18	11.29	0.69	240						Horseradish, prepared
+vinegar,apple cider vinegar,white wine vinegar,red wine vinegar,rice vinegar	173469	21	0	0.93	0	239						Vinegar, cider
+balsamic vinegar	172241	88	0.49	17.03	0	255						Vinegar, balsamic
+tamarind paste,tamarind pulp,tamarind ball	167763	239	2.8	62.5	0.6	120						Tamarinds, raw
+white wine,dry white wine,cooking wine	174837	82	0.07	2.6	0	235						Alcoholic beverage, wine, table, white
+red wine	173190	85	0.07	2.61	0	235						Alcoholic beverage, wine, table, red
+sherry,mirin,shaoxing wine,rice wine,sake	175112	152	0.2	11.67	0	236						Alcoholic beverage, wine, dessert, dry
+brandy,rum,grand marnier	174815	231	0	0	0	222						Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 80 proof
+beer,stout,cider	168746	43	0.46	3.55	0	238						Alcoholic beverage, beer, regular, all
+gelatine leaf,gelatin,gelatine	169599	335	85.6	0	0.1		2					Gelatins, dry powder, unsweetened
+lamb kidney,beef kidney	174354	97	15.74	0.82	2.95		70					Lamb, variety meats and by-products, kidneys, raw
+brussels sprout	170383	43	3.38	8.95	0.3	88	19					Brussels sprouts, raw
+papaya,green papaya	169926	43	0.47	10.82	0.26	145	450					Papayas, raw

@@ -7,9 +7,21 @@
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
+# Android Studio App Quality Insights - per-developer Firebase project/app ids
+/.idea/appInsightsSettings.xml
 .DS_Store
 /build
 /captures
 .externalNativeBuild
 .cxx
 local.properties
+
+# Claude Code
+.claude/settings.local.json
+
+# Firebase client config (see .claude/rules/architecture.md — never read/echo)
+app/google-services.json
+
+# Firebase emulator logs (scripts/e2e.sh, #80)
+firestore-debug.log
+firebase-debug.log

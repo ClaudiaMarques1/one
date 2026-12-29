@@ -1,0 +1,102 @@
+[
+  {
+    "id": "protein-basics",
+    "title": "Protein basics",
+    "minutes": 4,
+    "section": "meals",
+    "icon": "restaurant",
+    "intro": "Protein repairs the muscle you work in training and keeps you full between meals. How much you eat matters, and so does when.",
+    "sections": [
+      {
+        "heading": "How much",
+        "body": "Your Meals target already sets a daily amount. Split it over three or four meals rather than saving most of it for dinner.",
+        "foods": []
+      },
+      {
+        "heading": "At each meal",
+        "body": "Aim for 30–40 g of protein per meal. A palm-sized portion of meat or fish, or a bowl of Greek yoghurt, gets you most of the way.",
+        "foods": ["Chicken breast", "Greek yoghurt", "Eggs", "Lentils"]
+      },
+      {
+        "heading": "Easy snacks",
+        "body": "Snacks are an easy way to close the gap on busy days, especially ones you can keep in the fridge or a bag.",
+        "foods": ["Cottage cheese", "Edamame", "Tuna on crackers"]
+      }
+    ]
+  },
+  {
+    "id": "eating-around-training",
+    "title": "Eating around training",
+    "minutes": 5,
+    "section": "workout",
+    "icon": "fitness_center",
+    "intro": "What you eat in the hours before and after a session affects how hard you can train and how well you recover.",
+    "sections": [
+      {
+        "heading": "Before: 1 to 3 hours",
+        "body": "A meal with carbs and some protein, low in fat and fibre so it digests easily. Closer to the session, keep it small.",
+        "foods": ["Oats with banana", "Rice and chicken", "Toast with honey"]
+      },
+      {
+        "heading": "After: within 2 hours",
+        "body": "Protein to repair muscle, carbs to refill energy stores. Aim for 30–40 g of protein.",
+        "foods": ["Greek yoghurt and fruit", "Eggs on toast", "Salmon, potatoes, greens"]
+      },
+      {
+        "heading": "Rest days",
+        "body": "Keep protein the same and let carbs come down a little. Recovery still needs fuel.",
+        "foods": []
+      }
+    ]
+  },
+  {
+    "id": "hydration-guide",
+    "title": "Hydration guide",
+    "minutes": 3,
+    "section": "workout",
+    "icon": "water_drop",
+    "intro": "Even a small shortfall in water makes training feel harder and can pass for hunger or tiredness.",
+    "sections": [
+      {
+        "heading": "Through the day",
+        "body": "Spread your water target across the day: a glass when you wake up, one with each meal, and more on warm days.",
+        "foods": []
+      },
+      {
+        "heading": "Around training",
+        "body": "Drink a glass in the hour before you train and sip during the session. Afterwards, drink to replace what you sweated out.",
+        "foods": ["Water", "Milk", "Fruit with high water content"]
+      },
+      {
+        "heading": "Signs to watch",
+        "body": "Dark urine, headaches and feeling flat during sets are all signs to drink more. Pale yellow is a good target.",
+        "foods": []
+      }
+    ]
+  },
+  {
+    "id": "reading-food-labels",
+    "title": "Reading food labels",
+    "minutes": 4,
+    "section": "calendar",
+    "icon": "receipt",
+    "intro": "A label tells you more than calories. Reading a few lines quickly makes logging easier and helps you compare foods.",
+    "sections": [
+      {
+        "heading": "Start with the serving",
+        "body": "Every number on the label is per serving or per 100 g. Check which one, and how it compares with what you actually eat.",
+        "foods": []
+      },
+      {
+        "heading": "Protein, carbs and fat",
+        "body": "Look at protein first if you're building muscle. Then compare sugars within carbs and saturated fat within fat.",
+        "foods": ["Protein", "Sugars", "Saturated fat"]
+      },
+      {
+        "heading": "The ingredients list",
+        "body": "Ingredients are listed from most to least. A short list with recognisable foods near the top is usually a good sign.",
+        "foods": []
+      }
+    ]
+  }
+]

@@ -1,0 +1,13 @@
+# In the template builder: Add -> pick "barbell bench press" -> back in the builder.
+appId: app.theone.android
+---
+- tapOn: "Add"
+- tapOn: "Search"
+- inputText: "barbell bench press"
+# The row, not the search box (it holds the same text): its add icon is labelled "Not selected".
+- tapOn:
+    text: "Not selected"
+    index: 0
+# The keyboard is open here (so Back only closes it) and covers the confirm button.
+- hideKeyboard
+- tapOn: "Add 1 exercise"

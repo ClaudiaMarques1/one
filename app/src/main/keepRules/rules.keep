@@ -1,12 +1,25 @@
-# Add project specific R8 rules here.
-# AGP will combine all keep rule files in src/main/keepRules to pass to R8
-#
-# For more details, see
-#   https://d.android.com/r/tools/r8/keep-rules
+# Project R8 rules. AGP combines every keep-rule file in src/main/keepRules and passes it to R8.
+# See https://d.android.com/r/tools/r8/keep-rules
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Firestore models. DocumentSnapshot.toObject() and set()/add() map fields by reflection over the
+# no-arg constructor and getters/setters, so R8 must not rename or remove any of them - otherwise
+# saved data silently stops (de)serializing. Keep this list in sync with every class passed to
+# toObject()/set()/add() in a *Repository, including nested types and enums.
+-keep class app.theone.android.diary.journal.backend.DiaryEntry { *; }
+-keep class app.theone.android.diary.goals.backend.Goal { *; }
+-keep class app.theone.android.diary.goals.backend.Habit { *; }
+-keep class app.theone.android.diary.goals.backend.HabitReminder { *; }
+-keep enum app.theone.android.diary.goals.backend.TimeOfDay { *; }
+-keep class app.theone.android.workout.sessions.backend.StrengthSession { *; }
+-keep class app.theone.android.workout.sessions.backend.StrengthExercise { *; }
+-keep class app.theone.android.workout.sessions.backend.StrengthSet { *; }
+-keep class app.theone.android.workout.templates.backend.WorkoutTemplate { *; }
+-keep class app.theone.android.workout.templates.backend.TemplateExercise { *; }
+-keep class app.theone.android.workout.templates.backend.TemplateSet { *; }
+-keep class app.theone.android.dashboard.support.backend.SupportMessage { *; }
+-keep class app.theone.android.dashboard.support.backend.DeviceInfo { *; }
+
+# Room databases are created by reflection through their generated *_Impl no-arg constructor.
+# WorkManager's WorkDatabase_Impl had it stripped under R8 (WorkManager 2.10.0), crashing the
+# release build at startup: NoSuchMethodException: androidx.work.impl.WorkDatabase_Impl.<init> [].
+-keep class * extends androidx.room.RoomDatabase { <init>(); }

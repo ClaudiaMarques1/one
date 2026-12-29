@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Splash (#105): Home's dark surface (HomeDarkOneColors warmSurface). -->
+    <color name="splash_background">#FF141312</color>
+</resources>

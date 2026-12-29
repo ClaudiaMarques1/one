@@ -1,0 +1,27 @@
+[
+  {
+    "id": "protein-spread",
+    "tag": "Protein",
+    "text": "Spread protein across the day. 30–40 g at each meal supports muscle repair better than one large serving at dinner."
+  },
+  {
+    "id": "pre-training-carbs",
+    "tag": "Training day",
+    "text": "Eat a carb-based meal 1–3 hours before you train. It fuels heavier sets and helps you finish the session strong."
+  },
+  {
+    "id": "water-with-meals",
+    "tag": "Hydration",
+    "text": "Drink a glass of water with every meal. Thirst is easy to mistake for hunger, especially in the afternoon."
+  },
+  {
+    "id": "post-training-pair",
+    "tag": "Recovery",
+    "text": "After training, pair protein with carbs within a couple of hours, for example Greek yoghurt with fruit and oats."
+  },
+  {
+    "id": "half-plate-veg",
+    "tag": "Fibre",
+    "text": "Fill half your plate with vegetables at two meals a day. Fibre keeps you full for longer between meals."
+  }
+]
