@@ -102,8 +102,8 @@ Use the first one that can prove it, and don't repeat it in the next:
 
 **Why:** most E2E flows spent their time signing up and tapping through menus to check one screen (adding a meal: 58 s; the
 same check as a screen test: about 1 s).
-**How to apply:** new checks on one screen go in a screen test. Existing flows stay until theirs exist; remove a flow
-only once its replacement passes, and update the status table in `docs/testing/README.md` (the full guide) with it.
+**How to apply:** new checks on one screen go in that section's `*ScreenTest`. A new flow is only for a real save that no
+flow covers yet. Guide and what each section has: `docs/testing/README.md`.
 
 ## Known failures
 
