@@ -16,8 +16,9 @@ Branch `feature/cmarques/155-sign-out-clears-data`, from `develop` at d57b9f7. F
 
 1. **Before signing out:** `firestore.waitForPendingWrites()` with a short timeout. Done in time: go on. Not done: show the warning, with
    "Sign out anyway" and "Stay signed in".
-2. **Sign-out order:** cancel reminders -> put Do Not Disturb back if a workout turned it on -> reset settings -> clear the Credential Manager choice -> Firebase
-   `signOut()` -> `terminate()` and `clearPersistence()`. One step failing must not stop the ones after it.
+2. **Sign-out order (as built):** Firebase `signOut()` first; the clean-up then follows the change of user, so it runs however the session ends:
+   reminders -> their leftover names in WorkManager's log file -> Do Not Disturb -> settings -> Credential Manager -> Firestore's offline copy.
+   One step failing or hanging (5 s) doesn't stop the ones after it. Then the activity restarts, so no ViewModel or saved state is left.
 3. **`FirebaseModule.firestore`** is a `by lazy` val, and an instance can't be used after `terminate()`. It has to give a new instance
    after a clear, with the E2E emulator settings applied again.
 4. **On app start with nobody signed in:** run the same clean-up before Firestore is used. Covers the app being killed half way, and phones where someone signed
@@ -37,20 +38,22 @@ The clean-up is its own class in `backend/auth/` behind small interfaces, so its
 - Signing in as someone else **without closing the app** must not flash the first user's data from memory. The pen test only checked it after a restart.
 - A running workout when signing out.
 
+All three checked on the emulator, plus: reminders come back after signing in again, the offline warning, and updating a phone that was signed out on the old build.
+
 ## Checklist
 
-- [ ] `FirebaseModule`: pending writes, clear, new instance
-- [ ] Clean-up class + unit tests (order, a failing step, nothing pending / pending)
-- [ ] `clearPersonal()` + test that only theme, week start and units survive
-- [ ] Reminders: cancel all, schedule again on sign-in
-- [ ] Credential Manager: `clearCredentialState`
-- [ ] Clean-up on start when signed out
-- [ ] Backup rules
-- [ ] Warning dialog (design: see Next)
-- [ ] `security.md`, security docs and README limitations updated
-- [ ] `./gradlew test lint assembleDebug`, smoke test, storage search after sign-out as in the pen test
+- [x] `FirebaseModule`: pending writes, clear, new instance
+- [x] Clean-up class + unit tests (order, a failing step, nothing pending / pending)
+- [x] `clearPersonal()` + test that only theme, week start and units survive
+- [x] Reminders: cancel all, schedule again on sign-in
+- [x] Credential Manager: `clearCredentialState`
+- [x] Clean-up on start when signed out
+- [x] Backup rules
+- [x] Warning: the standard dialog, text approved by the user
+- [x] `security.md`, security docs and README limitations updated
+- [x] `./gradlew test lint assembleDebug assembleRelease`, smoke test, storage search after sign-out as in the pen test: nothing found
 - [ ] QA pass, PR `Closes #155`
 
 ## Next
 
-Ask the user: is there a design for the warning, or use the standard dialog (as in "Finish workout?")? Everything else doesn't depend on it.
+Commit, ask to push and open the PR, then the user's Manual steps on #155.

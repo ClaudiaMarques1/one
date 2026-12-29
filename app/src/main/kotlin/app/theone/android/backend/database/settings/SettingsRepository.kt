@@ -74,4 +74,7 @@ interface SettingsRepository {
     fun observeSavedGuideIds(): Flow<Set<String>>
 
     suspend fun setSavedGuideIds(ids: Set<String>)
+
+    /** Puts everything back to its default except theme, week start and units (#155). */
+    suspend fun clearPersonal()
 }

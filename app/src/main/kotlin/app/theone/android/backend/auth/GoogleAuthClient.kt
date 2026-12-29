@@ -1,6 +1,7 @@
 package app.theone.android.backend.auth
 
 import android.content.Context
+import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
@@ -12,7 +13,6 @@ import com.google.firebase.auth.GoogleAuthProvider
 import kotlinx.coroutines.tasks.await
 
 class GoogleAuthClient(private val context: Context) {
-
     private val credentialManager = CredentialManager.create(context)
 
     suspend fun signIn(activityContext: Context): Result<Unit> = runCatching {
@@ -37,7 +37,8 @@ class GoogleAuthClient(private val context: Context) {
         Unit
     }
 
-    fun signOut() {
-        FirebaseModule.auth.signOut()
+    /** Forgets the Google account used last, so the next person isn't signed in with it (#155). */
+    suspend fun clearSavedAccount() {
+        credentialManager.clearCredentialState(ClearCredentialStateRequest())
     }
 }

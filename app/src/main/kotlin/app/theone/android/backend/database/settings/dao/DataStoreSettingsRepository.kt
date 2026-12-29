@@ -180,6 +180,10 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         dataStore.edit { it[KEY_SAVED_GUIDES] = ids }
     }
 
+    override suspend fun clearPersonal() {
+        dataStore.edit { prefs -> prefs.asMap().keys.filterNot { it in PHONE_KEYS }.forEach { prefs -= it } }
+    }
+
     private fun slotTimeKey(slot: MealSlot) = intPreferencesKey("slotTime_${slot.name}")
 
     /** Targets saved before #121 have no % keys: [MacroSplit.normalized] turns their grams into a 5% split. */
@@ -229,6 +233,18 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         val KEY_PERIOD_LENGTH = intPreferencesKey("typicalPeriodLength")
         val KEY_SAVED_TIPS = stringSetPreferencesKey("savedTipIds")
         val KEY_SAVED_GUIDES = stringSetPreferencesKey("savedGuideIds")
+
+        /** What sign-out keeps. A list of what stays, so a setting added later is cleared unless it's added here. */
+        val PHONE_KEYS = setOf<Preferences.Key<*>>(
+            KEY_THEME,
+            KEY_WEEK_START,
+            KEY_WEIGHT_UNIT,
+            KEY_DISTANCE_UNIT,
+            KEY_WATER_UNIT,
+            KEY_ENERGY_UNIT,
+            KEY_LENGTH_UNIT
+        )
+
         const val TRAINING = "trainingTarget"
         const val REST = "restTarget"
     }

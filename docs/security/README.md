@@ -3,8 +3,8 @@
 What we check, what we found, and what is still open.
 
 > [!NOTE]
-> **Latest check: 2026-12-29.** No user could reach another user's data. The main weakness is what stays on a phone after
-> signing out.
+> **Latest check: 2026-12-29.** No user could reach another user's data. The main weakness, what stays on a phone after
+> signing out, is fixed since ([#155](https://github.com/ClaudiaMarques1/one/issues/155)).
 
 ## Reports
 
@@ -19,13 +19,18 @@ What we check, what we found, and what is still open.
 
 | Finding | Severity | Ticket |
 | ------- | :------: | ------ |
-| A signed-out user's data stays on the phone | 🟡 Medium | [#155](https://github.com/ClaudiaMarques1/one/issues/155) |
-| Habit reminders stay scheduled after sign-out | 🔵 Low | [#155](https://github.com/ClaudiaMarques1/one/issues/155) |
-| Google sign-out doesn't clear the saved account | 🔵 Low | [#155](https://github.com/ClaudiaMarques1/one/issues/155) |
 | Recipe links are opened without checking them | 🔵 Low | [#156](https://github.com/ClaudiaMarques1/one/issues/156) |
 | Sign-in messages reveal whether an account exists | 🔵 Low | [#156](https://github.com/ClaudiaMarques1/one/issues/156) |
 | The Firebase client config is in the public git history | 🔵 Low | Check the API key's restrictions by hand |
 | Firebase writes the email to the device log at sign-up | 🔵 Low | None: suggested to accept |
+
+## Fixed
+
+| Finding | Severity | Ticket |
+| ------- | :------: | ------ |
+| A signed-out user's data stays on the phone | 🟡 Medium | [#155](https://github.com/ClaudiaMarques1/one/issues/155) |
+| Habit reminders stay scheduled after sign-out | 🔵 Low | [#155](https://github.com/ClaudiaMarques1/one/issues/155) |
+| Google sign-out doesn't clear the saved account | 🔵 Low | [#155](https://github.com/ClaudiaMarques1/one/issues/155) |
 
 ## How a check runs
 

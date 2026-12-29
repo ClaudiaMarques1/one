@@ -50,6 +50,9 @@ class FakeSettingsRepository(
         dnd.value = enabled
     }
 
+    /** No ViewModel calls this; the real one is tested in DataStoreSettingsRepositoryTest. */
+    override suspend fun clearPersonal() = Unit
+
     override fun observeThemeMode(): Flow<ThemeMode> = theme
 
     override suspend fun setThemeMode(mode: ThemeMode) {
