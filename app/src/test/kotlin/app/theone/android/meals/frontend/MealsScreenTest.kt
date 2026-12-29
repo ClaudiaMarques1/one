@@ -101,6 +101,8 @@ class MealsScreenTest {
         compose.onNodeWithText("Soup").assertIsDisplayed()
         compose.onNodeWithText("350 eaten of 2,300 · 600 more planned").assertIsDisplayed()
         compose.onNodeWithText("Plan dinner").assertIsDisplayed()
+        // No macros eaten yet: the whole rest-day target is left.
+        listOf("144 g left", "259 g left", "77 g left").forEach { compose.onNodeWithText(it).assertIsDisplayed() }
     }
 
     @Test
@@ -130,6 +132,24 @@ class MealsScreenTest {
 
         field("Calories").performTextReplacement("350")
         addButton().assertIsEnabled()
+    }
+
+    @Test
+    fun `each macro field is checked too, and calories can't be left blank`() {
+        openMeals()
+        openNewMealForm()
+
+        field("Meal name").performTextInput("Oats")
+        addButton().assertIsNotEnabled()
+        field("Calories").performTextInput("350")
+        addButton().assertIsEnabled()
+
+        listOf("Protein", "Carbs", "Fat").forEach { macro ->
+            field(macro).performTextInput("3.5")
+            addButton().assertIsNotEnabled()
+            field(macro).performTextReplacement("3")
+            addButton().assertIsEnabled()
+        }
     }
 
     private fun meal(name: String, slot: MealSlot, kcal: Int, eaten: Boolean = false) =
