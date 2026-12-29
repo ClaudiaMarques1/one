@@ -175,6 +175,8 @@ Open the project in Android Studio, or build straight from the command line.
 scripts/e2e.sh                   # end-to-end flows (see below)
 ```
 
+Which kind of test to write, and how to write a screen test: [`docs/testing/README.md`](docs/testing/README.md).
+
 ### End-to-end tests (E2E)
 
 [Maestro](https://maestro.dev) flows in `e2e/flows/` drive the real debug app on an emulator against the

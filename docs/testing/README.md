@@ -1,0 +1,91 @@
+# Testing
+
+How the app is tested, and which kind of test to write. Decided in
+[#132](https://github.com/ClaudiaMarques1/one/issues/132).
+
+## Which test to write
+
+Use the first one that can prove it, and don't repeat it in the next.
+
+| Kind | Use it for | Needs | Where |
+| ---- | ---------- | ----- | ----- |
+| **Unit test** | Rules, limits, labels, ViewModel state | Nothing | `app/src/test/`, next to the class it tests |
+| **Screen test** | What one screen shows, and what its buttons do | Nothing | `app/src/test/`, `<Screen>Test.kt` |
+| **End-to-end (E2E)** | Signing in, and one real save per section | Emulator, Firebase emulators, Maestro | `e2e/flows/` |
+
+Example, adding a meal:
+
+- "3.5 is not a valid amount" is a **unit test**.
+- "A bad amount keeps the Add button disabled" is a **screen test**.
+- "A meal is really saved to Firestore" is **E2E**, and the smoke test already does it.
+
+## Start on the screen you are testing
+
+A test about meals shouldn't sign up, log in or tap through menus first. That is slow, and it fails when something
+unrelated breaks. A screen test opens the screen directly, with the data it needs already there.
+
+It uses the real screen and the real ViewModels. Only the repositories are replaced, by the in-memory
+`Fake*Repository` classes that the unit tests already use.
+
+## Writing a screen test
+
+Copy the shape of
+[`MealsScreenTest.kt`](../../app/src/test/kotlin/app/theone/android/meals/frontend/MealsScreenTest.kt):
+
+1. Annotate the class with `@RunWith(RobolectricTestRunner::class)` and add
+   `@get:Rule val compose = createComposeRule()`.
+2. Build the ViewModels with fake repositories, already holding the data the test needs.
+3. Pass **every** ViewModel the screen takes. One left out falls back to the real one, which uses Firebase.
+4. Use a fixed date, such as `LocalDate.of(2026, 11, 19)`, so the test gives the same result every day.
+5. Find things by the text on screen, act, then check the screen and what the fake repository stored.
+
+```kotlin
+@Test
+fun `a new meal is saved to its slot and listed`() {
+    val meals = openMeals()
+    openNewMealForm()
+
+    field("Meal name").performTextInput("Oats")
+    field("Calories").performTextInput("350")
+    addButton().performClick()
+
+    compose.onNodeWithText("Oats").assertIsDisplayed()
+    assertEquals(350, meals.storedMeals.single().kcal)
+}
+```
+
+Before trusting a new test, break the app on purpose and check that it fails.
+
+## Running them
+
+```bash
+./gradlew test                                       # unit and screen tests
+./gradlew testDebugUnitTest --tests "*MealsScreenTest"   # one class
+scripts/e2e.sh --smoke                               # E2E: the quick check
+```
+
+Unit and screen tests also run in CI on every pull request. E2E runs locally only: setup and options are in the
+[main README](../../README.md#end-to-end-tests-e2e), and when to run it is in
+[`test-execution.md`](../../.claude/rules/test-execution.md).
+
+## What screen tests don't check
+
+- Real saves to Firebase, or the Firestore rules.
+- How the app looks on a phone.
+- The newest Android version. They run on the JVM with [Robolectric](https://robolectric.org), simulating SDK 35 rather than
+  the app's target of 37, because Compose's test library brings in an older Espresso. The setting is in
+  `app/src/test/resources/robolectric.properties`.
+
+## Where each section stands
+
+An E2E flow is removed only once its replacement passes.
+
+| Section | Screen test | E2E flows |
+| ------- | ----------- | --------- |
+| Meals | Done | Removed, except `text-invalid` (it also covers template names) |
+| Workout | Next: doing a workout isn't covered by any test yet | `03-template`, `template-unhappy` |
+| Calendar and planner | To do | `04-routine`, `calendar-happy`, `planner-*` |
+| Diary | To do | `diary-happy` |
+| Home and Settings | To do | `dashboard-happy` |
+| Sign-in | Stays E2E | `01-sign-up`, `auth-*`, to become one flow |
+| Whole app | Stays E2E | `smoke`, `02-tabs` (to be removed) |

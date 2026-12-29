@@ -102,7 +102,7 @@ Use the first one that can prove it, and don't repeat it in the next:
 **Why:** most E2E flows spent their time signing up and tapping through menus to check one screen (`05-meal`: 58 s; the
 same check as a screen test: about 1 s).
 **How to apply:** Meals is done. The other sections keep their flows until their screen tests exist; remove a flow
-only once its replacement passes (`.claude/plans/132-screen-tests.md`).
+only once its replacement passes, and update the status table in `docs/testing/README.md` (the full guide) with it.
 
 ## Known failures
 
