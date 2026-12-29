@@ -87,8 +87,23 @@ In Review `fdb1b977`, Done `e4964fb5`. Item id: `gh project item-list 1 --owner 
 Each repository is an interface with a `Firestore*` implementation; ViewModel tests pass an in-memory
 `Fake*Repository` (test source set, next to the test) plus `testing/MainDispatcherRule`. Reference:
 `workout/sessions/backend/StrengthViewModelTest.kt` + `FakeStrengthRepository.kt`. The `Firestore*`
-classes themselves (queries, the transaction) stay untested - don't add Robolectric or a mocking
-library for them without asking (see `architecture.md` Deliberate Non-Goals).
+classes themselves (queries, the transaction) stay untested - don't add a mocking library for them
+without asking (see `architecture.md` Deliberate Non-Goals).
+
+## Which kind of test (#132)
+
+Use the first one that can prove it, and don't repeat it in the next:
+
+1. **Unit test** - rules, limits, labels, ViewModel state.
+2. **Screen test** - what a screen shows and what its buttons do. Loads the real screen over the `Fake*Repository`
+   classes on the JVM (Robolectric), already holding the data it needs: no sign-in, no navigation. Runs with
+   `./gradlew test`. Reference: `meals/frontend/MealsScreenTest.kt`; defaults in `app/src/test/resources/robolectric.properties`.
+3. **E2E flow** - only what needs the whole app and Firebase: auth, and a real save per section.
+
+**Why:** most E2E flows spent their time signing up and tapping through menus to check one screen (adding a meal: 58 s; the
+same check as a screen test: about 1 s).
+**How to apply:** new checks on one screen go in a screen test. Existing flows stay until theirs exist; remove a flow
+only once its replacement passes, and update the status table in `docs/testing/README.md` (the full guide) with it.
 
 ## Known failures
 

@@ -49,7 +49,7 @@ Each change is tracked as an issue with a checklist of automated and manual chec
 │   │   └── MainActivity.kt
 │   ├── src/main/assets/exercises.json            # Bundled exercise catalog (~1,300 entries)
 │   ├── src/main/res/                             # strings.xml, themes, launcher icons
-│   ├── src/test/                                 # JVM unit tests (ViewModels)
+│   ├── src/test/                                 # JVM unit tests (ViewModels) and screen tests
 │   ├── src/androidTest/                          # Instrumented tests
 │   └── build.gradle.kts
 │
@@ -108,6 +108,7 @@ belongs in `ui/`; features must not import each other's repositories. See
 | -------------------- | --------------------------------------- | ---------------- |
 | Unit tests           | JUnit 4                                 | 4.13.2           |
 | Coroutine tests      | kotlinx-coroutines-test                 | 1.9.0            |
+| Screen tests         | Compose UI test + Robolectric           | BOM + 4.18.1     |
 | Instrumented tests   | androidx.test.ext:junit                 | 1.1.5            |
 | UI tests             | Compose UI test + Espresso              | BOM + 3.5.1      |
 | End-to-end tests     | Maestro CLI + Firebase Emulator Suite   | 2.12.1 / 15.37.0 |
@@ -168,11 +169,13 @@ Open the project in Android Studio, or build straight from the command line.
 ### Run Tests
 
 ```bash
-./gradlew test                   # JVM unit tests
+./gradlew test                   # JVM unit tests and screen tests (no device needed)
 ./gradlew connectedAndroidTest   # instrumented tests (device/emulator required)
 ./gradlew lint                   # static analysis
 scripts/e2e.sh                   # end-to-end flows (see below)
 ```
+
+Which kind of test to write, and how to write a screen test: [`docs/testing/README.md`](docs/testing/README.md).
 
 ### End-to-end tests (E2E)
 
