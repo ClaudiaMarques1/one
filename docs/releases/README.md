@@ -19,6 +19,15 @@ the body of the GitHub release.
 
 `versionCode` goes up by exactly 1 per release, counted from `master`. The script sets both.
 
+## When to release
+
+- **Release:** about 3 to 6 finished cards that belong together, or once a month when work is slow. Small releases
+  are easier to test, and it's easier to find what broke something.
+- **Hotfix:** only for something broken in the released version that can't wait. Other fixes go in the next release.
+
+Every release and hotfix has its own ticket, `chore(release): X.Y.Z`, linked with its PR. `master` only changes
+through that PR.
+
 ## Release
 
 1. **Cut the branch** from an up-to-date, green `develop`:
@@ -29,7 +38,7 @@ the body of the GitHub release.
    ```
 
 2. **Prepare it** with `/release` in Claude Code. It bumps the version, writes the notes, waits for your
-   approval, then pushes and opens the PR into `master`. Without Claude: run `scripts/release-prepare.sh`
+   approval, then pushes, creates the release ticket and opens the PR into `master`. Without Claude: run `scripts/release-prepare.sh`
    and follow the steps it prints.
 3. **Stabilise.** CI and the Release check run on the PR. Only fixes for this release go on the branch, through
    `fix/` PRs into `release/X.Y.Z`. New work keeps going to `develop`.
@@ -48,6 +57,7 @@ the body of the GitHub release.
    If the workflow couldn't open it:
    `gh pr create --base develop --head master --title "chore(release): merge X.Y.Z back into develop"`.
 7. **Manual steps.** Do the ones listed in the notes, such as deploying `firestore.rules`.
+8. **Close the release ticket** by hand: GitHub only closes tickets by itself for PRs into `develop`.
 
 ## Hotfix
 
