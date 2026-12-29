@@ -34,5 +34,5 @@
 
 **Why it matters:** each of these cost a debugging round on 2026-11-25/29 and looks like an app bug at first.
 
-**Reference:** `e2e/subflows/fresh-launch.yaml`, `e2e/flows/template-unhappy.yaml`, `scripts/e2e.sh`,
+**Reference:** `e2e/subflows/fresh-launch.yaml`, `e2e/flows/workout-happy.yaml`, `scripts/e2e.sh`,
 plan `.claude/plans/80-e2e-maestro-local.md`.

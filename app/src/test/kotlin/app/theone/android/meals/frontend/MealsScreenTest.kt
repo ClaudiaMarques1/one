@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -77,8 +78,8 @@ class MealsScreenTest {
         return meals
     }
 
-    private fun openNewMealForm() {
-        compose.onNodeWithText("Plan breakfast").performClick()
+    private fun openNewMealForm(slot: String = "breakfast") {
+        compose.onNodeWithText("Plan $slot").performClick()
         compose.onNodeWithText("Foods").performClick()
         compose.onNodeWithText("Add as new").performClick()
         compose.onNodeWithText("100 g").performClick()
@@ -88,7 +89,8 @@ class MealsScreenTest {
     private fun field(label: String): SemanticsNodeInteraction = compose.onNode(hasSetTextAction() and hasText(label))
 
     // The sheet behind the form has the same text as its title; only the form's is a button.
-    private fun addButton(): SemanticsNodeInteraction = compose.onNode(hasText("Add to Breakfast") and hasClickAction())
+    private fun addButton(slot: String = "Breakfast"): SemanticsNodeInteraction =
+        compose.onNode(hasText("Add to $slot") and hasClickAction())
 
     @Test
     fun `a planned day shows its meals and totals`() {
@@ -122,6 +124,19 @@ class MealsScreenTest {
     }
 
     @Test
+    fun `a meal with 0 calories can be added`() {
+        val meals = openMeals()
+        openNewMealForm()
+
+        field("Meal name").performTextInput("Black coffee")
+        field("Calories").performTextInput("0")
+        addButton().performClick()
+
+        compose.onNodeWithText("Black coffee").assertIsDisplayed()
+        assertEquals(0, meals.storedMeals.single().kcal)
+    }
+
+    @Test
     fun `a bad amount keeps Add disabled until it is fixed`() {
         openMeals()
         openNewMealForm()
@@ -150,6 +165,45 @@ class MealsScreenTest {
             field(macro).performTextReplacement("3")
             addButton().assertIsEnabled()
         }
+    }
+
+    @Test
+    fun `unusual and very long meal names are kept as typed`() {
+        val meals = openMeals()
+        val names = mapOf("Breakfast" to "!@#$%^&*()_+<>?", "Lunch" to "💪 ação", "Snacks" to "x".repeat(200))
+
+        names.forEach { (slot, name) ->
+            openNewMealForm(slot.lowercase())
+            field("Meal name").performTextInput(name)
+            field("Calories").performTextInput("1")
+            addButton(slot).performClick()
+            compose.onNodeWithText(name).assertIsDisplayed()
+        }
+        assertEquals(names.values.toSet(), meals.storedMeals.map { it.name }.toSet())
+    }
+
+    @Test
+    fun `a food typed by hand is logged by amount and can be a favourite`() {
+        val meals = openMeals()
+        compose.onNodeWithText("Plan breakfast").performClick()
+        compose.onNodeWithText("Foods").performClick()
+        compose.onNodeWithText("Add as new").performClick()
+        field("Food name").performTextInput("Rice")
+        mapOf("Calories" to "350", "Protein" to "7", "Carbs" to "78", "Fat" to "1").forEach { (label, value) ->
+            field(label).performTextInput(value)
+        }
+        compose.onNodeWithText("Save").performClick()
+
+        compose.onNodeWithContentDescription("Add Rice to favourites").performClick()
+        compose.onNodeWithContentDescription("Remove Rice from favourites").assertIsDisplayed()
+        // Saving picks the food with 100 g filled in; the values were typed per 100 g.
+        field("100").performTextReplacement("200")
+        compose.onNodeWithText("Favourites").performClick()
+        compose.onNodeWithText("Rice").assertIsDisplayed()
+        compose.onNodeWithText("Add 1 to Breakfast").performClick()
+
+        compose.onNodeWithText("700 kcal · P 14 · C 156 · F 2", substring = true).assertIsDisplayed()
+        assertEquals(700, meals.storedMeals.single().kcal)
     }
 
     private fun meal(name: String, slot: MealSlot, kcal: Int, eaten: Boolean = false) =

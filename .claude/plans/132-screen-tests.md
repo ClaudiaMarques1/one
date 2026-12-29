@@ -19,7 +19,7 @@ Branch `feature/dsantana/132-screen-tests` (from `develop` at 4ddb9de), PR #144.
 - [x] Proved they fail: two deliberate breaks in Meals (wrong slot, decimals accepted) were caught
 - [x] Guide: `docs/testing/README.md`, linked from the README and `test-execution.md`
 
-## Next (own ticket: #142 closes #132)
+## Next (moved to #146, see `146-screen-tests.md`)
 
 - [ ] Remove `meals-boundary`, `meals-edge`, `meals-invalid`
 - [ ] Screen tests for the other sections, one PR each; the status table is in `docs/testing/README.md`

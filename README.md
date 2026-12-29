@@ -187,8 +187,8 @@ scripts/e2e.sh --smoke                  # quick check after every change: one re
 scripts/e2e.sh --changed                # smoke + the sections this branch changed (--plan: only print them)
 scripts/e2e.sh --section meals,diary    # auth, dashboard, calendar, workout, meals, diary
 scripts/e2e.sh --include-tags happy     # by kind: happy, unhappy, boundary, edge, invalid
-scripts/e2e.sh                          # every flow (~25 min) - on request only
-scripts/e2e.sh e2e/flows/meals-happy.yaml   # one flow
+scripts/e2e.sh                          # every flow - on request only
+scripts/e2e.sh e2e/flows/foods-happy.yaml   # one flow
 ```
 
 The script installs the debug build, starts empty emulators (or reuses running ones), runs the flows, stops

@@ -37,7 +37,12 @@ Copy the shape of
 2. Build the ViewModels with fake repositories, already holding the data the test needs.
 3. Pass **every** ViewModel the screen takes. One left out falls back to the real one, which uses Firebase.
 4. Use a fixed date, such as `LocalDate.of(2026, 11, 19)`, so the test gives the same result every day.
+   The Workout and Diary screens read today's date themselves, so their tests use the real one and could fail if they
+   run across midnight.
 5. Find things by the text on screen, act, then check the screen and what the fake repository stored.
+
+Two things that can catch you out: a running rest timer never lets the screen settle, so give test exercises
+`restSeconds = 0`; and saving a goal needs WorkManager started first (see `DiaryScreenTest`).
 
 ```kotlin
 @Test
@@ -83,18 +88,18 @@ is no seed data. That independence costs a sign-up per flow, which is why a chec
 
 ## Where each section stands
 
-A screen test comes first; the flow it replaces is removed once it passes and Claudia agrees. The flow names are the ones
-from [#142](https://github.com/ClaudiaMarques1/one/pull/142).
+Each section has a screen test, and keeps one flow that saves for real what the smoke test doesn't. Decided in
+[#146](https://github.com/ClaudiaMarques1/one/issues/146).
 
-| Section | Screen test | E2E flows today |
-| ------- | ----------- | --------------- |
-| Meals | Adding a meal, amounts, day totals. To do: own foods | `meals-*`, `foods-happy`, `text-invalid` |
-| Workout | To do | `workout-happy`, `template-unhappy`, `text-invalid` |
-| Calendar and planner | To do | `calendar-happy`, `routine-happy`, `planner-*` |
-| Diary | To do | `diary-happy` |
-| Home and Settings | To do | `dashboard-happy`, `settings-happy` |
-| Sign-in | Stays E2E | `auth-*` |
-| Whole app | Stays E2E | `smoke` |
+| Section | Screen test | E2E flow, and why it stays |
+| ------- | ----------- | -------------------------- |
+| Meals | `MealsScreenTest` | `foods-happy`: saves an own food |
+| Workout | `WorkoutScreenTest` | `workout-happy`: saves a finished workout |
+| Calendar and planner | `CalendarScreenTest` | `routine-happy`: saves a training plan and a change to one day |
+| Diary | `DiaryScreenTest` | `diary-happy`: saves a goal and a body check-in |
+| Home | `DashboardScreenTest` | `smoke`: saves a glass of water |
+| Settings | `SettingsScreenTest` | `settings-happy`: a setting is stored on the device and reaches the other screens |
+| Sign-in | None | `auth-*`: needs the real sign-in |
+| Whole app | None | `smoke`: opens every section and saves in most of them |
 
-`meals-boundary`, `meals-edge` and `meals-invalid` are now covered by unit and screen tests, so they are the first
-candidates to remove.
+Not tested yet, by any kind of screen or E2E test: cardio, recipes, the shopping list, and deleting things.
