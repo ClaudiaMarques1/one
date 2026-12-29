@@ -4,8 +4,8 @@
 
 | Trigger | Condition |
 |---|---|
-| `pull_request` | targeting `develop` or `master` |
-| `push` | `develop`, `master`, `release/**` |
+| `pull_request` | targeting `develop`, `master`, `release/**` or `hotfix/**` |
+| `push` | `develop`, `master` (a release branch is covered by its PR into `master`) |
 | `workflow_dispatch` | manual re-run from the Actions tab |
 
 Three parallel jobs on `ubuntu-latest`, each: checkout -> `gradle/actions/setup-gradle` (caches
@@ -14,7 +14,7 @@ composite action `.github/actions/placeholder-google-services`) -> one Gradle ta
 
 | Job | Runs | On failure |
 |---|---|---|
-| `test` | `./gradlew test` | uploads `app/build/reports/tests/testDebugUnitTest/` as `unit-test-report` |
+| `test` | `scripts/tests/release-test.sh`, then `./gradlew test` | uploads `app/build/reports/tests/testDebugUnitTest/` as `unit-test-report` |
 | `lint` | `./gradlew lint` (Android Lint + ktlint against the baseline) | uploads `lint-results-debug.html` as `lint-report` |
 | `build` | `./gradlew assembleDebug` | - |
 
@@ -32,9 +32,23 @@ are the status-check names - renaming one breaks a branch-protection rule that r
   `git update-index --chmod=+x <file>`.
 - Required status checks on `develop` and `master` are set in GitHub branch protection, not in code.
 
+## Releases
+
+Process: `docs/releases/README.md`. Both workflows run `scripts/release-check.sh`.
+
+| Workflow | Trigger | Does |
+|---|---|---|
+| `release-check.yml` | PR into `master` | Fails unless branch, `versionName`, `versionCode`, notes, index row and title agree, with no `TODO` left |
+| `release.yml` | tag `X.Y.Z` pushed | Checks the tag is on `master`, creates the GitHub release from the notes, opens the `master` -> `develop` PR |
+
+- `release.yml` is the only workflow with write permissions, and uses the built-in token, no secret. Opening the PR
+  needs the repo setting "Allow GitHub Actions to create and approve pull requests"; without it the step only warns.
+- The PR title and branch name reach the script through `env`, never inside `run:` text.
+
 ## Local equivalents
 
 ```
+scripts/tests/release-test.sh        # release rules, runs in the test job
 ./gradlew test lint assembleDebug    # what the three CI jobs run
 scripts/emulator.sh                  # boot Pixel_7 if needed, install + open the app for manual testing
 scripts/e2e.sh                       # Maestro E2E flows vs the Firebase emulators (#80), local only

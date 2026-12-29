@@ -445,6 +445,7 @@ for a new milestone or feature, not for every small fix.
 | `docs/*`        | Documentation                      |
 | `test/*`        | Test-only changes                  |
 | `release/X.Y.Z` | Release preparation                |
+| `hotfix/X.Y.Z`  | Urgent fix on top of a release     |
 
 Branch names use a kebab-case description, e.g. `feat/rest-timer-presets`.
 
@@ -464,58 +465,23 @@ feat/* ─────┐
             ▼
     release/X.Y.Z
             │
-    (bump versionName + versionCode)
+    (/release: version + notes)
             │
             ▼
-         master ── tag: vX.Y.Z
+         master ── tag: X.Y.Z
             │
     (merge back into develop)
             ▼
         develop
 ```
 
-### Release Steps
+### Releasing
 
-1. **Create release branch from develop**
+Cut `release/X.Y.Z` from `develop`, run `/release` (or `scripts/release-prepare.sh`) to bump the version and write
+the notes, merge the PR into `master`, then push the tag `X.Y.Z`. The tag creates the GitHub release and opens the
+PR that merges `master` back into `develop`.
 
-    ```bash
-    git checkout develop
-    git checkout -b release/0.2.0
-    ```
-
-2. **Bump the version in `app/build.gradle.kts`**
-
-    Set `versionName = "0.2.0"` and increment `versionCode` by exactly 1, then:
-
-    ```bash
-    git add app/build.gradle.kts
-    git commit -m "chore(release): bump version to 0.2.0"
-    git push -u origin release/0.2.0
-    ```
-
-3. **Merge into master**
-
-    ```bash
-    git checkout master
-    git merge --no-ff release/0.2.0 -m "release: 0.2.0"
-    ```
-
-4. **Tag the release**
-
-    ```bash
-    git tag -a v0.2.0 -m "Release version 0.2.0"
-    git push origin master --tags
-    ```
-
-5. **Merge back into develop** *(only if changes were made on the release branch)*
-
-    ```bash
-    git checkout develop
-    git merge release/0.2.0
-    git push origin develop
-    ```
-
-Current version: **0.1.0** (`versionCode 1`).
+Full steps, hotfixes, versioning and the list of releases: [`docs/releases/README.md`](docs/releases/README.md).
 
 ---
 
