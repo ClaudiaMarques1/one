@@ -12,7 +12,7 @@ The user changed the target on 2026-12-29 after seeing step 1. This replaces the
 ## Decisions
 
 - Each old nested `backend/` went to `backend/<component>/`, ViewModels included. The ticket had approved ViewModels in
-  `frontend/<section>/viewmodels/`; the new layout replaces that. **The user still has to confirm this one.**
+  `frontend/<section>/viewmodels/`; the new layout replaces that. Confirmed by the user on 2026-12-29.
 - Parts stay nested (`diary/journal/`, `workout/sessions/`).
 - `ui/` is now `frontend/shared/` (the name from the ticket) with `theme/`; its small helpers are in `frontend/utils/`.
 - `formatDisplayDate` is in `backend/utils/`: both sides use it, and `backend/` never imports `frontend/`.
