@@ -43,7 +43,7 @@ this one, as its own PR: the flows should be independent and steady first, and t
 
 ## Still not covered
 
-Cardio, recipes and shopping list, editing or deleting anything, theme and week start, PRs and "Previous" (need history).
+Reminders, cardio, recipes and shopping list, editing or deleting anything, theme and week start, PRs and "Previous" (need history).
 
 ## Checklist
 
@@ -51,7 +51,7 @@ Cardio, recipes and shopping list, editing or deleting anything, theme and week 
 - [x] User's decision on the proposal
 - [x] Flow changes, each new or changed flow run (2026-12-29): workout-happy, settings-happy, diary-happy, routine-happy,
       planner-boundary (2m 32s, was 4m), meals-invalid (1m 58s, was 2m 30s), auth-invalid (29s, was 2m 30s) pass;
-      foods-happy failed once on a wrong selector, passes since. meals-happy only got a new name, not re-run.
+      foods-happy failed once on a wrong selector, passes since. meals-happy (only renamed) passes too.
 - [x] Smoke run passes; 592 unit tests, lint and build pass
 - [x] Release-flow fixes + `scripts/tests/release-test.sh` (39 pass). The back-merge step runs first at the next release.
 - [x] Docs: `notes/maestro-e2e.md`, `test-execution.md`, README
