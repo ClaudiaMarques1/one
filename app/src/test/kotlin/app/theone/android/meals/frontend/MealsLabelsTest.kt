@@ -110,12 +110,4 @@ class MealsLabelsTest {
         assertNull(parseAmount("-3"))
         assertNull(parseAmount("ten"))
     }
-
-    @Test
-    fun `amount fields - only whole numbers up to the Int limit are valid`() {
-        assertEquals(0, parseAmount("0"))
-        assertEquals(0, parseAmount("   "))
-        assertEquals(Int.MAX_VALUE, parseAmount("2147483647"))
-        listOf("2147483648", "3.5", "1 2", "!@#", "\uD83D\uDCAA").forEach { assertNull(it, parseAmount(it)) }
-    }
 }

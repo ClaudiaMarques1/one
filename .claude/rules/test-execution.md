@@ -97,11 +97,11 @@ Use the first one that can prove it, and don't repeat it in the next:
 2. **Screen test** - what a screen shows and what its buttons do. Loads the real screen over the `Fake*Repository`
    classes on the JVM (Robolectric), already holding the data it needs: no sign-in, no navigation. Runs with
    `./gradlew test`. Reference: `meals/frontend/MealsScreenTest.kt`; defaults in `app/src/test/resources/robolectric.properties`.
-3. **E2E flow** - only what needs the whole app and Firebase: auth, and one real save per section (`smoke.yaml`).
+3. **E2E flow** - only what needs the whole app and Firebase: auth, and a real save per section.
 
-**Why:** most E2E flows spent their time signing up and tapping through menus to check one screen (`05-meal`: 58 s; the
+**Why:** most E2E flows spent their time signing up and tapping through menus to check one screen (adding a meal: 58 s; the
 same check as a screen test: about 1 s).
-**How to apply:** Meals is done. The other sections keep their flows until their screen tests exist; remove a flow
+**How to apply:** new checks on one screen go in a screen test. Existing flows stay until theirs exist; remove a flow
 only once its replacement passes, and update the status table in `docs/testing/README.md` (the full guide) with it.
 
 ## Known failures

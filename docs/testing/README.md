@@ -11,7 +11,7 @@ Use the first one that can prove it, and don't repeat it in the next.
 | ---- | ---------- | ----- | ----- |
 | **Unit test** | Rules, limits, labels, ViewModel state | Nothing | `app/src/test/`, next to the class it tests |
 | **Screen test** | What one screen shows, and what its buttons do | Nothing | `app/src/test/`, `<Screen>Test.kt` |
-| **End-to-end (E2E)** | Signing in, and one real save per section | Emulator, Firebase emulators, Maestro | `e2e/flows/` |
+| **End-to-end (E2E)** | Signing in, and a real save per section | Emulator, Firebase emulators, Maestro | `e2e/flows/` |
 
 Example, adding a meal:
 
@@ -76,16 +76,25 @@ Unit and screen tests also run in CI on every pull request. E2E runs locally onl
   the app's target of 37, because Compose's test library brings in an older Espresso. The setting is in
   `app/src/test/resources/robolectric.properties`.
 
+## End-to-end flows
+
+Every flow signs up its own account and makes its own data, so any flow or section runs alone and in any order. There
+is no seed data. That independence costs a sign-up per flow, which is why a check on one screen belongs in a screen test.
+
 ## Where each section stands
 
-An E2E flow is removed only once its replacement passes.
+A screen test comes first; the flow it replaces is removed once it passes and Claudia agrees. The flow names are the ones
+from [#142](https://github.com/ClaudiaMarques1/one/pull/142).
 
-| Section | Screen test | E2E flows |
-| ------- | ----------- | --------- |
-| Meals | Done | Removed, except `text-invalid` (it also covers template names) |
-| Workout | Next: doing a workout isn't covered by any test yet | `03-template`, `template-unhappy` |
-| Calendar and planner | To do | `04-routine`, `calendar-happy`, `planner-*` |
+| Section | Screen test | E2E flows today |
+| ------- | ----------- | --------------- |
+| Meals | Adding a meal, amounts, day totals. To do: own foods | `meals-*`, `foods-happy`, `text-invalid` |
+| Workout | To do | `workout-happy`, `template-unhappy`, `text-invalid` |
+| Calendar and planner | To do | `calendar-happy`, `routine-happy`, `planner-*` |
 | Diary | To do | `diary-happy` |
-| Home and Settings | To do | `dashboard-happy` |
-| Sign-in | Stays E2E | `01-sign-up`, `auth-*`, to become one flow |
-| Whole app | Stays E2E | `smoke`, `02-tabs` (to be removed) |
+| Home and Settings | To do | `dashboard-happy`, `settings-happy` |
+| Sign-in | Stays E2E | `auth-*` |
+| Whole app | Stays E2E | `smoke` |
+
+`meals-boundary`, `meals-edge` and `meals-invalid` are now covered by unit and screen tests, so they are the first
+candidates to remove.
