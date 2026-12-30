@@ -90,6 +90,7 @@
     <string name="about_label">About</string>
     <string name="about_terms">Terms and conditions</string>
     <string name="about_privacy">Privacy policy</string>
+    <string name="about_recipes_source">Recipes and photos from TheMealDB</string>
     <string name="about_version">App version</string>
     <string name="coming_soon">Coming soon</string>
     <string name="faq_text">Answers to common questions are on the way. Until then, ask us directly.</string>

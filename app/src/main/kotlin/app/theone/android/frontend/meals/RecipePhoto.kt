@@ -1,7 +1,6 @@
 package app.theone.android.frontend.meals
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,8 +32,6 @@ import app.theone.android.backend.meals.photoAddress
 import app.theone.android.frontend.shared.theme.MealsColors
 import app.theone.android.frontend.shared.theme.WarmSecondaryText
 import coil3.compose.AsyncImage
-
-private const val MEAL_DB_SITE = "https://www.themealdb.com/"
 
 /** The small photo at the start of a recipe row (#125). Without one, or until it loads, a plate icon keeps the rows aligned. */
 @Composable
@@ -55,7 +51,6 @@ fun RecipeRowPhoto(imageUrl: String) {
 @Composable
 fun RecipeLargePhoto(imageUrl: String, recipeName: String) {
     val address = photoAddress(imageUrl, PhotoSize.LARGE) ?: return
-    val uriHandler = LocalUriHandler.current
     var failed by remember(address) { mutableStateOf(false) }
     if (failed) return
     Column {
@@ -71,14 +66,18 @@ fun RecipeLargePhoto(imageUrl: String, recipeName: String) {
                 .background(MealsColors.Soft)
         )
         if (isMealDbPhoto(imageUrl)) {
-            Text(
-                stringResource(R.string.recipe_photo_credit),
-                fontSize = 12.sp,
-                color = WarmSecondaryText,
-                modifier = Modifier
-                    .clickable { runCatching { uriHandler.openUri(MEAL_DB_SITE) } }
-                    .padding(horizontal = 8.dp, vertical = 6.dp)
-            )
+            PhotoCredit()
         }
     }
+}
+
+/** Text only (#174): as a link it was tapped by accident. The link their terms ask for is in Settings, About. */
+@Composable
+internal fun PhotoCredit() {
+    Text(
+        stringResource(R.string.recipe_photo_credit),
+        fontSize = 12.sp,
+        color = WarmSecondaryText,
+        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+    )
 }

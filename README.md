@@ -285,7 +285,7 @@ Stored on the device with DataStore, so they work offline.
 | Workout | Rest timer vibration, default rest timer, Do Not Disturb during workouts, music app, kg / lb, km / miles |
 | Meals | Slots and their times, training and rest-day targets (macros as a percentage split), water goal, litres / UK fl oz, kcal / kJ |
 | Diary | cm / inches, menstrual cycle tracking and the usual cycle length |
-| About | App version; terms and privacy policy are still to come |
+| About | Terms, privacy policy, a link to TheMealDB (where the recipes and photos come from) and the app version |
 
 Data is always stored in metric; units only change what is shown and typed.
 
