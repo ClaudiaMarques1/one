@@ -269,7 +269,8 @@ Permissions declared in `app/src/main/AndroidManifest.xml`:
 
 - **Today** - calories left (or how far over), macros and water for the day, against the training or rest-day targets
 - **Up next** - the next planned workout or cardio activity, with Start when it is today
-- **This week** at a glance, Meals and Diary tiles, and your goals
+- **This week** at a glance, Meals and Diary tiles, and your goals, with tick boxes for today's
+  habits and open tasks
 - A **tip** you can save and four **nutrition guides**, each with its own page
 - The profile picture (account photo, or initials) opens the **profile drawer**: Account details (name, email,
   sign-in method, Sign out), Settings, Support, FAQ, Contact us and Report a problem
@@ -349,8 +350,8 @@ Data is always stored in metric; units only change what is shown and typed.
 - **Journal** - "+ Add Entry" opens a composer: emoji mood, 1-10 energy and sleep sliders, a tappable
   body silhouette (plus chips for back/glutes/hamstrings) to mark sore areas, and a one-line
   reflection prompt
-- **Goals** - goals made of habits, each tagged to one or more times of day
-  (Morning/Afternoon/Evening/Night)
+- **Goals** - goals made of daily habits and one-off tasks, with a tick box each. A habit with several times gets
+  one box per time; habits start again every day, a task stays done
 - **Body check-in** card on the Journal tab: weight, waist, chest, hips, arm and thigh (all optional, one
   check-in a day), the weight change since the last one, and a history with edit / delete
 - **Cycle tracking** (off by default) - period flow and symptoms in a journal entry, shown in the Calendar.
@@ -407,6 +408,7 @@ All app data is per-user and lives under `users/{uid}/`:
 | `users/{uid}/bodyMeasurements`      | `backend/database/diary/dao/FirestoreBodyCheckInRepository.kt` | `BodyCheckIn` (doc id = date) |
 | `users/{uid}/periods`               | `backend/database/diary/dao/FirestoreCycleRepository.kt` | `PeriodLog` |
 | `users/{uid}/goals`                 | `backend/database/diary/dao/FirestoreGoalRepository.kt` | `Goal` (+ habits)        |
+| `users/{uid}/habitChecks`           | `backend/database/diary/dao/FirestoreHabitCheckRepository.kt` | `HabitChecks` (doc id = date) |
 | `users/{uid}/strengthSessions`      | `backend/database/workout/dao/FirestoreStrengthRepository.kt` | `StrengthSession`        |
 | `users/{uid}/cardioSessions`        | `backend/database/workout/dao/FirestoreCardioRepository.kt` | `CardioSession`         |
 | `users/{uid}/workoutTemplates`      | `backend/database/workout/dao/FirestoreWorkoutTemplateRepository.kt` | `WorkoutTemplate`     |
@@ -565,7 +567,6 @@ Cardio), Meals and Diary.
 | Area | Planned |
 | ---- | ------- |
 | Workout | Reminders and Google Calendar for the training plan ([#101](https://github.com/ClaudiaMarques1/one/issues/101)), how long a routine lasts ([#95](https://github.com/ClaudiaMarques1/one/issues/95)), a Mobility tab ([#111](https://github.com/ClaudiaMarques1/one/issues/111)) |
-| Goals | Tick off today's habits ([#96](https://github.com/ClaudiaMarques1/one/issues/96)) |
 | App | More languages ([#97](https://github.com/ClaudiaMarques1/one/issues/97)), guest mode ([#98](https://github.com/ClaudiaMarques1/one/issues/98)), terms and conditions ([#103](https://github.com/ClaudiaMarques1/one/issues/103)) |
 
 All open work is in the [issues](https://github.com/ClaudiaMarques1/one/issues).
@@ -581,7 +582,8 @@ All open work is in the [issues](https://github.com/ClaudiaMarques1/one/issues).
 - The sign-in screen stays black-on-white in dark mode - neither design handover covers it.
 - Settings are only stored on the phone, so signing out resets them (except theme, week start and units), also for the same user.
 - Open security findings: [`docs/security/README.md`](docs/security/README.md).
-- Habits can't be ticked off yet; Home shows them read-only.
+- Goals only show today's ticks: there is no history, and a reminder still fires for a habit that is already ticked.
+  Tasks have no due date or reminder.
 - CI has no device on pull requests: instrumented tests (`connectedAndroidTest`) and on-screen checks stay manual,
   on the emulator. The E2E flows can be started by hand on GitHub.
 
