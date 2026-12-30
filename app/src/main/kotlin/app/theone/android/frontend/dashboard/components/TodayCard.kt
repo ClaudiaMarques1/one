@@ -79,14 +79,17 @@ private fun CalorieRingView(ring: CalorieRing) {
             drawArc(fill, -90f, 360f * ring.progress, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            val over = ring.over > 0
             Text(
-                DashboardText.kcal(if (over) ring.over else ring.left, LocalUnits.current.energy),
+                DashboardText.kcal(ring.left, LocalUnits.current.energy),
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = HomeColors.OnSurface
             )
-            Text(if (over) "over" else "${LocalUnits.current.energy.label} left", fontSize = 12.sp, color = HomeColors.SecondaryText)
+            Text(
+                "${LocalUnits.current.energy.label} ${if (ring.left < 0) "over" else "left"}",
+                fontSize = 12.sp,
+                color = HomeColors.SecondaryText
+            )
         }
     }
 }

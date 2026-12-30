@@ -21,8 +21,8 @@ import java.util.Locale
 // Home dashboard (#82, handover 3a): everything the cards say, kept pure (no clock, no Android) so it can be
 // unit-tested. The composables only render these.
 
-/** Calorie ring: [left] kcal to go, or [over] kcal past the target; [progress] 0..1 (full once over). */
-data class CalorieRing(val left: Int, val over: Int, val progress: Float)
+/** Calorie ring: [left] kcal to go, below zero past the target (#133); [progress] 0..1 (full once over). */
+data class CalorieRing(val left: Int, val progress: Float)
 
 /** How a day looks in the week strip. MISSED and SKIPPED days show as rest - the strip has four looks. */
 enum class WeekCellLook { DONE, TODAY_PLANNED, PLANNED, REST }
@@ -59,9 +59,8 @@ object DashboardText {
         today.format(dayMonth) + if (plannedToday) " · Training day" else ""
 
     fun ring(eatenKcal: Int, targetKcal: Int): CalorieRing {
-        val left = targetKcal - eatenKcal
         val progress = if (targetKcal <= 0) 1f else (eatenKcal.toFloat() / targetKcal).coerceIn(0f, 1f)
-        return CalorieRing(left = left.coerceAtLeast(0), over = (-left).coerceAtLeast(0), progress = progress)
+        return CalorieRing(left = targetKcal - eatenKcal, progress = progress)
     }
 
     /** `1,480 of 2,500 kcal eaten`. */

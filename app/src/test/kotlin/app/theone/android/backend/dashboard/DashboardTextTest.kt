@@ -37,10 +37,10 @@ class DashboardTextTest {
     }
 
     @Test
-    fun `ring shows kcal left, then over and full past the target`() {
-        assertEquals(CalorieRing(left = 1020, over = 0, progress = 1480f / 2500f), DashboardText.ring(1480, 2500))
-        assertEquals(CalorieRing(left = 0, over = 120, progress = 1f), DashboardText.ring(2620, 2500))
-        assertEquals(CalorieRing(left = 2500, over = 0, progress = 0f), DashboardText.ring(0, 2500))
+    fun `ring shows kcal left, below zero and full past the target`() {
+        assertEquals(CalorieRing(left = 1020, progress = 1480f / 2500f), DashboardText.ring(1480, 2500))
+        assertEquals(CalorieRing(left = -120, progress = 1f), DashboardText.ring(2620, 2500))
+        assertEquals(CalorieRing(left = 2500, progress = 0f), DashboardText.ring(0, 2500))
         assertEquals(1f, DashboardText.ring(0, 0).progress)
     }
 

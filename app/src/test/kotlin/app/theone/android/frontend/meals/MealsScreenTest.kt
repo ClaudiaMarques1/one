@@ -108,6 +108,14 @@ class MealsScreenTest {
     }
 
     @Test
+    fun `eating past the target shows how far over`() {
+        openMeals(meal("Feast", MealSlot.LUNCH, kcal = 9_000, eaten = true))
+
+        compose.onNodeWithText("kcal over today", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("-6,700", substring = true).assertIsDisplayed()
+    }
+
+    @Test
     fun `a new meal is saved to its slot and listed`() {
         val meals = openMeals()
         openNewMealForm()

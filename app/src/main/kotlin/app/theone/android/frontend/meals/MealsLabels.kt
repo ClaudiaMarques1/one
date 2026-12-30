@@ -71,8 +71,15 @@ internal fun formatMinutes(minutes: Int, is24Hour: Boolean, locale: Locale = Loc
 internal fun timelineSummary(eatenKcal: Int, targetKcal: Int, morePlannedKcal: Int, energy: EnergyUnit = EnergyUnit.KCAL): String =
     "${formatKcal(eatenKcal, energy)} eaten of ${formatKcal(targetKcal, energy)} · ${formatKcal(morePlannedKcal, energy)} more planned"
 
-/** A macro tile: "108 g left" (never negative). */
-internal fun gramsLeft(eaten: Int, target: Int): String = "${(target - eaten).coerceAtLeast(0)} g left"
+/** Next to the big number: "kcal left today", or "kcal over today" when [kcalLeft] is below zero (#133). */
+internal fun kcalLeftLabel(kcalLeft: Int, isToday: Boolean, energy: EnergyUnit = EnergyUnit.KCAL): String =
+    "${energy.label} ${if (kcalLeft < 0) "over" else "left"}" + if (isToday) " today" else ""
+
+/** A macro tile: "108 g left", or "-12 g over" past the target (#133). */
+internal fun gramsLeft(eaten: Int, target: Int): String {
+    val left = target - eaten
+    return "$left g ${if (left < 0) "over" else "left"}"
+}
 
 /** The timeline header: "November". */
 internal fun monthLabel(date: LocalDate, locale: Locale = Locale.getDefault()): String =
