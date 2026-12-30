@@ -3,9 +3,12 @@ package app.theone.android.frontend.diary
 import android.Manifest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -16,6 +19,10 @@ import androidx.work.WorkManager
 import app.theone.android.backend.database.diary.FakeCycleRepository
 import app.theone.android.backend.database.diary.FakeDiaryRepository
 import app.theone.android.backend.database.diary.FakeGoalRepository
+import app.theone.android.backend.database.diary.FakeHabitCheckRepository
+import app.theone.android.backend.database.diary.dto.Goal
+import app.theone.android.backend.database.diary.dto.Habit
+import app.theone.android.backend.database.diary.dto.HabitReminder
 import app.theone.android.backend.database.settings.FakeSettingsRepository
 import app.theone.android.backend.diary.cycle.CycleViewModel
 import app.theone.android.backend.diary.goals.GoalViewModel
@@ -25,7 +32,9 @@ import app.theone.android.backend.diary.measurements.FakeBodyCheckInRepository
 import app.theone.android.frontend.shared.theme.OneTheme
 import app.theone.android.frontend.shared.theme.SectionAccent
 import app.theone.android.frontend.shared.theme.SectionTheme
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -42,6 +51,7 @@ class DiaryScreenTest {
 
     private val entries = FakeDiaryRepository()
     private val goals = FakeGoalRepository()
+    private val checks = FakeHabitCheckRepository()
     private val checkIns = FakeBodyCheckInRepository()
 
     // The Goals tab asks for this permission when it opens, and saving a goal goes through WorkManager to update its
@@ -56,7 +66,7 @@ class DiaryScreenTest {
     private fun openDiary() {
         val cycle = FakeCycleRepository()
         val diaryViewModel = DiaryViewModel(entries, cycle)
-        val goalViewModel = GoalViewModel(goals)
+        val goalViewModel = GoalViewModel(goals, checks)
         val cycleViewModel = CycleViewModel(FakeSettingsRepository(), cycle)
         val bodyCheckInViewModel = BodyCheckInViewModel(checkIns)
         compose.setContent {
@@ -117,5 +127,49 @@ class DiaryScreenTest {
         compose.onNodeWithText("Read more").assertIsDisplayed()
         compose.onNodeWithText("Ten pages").assertIsDisplayed()
         assertEquals("Read more", goals.stored.single().name)
+    }
+
+    @Test
+    fun `each time of a habit and a task are ticked on their own`() = runTest {
+        val times = listOf(HabitReminder(id = "am", hour = 7, minute = 30), HabitReminder(id = "pm", hour = 13, minute = 15))
+        goals.addGoal(
+            Goal(
+                name = "Feel better",
+                habits = listOf(
+                    Habit(id = "water", name = "Drink water", reminders = times),
+                    Habit(id = "shoes", name = "Buy shoes", task = true)
+                )
+            )
+        )
+        openDiary()
+        compose.onNodeWithText("Goals").performClick()
+        compose.onNodeWithText("0 of 3 today").assertIsDisplayed()
+
+        val water = compose.onAllNodesWithContentDescription("Drink water", substring = true)
+        water[0].performClick()
+        water[0].assertIsOn()
+        water[1].assertIsOff()
+        compose.onNodeWithText("Buy shoes").performClick()
+        compose.onNodeWithText("2 of 3 today").assertIsDisplayed()
+
+        water[0].performClick()
+        compose.onNodeWithText("1 of 3 today").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a task is added in the goal builder without times`() {
+        openDiary()
+        compose.onNodeWithText("Goals").performClick()
+        compose.onNodeWithText("New goal").performClick()
+        compose.onNodeWithText("Add a task").performClick()
+        compose.onNodeWithText("Task, done once").assertIsDisplayed()
+        compose.onNodeWithText("Add time").assertDoesNotExist()
+
+        compose.onAllNodes(hasSetTextAction())[0].performTextInput("Run a 5K")
+        compose.onAllNodes(hasSetTextAction())[1].performTextInput("Sign up")
+        compose.onNodeWithText("Save goal").performClick()
+
+        compose.onNodeWithText("Sign up").assertIsDisplayed()
+        assertTrue(goals.stored.single().habits.single().task)
     }
 }

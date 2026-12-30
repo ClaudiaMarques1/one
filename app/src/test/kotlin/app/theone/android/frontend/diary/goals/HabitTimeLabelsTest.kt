@@ -1,7 +1,7 @@
 package app.theone.android.frontend.diary.goals
 
-import app.theone.android.backend.database.diary.dto.Habit
 import app.theone.android.backend.database.diary.dto.HabitReminder
+import app.theone.android.backend.diary.goals.CheckItem
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -34,21 +34,10 @@ class HabitTimeLabelsTest {
     }
 
     @Test
-    fun `goalCardHabitLine lists enabled times in order and leaves out disabled ones`() {
-        val habit = Habit(
-            name = "Drink water",
-            reminders = listOf(
-                HabitReminder(id = "c", hour = 18, minute = 45),
-                HabitReminder(id = "a", hour = 7, minute = 30),
-                HabitReminder(id = "b", hour = 13, minute = 15, enabled = false)
-            )
-        )
+    fun `a tick is labelled with its time, or just the name without one`() {
+        val item = CheckItem(goalId = "g", habitId = "h", key = "h", name = "Drink water")
 
-        assertEquals("Drink water · 7:30 AM, 6:45 PM", goalCardHabitLine(habit, is24Hour = false))
-    }
-
-    @Test
-    fun `goalCardHabitLine is just the name when no time is enabled`() {
-        assertEquals("Stretch", goalCardHabitLine(Habit(name = "Stretch"), is24Hour = false))
+        assertEquals("Drink water", item.label(is24Hour = false))
+        assertEquals("Drink water · 7:30 AM", item.copy(time = HabitReminder(id = "a", hour = 7, minute = 30)).label(is24Hour = false))
     }
 }

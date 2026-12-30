@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.theone.android.backend.database.diary.dto.BodyCheckIn
 import app.theone.android.backend.database.diary.dto.DiaryEntry
@@ -112,7 +113,7 @@ fun DiaryScreen(
     var checkInBeingEdited by remember { mutableStateOf<BodyCheckIn?>(null) }
     var showCheckInHistory by remember { mutableStateOf(false) }
 
-    val goals by goalViewModel.goals.collectAsState()
+    val goals by goalViewModel.todayGoals.collectAsState()
     val draftName by goalViewModel.draftName.collectAsState()
     val draftHabits by goalViewModel.draftHabits.collectAsState()
     val canSaveGoal by goalViewModel.canSave.collectAsState()
@@ -120,6 +121,12 @@ fun DiaryScreen(
     val diaryError by viewModel.diaryError.collectAsState()
     val goalError by goalViewModel.goalError.collectAsState()
     val cycleError by cycleViewModel.cycleError.collectAsState()
+
+    // A new day starts with empty ticks, also when the app stayed open overnight (#137).
+    LifecycleResumeEffect(goalViewModel) {
+        goalViewModel.refreshDay()
+        onPauseOrDispose { }
+    }
 
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -157,6 +164,7 @@ fun DiaryScreen(
                         onNameChange = { goalViewModel.updateDraftName(it) },
                         canSave = canSaveGoal,
                         onAddHabit = { goalViewModel.addDraftHabit() },
+                        onAddTask = { goalViewModel.addDraftTask() },
                         onRenameHabit = { habitId, name -> goalViewModel.renameDraftHabit(habitId, name) },
                         onAddTime = { goalViewModel.addReminderTime(it) },
                         onChangeTime = { habitId, reminderId, hour, minute ->
@@ -178,6 +186,7 @@ fun DiaryScreen(
                 } else {
                     GoalsHomeContent(
                         goals = goals,
+                        onSetDone = { item, done -> goalViewModel.setDone(item, done) },
                         onCreateGoalClick = {
                             goalViewModel.addDraftHabit()
                             isBuildingGoal = true

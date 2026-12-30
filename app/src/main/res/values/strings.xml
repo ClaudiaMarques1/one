@@ -76,11 +76,11 @@
 
     <string name="guide_goals_title">Goals</string>
     <string name="guide_goals_short">Habits you\'re building</string>
-    <string name="guide_goals_intro">Build goals out of daily habits, with reminders to keep you on track.</string>
+    <string name="guide_goals_intro">Build goals out of daily habits and one-off tasks, and tick them off here or on Home.</string>
     <string name="guide_goals_step_1">Tap New goal to start one.</string>
-    <string name="guide_goals_step_2">Name the goal and add its habits.</string>
+    <string name="guide_goals_step_2">Name the goal and add its habits and tasks.</string>
     <string name="guide_goals_step_3">Add reminder times to a habit if you want a nudge.</string>
-    <string name="guide_goals_step_4">Tap Save goal. Use the ⋮ menu on a goal to edit it.</string>
+    <string name="guide_goals_step_4">Tap Save goal, then tick things off. Habits start again every day, tasks stay done.</string>
 
 
     <!-- Help, feedback and About (#104, design_handoff_help_feedback). -->
@@ -135,6 +135,16 @@
     <string name="recipe_suggestions_more">Show more</string>
     <string name="recipe_suggestions_retry">Try again</string>
     <string name="recipe_suggestions_none">No %1$s recipes right now.</string>
+    <!-- Goals: ticking habits and tasks (#137) -->
+    <string name="goals_empty">No goals yet. Create one and add habits and tasks to build your routine.</string>
+    <string name="goals_done_today">%1$d of %2$d today</string>
+    <string name="goal_task">Task</string>
+    <string name="goal_add_task">Add a task</string>
+    <string name="goal_task_name">Task name</string>
+    <string name="goal_task_once">Task, done once</string>
+    <string name="goal_unnamed_task">Unnamed task</string>
+    <string name="home_goals_empty">Nothing to tick off today</string>
+
     <!-- Training planner: cardio (#114) -->
     <string name="planner_cardio">Cardio</string>
     <string name="planner_no_templates">No workout templates yet. Create one in Workout to plan strength days too.</string>
