@@ -268,7 +268,7 @@ Permissions declared in `app/src/main/AndroidManifest.xml`:
 ### Home
 
 - **Today** - calories left (or how far over), macros and water for the day, against the training or rest-day targets
-- **Up next** - the next planned workout, with Start when it is today
+- **Up next** - the next planned workout or cardio activity, with Start when it is today
 - **This week** at a glance, Meals and Diary tiles, and your goals
 - A **tip** you can save and four **nutrition guides**, each with its own page
 - The profile picture (account photo, or initials) opens the **profile drawer**: Account details (name, email,
@@ -332,6 +332,7 @@ Data is always stored in metric; units only change what is shown and typed.
 - **Day editor** (a day in Calendar, or a row in the sheet's Upcoming tab): change the workout or time
   for that day only, move it to a free day this week, skip it (a split's order carries on), reset, or
   plan a workout on a rest day. Changes are one-off overrides on the session's original date
+- **Cardio** can be planned like a template, per activity (Running, Cycling, ...), also without any templates
 - A routine day whose template was deleted counts as a rest day
 - Reminders and Google Calendar sync are planned next
 
