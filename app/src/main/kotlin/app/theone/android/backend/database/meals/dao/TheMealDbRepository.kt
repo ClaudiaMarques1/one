@@ -16,8 +16,18 @@ import java.net.URLEncoder
  */
 class TheMealDbRepository(private val baseUrl: String = BASE_URL) : RecipeSearchRepository {
     override suspend fun search(query: String): List<RecipeIdea> = withContext(Dispatchers.IO) {
-        parseMeals(get("$baseUrl/search.php?s=${URLEncoder.encode(query.trim(), "UTF-8")}"))
+        parseMeals(get("$baseUrl/search.php?s=${encoded(query.trim())}"))
     }
+
+    override suspend fun byArea(area: String): List<RecipeIdea> = withContext(Dispatchers.IO) {
+        parseMeals(get("$baseUrl/filter.php?a=${encoded(area)}"))
+    }
+
+    override suspend fun byId(id: String): RecipeIdea? = withContext(Dispatchers.IO) {
+        parseMeals(get("$baseUrl/lookup.php?i=${encoded(id)}")).firstOrNull()
+    }
+
+    private fun encoded(value: String): String = URLEncoder.encode(value, "UTF-8")
 
     private fun get(url: String): String = MealsHttp.get(url) ?: throw IOException("TheMealDB answered 404")
 
