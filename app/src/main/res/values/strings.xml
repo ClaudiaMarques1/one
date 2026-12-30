@@ -135,4 +135,7 @@
     <string name="recipe_suggestions_more">Show more</string>
     <string name="recipe_suggestions_retry">Try again</string>
     <string name="recipe_suggestions_none">No %1$s recipes right now.</string>
+    <!-- Training planner: cardio (#114) -->
+    <string name="planner_cardio">Cardio</string>
+    <string name="planner_no_templates">No workout templates yet. Create one in Workout to plan strength days too.</string>
 </resources>

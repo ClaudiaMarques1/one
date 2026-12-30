@@ -47,7 +47,7 @@ data class TrainingWeekUi(
 /** The open 4a sheet: the routine being edited (not saved until Save plan) and what the sheet shows about it. */
 data class PlanSheetUi(
     val draft: TrainingRoutine,
-    val templates: List<WorkoutTemplate>,
+    val options: List<PlanOption>,
     val weekDays: List<DayOfWeek>,
     val nextUp: String,
     val targetNote: String,
@@ -57,7 +57,10 @@ data class PlanSheetUi(
     val tab: PlanTab = PlanTab.ROUTINE,
     val upcoming: List<UpcomingRow> = emptyList()
 ) {
-    val canAddSplit: Boolean get() = draft.splitOrder.size < MAX_SPLIT && templates.isNotEmpty()
+    val canAddSplit: Boolean get() = draft.splitOrder.size < MAX_SPLIT && options.isNotEmpty()
+
+    /** Cardio can be planned without any template; the sheet then says how to add strength days. */
+    val hasTemplates: Boolean get() = options.any { it.activity == null }
 }
 
 const val MAX_SPLIT = 6
@@ -71,10 +74,11 @@ private data class PlanData(
     val loggedDates: Set<LocalDate>,
     val firstDayOfWeek: DayOfWeek
 ) {
-    val names: Map<String, String> = templates.associate { it.id to it.name }
+    val options: List<PlanOption> = PlanOptions.build(templates)
+    val names: Map<String, String> = options.associate { it.id to it.name }
 
     fun sessions(from: LocalDate, to: LocalDate): List<PlannedSession> =
-        TrainingSchedule.build(routines, overrides, from, to, templates.firstOrNull()?.id.orEmpty(), names.keys)
+        TrainingSchedule.build(routines, overrides, from, to, options.first().id, names.keys)
 
     fun routineOn(date: LocalDate): TrainingRoutine? = routines.lastOrNull { it.effectiveFrom <= date.toString() }
 }
@@ -196,8 +200,8 @@ class TrainingPlanViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    /** Templates for the editor's workout chips, by name. */
-    val templates: StateFlow<List<WorkoutTemplate>> = plan.map { it?.templates.orEmpty() }
+    /** The editor's workout chips: templates by name, then cardio. */
+    val options: StateFlow<List<PlanOption>> = plan.map { it?.options.orEmpty() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private val draft = MutableStateFlow<TrainingRoutine?>(null)
@@ -214,7 +218,7 @@ class TrainingPlanViewModel(
             tab = openTab,
             upcoming = DayEditor.upcoming(coming, data.names, today, UPCOMING_DAYS + 1),
             draft = routine,
-            templates = data.templates,
+            options = data.options,
             weekDays = TrainingPlanText.weekDays(data.firstDayOfWeek),
             nextUp = TrainingPlanText.nextUpLine(next, data.names),
             targetNote = TrainingPlanText.targetNote(days, routine.weeklyTarget),
@@ -293,7 +297,7 @@ class TrainingPlanViewModel(
         }
     }
 
-    /** "Plan a workout" on a rest day: the first template at 18:00 until changed. */
+    /** "Plan a workout" on a rest day: the first option (a template if there is one) at 18:00 until changed. */
     fun planWorkout(date: LocalDate) = changeDay(date) { it.copy(added = true) }
 
     private fun changeDay(sourceDate: LocalDate, change: (DayOverride) -> DayOverride) {
@@ -318,7 +322,7 @@ class TrainingPlanViewModel(
             r.copy(
                 mode = mode,
                 splitDays = r.splitDays.ifEmpty { days.map { it.name } },
-                splitOrder = order.ifEmpty { listOfNotNull(templateIds().firstOrNull()) }
+                splitOrder = order.ifEmpty { listOfNotNull(plan.value?.options?.firstOrNull()?.id) }
             )
         } else {
             r.copy(mode = mode)
@@ -374,9 +378,12 @@ class TrainingPlanViewModel(
         }
     }
 
-    /** Adds the template after the last one in the list (wrapping), up to [MAX_SPLIT]. */
+    /**
+     * Adds the template after the last one in the list (wrapping), up to [MAX_SPLIT]. Cardio is only added by
+     * itself when there are no templates; otherwise the user picks it in the row.
+     */
     fun addSplit() = edit { r ->
-        val ids = templateIds()
+        val ids = templateIds().ifEmpty { plan.value?.options?.map { it.id }.orEmpty() }
         if (r.splitOrder.size >= MAX_SPLIT || ids.isEmpty()) return@edit r
         val after = ids.indexOf(r.splitOrder.lastOrNull())
         r.copy(splitOrder = r.splitOrder + ids[(after + 1) % ids.size])

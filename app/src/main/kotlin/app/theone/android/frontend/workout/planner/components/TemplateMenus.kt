@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,7 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.theone.android.backend.database.workout.dto.WorkoutTemplate
+import app.theone.android.backend.workout.planner.PlanOption
 import app.theone.android.frontend.shared.theme.CalendarColors
 
 private val C = CalendarColors
@@ -42,11 +43,11 @@ private val ChipShape = RoundedCornerShape(8.dp)
 /** Weekday row's workout menu: a filled chip when a workout is set, an outlined "Rest" chip otherwise. */
 @Composable
 internal fun TemplateDropdown(
-    templates: List<WorkoutTemplate>,
-    selected: WorkoutTemplate?,
+    options: List<PlanOption>,
+    selected: PlanOption?,
     allowRest: Boolean,
     label: String,
-    onSelect: (WorkoutTemplate?) -> Unit
+    onSelect: (PlanOption?) -> Unit
 ) {
     var open by remember { mutableStateOf(false) }
     Box {
@@ -74,21 +75,21 @@ internal fun TemplateDropdown(
             )
             Icon(Icons.Outlined.ArrowDropDown, contentDescription = null, tint = if (selected != null) C.WorkoutInk else C.IconTint)
         }
-        TemplateMenu(open = open, templates = templates, allowRest = allowRest, onDismiss = { open = false }) {
+        TemplateMenu(open = open, options = options, allowRest = allowRest, onDismiss = { open = false }) {
             onSelect(it)
             open = false
         }
     }
 }
 
-/** Split order row: the template name as plain text with a drop-down arrow. */
+/** Split order row: the workout name as plain text with a drop-down arrow. */
 @Composable
 internal fun OrderTemplateMenu(
-    templates: List<WorkoutTemplate>,
-    selected: WorkoutTemplate?,
+    options: List<PlanOption>,
+    selected: PlanOption?,
     label: String,
     modifier: Modifier,
-    onSelect: (WorkoutTemplate) -> Unit
+    onSelect: (PlanOption) -> Unit
 ) {
     var open by remember { mutableStateOf(false) }
     Box(modifier = modifier) {
@@ -110,8 +111,8 @@ internal fun OrderTemplateMenu(
             )
             Icon(Icons.Outlined.ArrowDropDown, contentDescription = null, tint = C.IconTint)
         }
-        TemplateMenu(open = open, templates = templates, allowRest = false, onDismiss = { open = false }) { template ->
-            template?.let(onSelect)
+        TemplateMenu(open = open, options = options, allowRest = false, onDismiss = { open = false }) { option ->
+            option?.let(onSelect)
             open = false
         }
     }
@@ -120,19 +121,26 @@ internal fun OrderTemplateMenu(
 @Composable
 private fun TemplateMenu(
     open: Boolean,
-    templates: List<WorkoutTemplate>,
+    options: List<PlanOption>,
     allowRest: Boolean,
     onDismiss: () -> Unit,
-    onSelect: (WorkoutTemplate?) -> Unit
+    onSelect: (PlanOption?) -> Unit
 ) {
     DropdownMenu(expanded = open, onDismissRequest = onDismiss, containerColor = C.Card) {
-        templates.forEach { template ->
-            DropdownMenuItem(text = { Text(template.name, color = C.OnSurface) }, onClick = { onSelect(template) })
-        }
+        val (cardio, templates) = options.partition { it.activity != null }
+        templates.forEach { MenuOption(it, onSelect) }
+        if (templates.isNotEmpty() && cardio.isNotEmpty()) HorizontalDivider(color = C.InnerDivider)
+        cardio.forEach { MenuOption(it, onSelect) }
+        if (cardio.isNotEmpty() && allowRest) HorizontalDivider(color = C.InnerDivider)
         if (allowRest) {
             DropdownMenuItem(text = { Text("Rest", color = C.SecondaryText) }, onClick = { onSelect(null) })
         }
     }
+}
+
+@Composable
+private fun MenuOption(option: PlanOption, onSelect: (PlanOption?) -> Unit) {
+    DropdownMenuItem(text = { Text(option.name, color = C.OnSurface) }, onClick = { onSelect(option) })
 }
 
 /** Long template names stop growing the weekday chip past this. */

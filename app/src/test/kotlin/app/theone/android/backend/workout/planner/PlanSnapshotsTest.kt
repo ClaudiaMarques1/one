@@ -1,5 +1,6 @@
 package app.theone.android.backend.workout.planner
 
+import app.theone.android.backend.database.workout.dto.CardioActivity
 import app.theone.android.backend.database.workout.dto.WorkoutTemplate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -76,6 +77,15 @@ class PlanSnapshotsTest {
         val snapshot = build(listOf(session(12)))
         assertNull(snapshot.next)
         assertNull(snapshot.nextTemplate)
+    }
+
+    @Test
+    fun `a planned cardio session gives its activity instead of a template`() {
+        val snapshot = build(listOf(session(13, "cardio:ROWING")))
+        assertEquals(CardioActivity.ROWING, snapshot.nextActivity)
+        assertNull(snapshot.nextTemplate)
+        assertNull(PlanOptions.activityOf("cardio:SOMETHING_ELSE"))
+        assertNull(PlanOptions.activityOf("push"))
     }
 
     @Test

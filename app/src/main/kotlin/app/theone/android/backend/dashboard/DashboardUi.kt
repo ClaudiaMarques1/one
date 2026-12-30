@@ -35,7 +35,7 @@ data class UpNextUi(
     val label: String,
     val name: String,
     val detail: String,
-    /** Set only when the session is today - the card then shows Start. */
+    /** A template id or a cardio plan id (`PlanOptions`). Set only when the session is today - the card then shows Start. */
     val startTemplateId: String?
 )
 
@@ -119,6 +119,14 @@ data class DashboardUi(
 
         private fun upNext(plan: PlanSnapshot?, sessions: List<StrengthSession>, today: LocalDate, is24Hour: Boolean): UpNextUi? {
             val next = plan?.next ?: return null
+            plan.nextActivity?.let { activity ->
+                return UpNextUi(
+                    label = DashboardText.upNextLabel(next, today, is24Hour),
+                    name = activity.label,
+                    detail = "Cardio",
+                    startTemplateId = next.templateId.takeIf { next.date == today }
+                )
+            }
             val template = plan.nextTemplate ?: return null
             return UpNextUi(
                 label = DashboardText.upNextLabel(next, today, is24Hour),
