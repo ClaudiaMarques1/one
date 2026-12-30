@@ -18,7 +18,7 @@ Workflow and checklist source of truth: `.claude/rules/test-execution.md`.
    matching test change under `app/src/test/`. If missing, write it before running checks.
 4. **Run checks** - one Gradle call with the union of tasks the types need (`test`, `lint`,
    `assembleDebug`). On failure: fix it (self-healing rules), re-run. Never tick a failing check.
-   Then, for an app change, E2E: `scripts/e2e.sh --changed` (the smoke test plus the changed sections; needs the emulator, so run
+   Then, for an app change, E2E: `scripts/e2e.sh --smoke`, once per ticket (section flows only when the user agrees; needs the emulator, so run
    `scripts/emulator.sh` first). A flow that fails because the app is wrong is a finding for the user.
 5. **Tick Automated items** that passed: write the issue body to a scratch file, change only lines
    under `### Automated` from `- [ ]` to `- [x]`, then `gh issue edit <n> --body-file <file>`.

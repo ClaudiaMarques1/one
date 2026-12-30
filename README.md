@@ -32,7 +32,7 @@ The same checks run locally:
 ./gradlew connectedAndroidTest   # instrumented tests (needs a device/emulator)
 scripts/emulator.sh              # boot the Pixel_7 AVD if needed, install + open the app
 scripts/ui.sh dump               # drive the app on the emulator (tap / type / swipe / shot) - the /verify QA pass
-scripts/e2e.sh --smoke           # quick end-to-end check of every section
+scripts/e2e.sh --smoke           # quick end-to-end check
 scripts/pen-test.sh              # attack the Firestore rules on the local Firebase emulators
 ```
 
@@ -200,13 +200,17 @@ Security reviews and pen test reports: [`docs/security/README.md`](docs/security
 local **Firebase Emulator Suite** (Auth + Firestore, project `demo-one`) - no real Firebase data, no secrets.
 
 ```bash
-scripts/e2e.sh --smoke                  # quick check after every change: one real action per section
+scripts/e2e.sh --smoke                  # quick check, once per ticket: sign up and two real saves
 scripts/e2e.sh --changed                # smoke + the sections this branch changed (--plan: only print them)
 scripts/e2e.sh --section meals,diary    # auth, dashboard, calendar, workout, meals, diary
 scripts/e2e.sh --include-tags happy     # by kind: happy, unhappy, boundary, edge, invalid
 scripts/e2e.sh                          # every flow - on request only
 scripts/e2e.sh e2e/flows/foods-happy.yaml   # one flow
+scripts/e2e.sh --restore --smoke        # sign back in with the device's Google account afterwards
 ```
+
+A run turns the emulator's animations off and puts them back at the end. It leaves the app signed in as a test user, unless
+you add `--restore`.
 
 The script installs the debug build, starts empty emulators (or reuses running ones), runs the flows, stops
 what it started, and writes a pass/fail page to `build/e2e/report.html`. Failure screenshots land in
@@ -490,7 +494,7 @@ The first build downloads the JDK 25 toolchain - allow it network access.
 1. Create a feature branch from `develop`
 2. Make your changes, following `.claude/rules/architecture.md`
 3. Write/update tests
-4. Ensure everything passes: `./gradlew test lint`, then `scripts/e2e.sh --smoke` for app changes
+4. Ensure everything passes: `./gradlew test lint`, then `scripts/e2e.sh --smoke` once, before the PR, for app changes
 5. Submit a PR to `develop`
 
 Commits follow **Conventional Commits**. This repo does **not** use `Co-Authored-By:` trailers.

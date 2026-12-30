@@ -1,0 +1,67 @@
+package app.theone.android.frontend.auth
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import app.theone.android.frontend.shared.theme.MonochromeTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/** The sign-in form on its own: which errors show, and that an error leaves the form open to try again. */
+@RunWith(RobolectricTestRunner::class)
+class SignInScreenTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private var error by mutableStateOf<String?>(null)
+    private var isSignUpMode by mutableStateOf(false)
+    private var submitted = 0
+
+    private fun show() {
+        compose.setContent {
+            MonochromeTheme {
+                SignInScreenContent(
+                    email = "user@one.test",
+                    password = "pass-123",
+                    isSignUpMode = isSignUpMode,
+                    error = error,
+                    onEmailChange = {},
+                    onPasswordChange = {},
+                    onToggleMode = { isSignUpMode = !isSignUpMode },
+                    onSubmit = { submitted++ },
+                    onGoogleClick = {}
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `an error shows and signing in can be tried again`() {
+        show()
+        compose.onNodeWithText("Email or password is incorrect.").assertDoesNotExist()
+
+        error = "Email or password is incorrect."
+
+        compose.onNodeWithText("Email or password is incorrect.").assertIsDisplayed()
+        compose.onNodeWithText("Sign in").performClick()
+        compose.runOnIdle { assertEquals(1, submitted) }
+    }
+
+    @Test
+    fun `an error at sign up keeps the sign up form open`() {
+        show()
+        compose.onNodeWithText("Don't have an account? Sign up").performClick()
+
+        error = "The email address is already in use by another account."
+
+        compose.onNodeWithText("The email address is already in use by another account.").assertIsDisplayed()
+        compose.onNodeWithText("Create account").assertIsDisplayed()
+    }
+}
