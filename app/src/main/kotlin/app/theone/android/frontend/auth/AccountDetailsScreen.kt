@@ -3,10 +3,12 @@ package app.theone.android.frontend.auth
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -28,16 +31,21 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.theone.android.R
+import app.theone.android.backend.auth.PasswordChangeState
 import app.theone.android.backend.auth.SignInMethod
 import app.theone.android.backend.auth.SignOutState
 import app.theone.android.backend.auth.UserProfile
@@ -50,12 +58,13 @@ import app.theone.android.frontend.shared.theme.SignOutPressed
 import app.theone.android.frontend.shared.theme.WarmButtonOutline
 import app.theone.android.frontend.shared.theme.WarmCardBorder
 import app.theone.android.frontend.shared.theme.WarmDivider
+import app.theone.android.frontend.shared.theme.WarmMutedIcon
 import app.theone.android.frontend.shared.theme.WarmOnSurface
 import app.theone.android.frontend.shared.theme.WarmSecondaryText
 import app.theone.android.frontend.shared.theme.WarmSurface
 import app.theone.android.frontend.utils.profileInitials
 
-// 1c in the home handoff. Read-only; Sign out moved here from Home's top bar. It only asks when changes aren't saved yet (#155).
+// 1c in the home handoff. Read-only, except the password of an email account (#154); Sign out moved here from Home's top bar. It only asks when changes aren't saved yet (#155).
 
 private val CardShape = RoundedCornerShape(20.dp)
 
@@ -66,8 +75,18 @@ fun AccountDetailsScreen(
     signOutState: SignOutState,
     onSignOut: () -> Unit,
     onSignOutAnyway: () -> Unit,
-    onStaySignedIn: () -> Unit
+    onStaySignedIn: () -> Unit,
+    passwordState: PasswordChangeState = PasswordChangeState(),
+    onChangePassword: (current: String, new: String, repeated: String) -> Unit = { _, _, _ -> },
+    onPasswordClosed: () -> Unit = {}
 ) {
+    var passwordOpen by rememberSaveable { mutableStateOf(false) }
+    if (passwordOpen) {
+        ChangePasswordDialog(passwordState, onSave = onChangePassword) {
+            passwordOpen = false
+            onPasswordClosed()
+        }
+    }
     if (signOutState == SignOutState.UNSAVED) UnsavedChangesDialog(onSignOutAnyway, onStaySignedIn)
     Column(
         modifier = Modifier
@@ -101,6 +120,11 @@ fun AccountDetailsScreen(
                 AccountRow(label = "Email", value = profile?.email.orEmpty())
                 HorizontalDivider(color = WarmDivider)
                 AccountRow(label = "Sign-in method", value = (profile?.signInMethod ?: SignInMethod.OTHER).label())
+                // Google accounts change theirs with Google.
+                if (profile?.signInMethod == SignInMethod.EMAIL_PASSWORD) {
+                    HorizontalDivider(color = WarmDivider)
+                    ChangePasswordRow(onClick = { passwordOpen = true })
+                }
             }
             SignOutButton(enabled = signOutState == SignOutState.IDLE, onClick = onSignOut)
         }
@@ -116,6 +140,20 @@ private fun AccountRow(label: String, value: String) {
     ) {
         Text(label, fontSize = 12.sp, color = WarmSecondaryText)
         Text(value, fontSize = 16.sp, color = WarmOnSurface)
+    }
+}
+
+@Composable
+private fun ChangePasswordRow(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(stringResource(R.string.password_change), fontSize = 16.sp, color = WarmOnSurface, modifier = Modifier.weight(1f))
+        Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = WarmMutedIcon, modifier = Modifier.size(22.dp))
     }
 }
 

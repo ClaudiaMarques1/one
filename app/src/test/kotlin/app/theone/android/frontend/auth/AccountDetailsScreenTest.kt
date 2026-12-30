@@ -5,8 +5,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
+import app.theone.android.backend.auth.PasswordChange
+import app.theone.android.backend.auth.SignInMethod
 import app.theone.android.backend.auth.SignOut
 import app.theone.android.backend.auth.UserProfile
 import app.theone.android.frontend.shared.theme.NeutralTheme
@@ -26,23 +30,71 @@ class AccountDetailsScreenTest {
 
     private var signedOut = 0
 
-    private fun show(signOut: SignOut) {
+    private val sent = mutableListOf<String>()
+    private val passwordChange = PasswordChange(confirmCurrent = { sent += it }, update = { sent += it })
+
+    private fun show(signOut: SignOut = SignOut({}, {}), method: SignInMethod = SignInMethod.EMAIL_PASSWORD) {
         compose.setContent {
             val state by signOut.state.collectAsState()
+            val passwordState by passwordChange.state.collectAsState()
             val scope = rememberCoroutineScope()
             OneTheme(darkTheme = false) {
                 NeutralTheme {
                     AccountDetailsScreen(
-                        profile = UserProfile(name = "Test User", email = "user@one.test"),
+                        profile = UserProfile(name = "Test User", email = "user@one.test", signInMethod = method),
                         onBack = {},
                         signOutState = state,
                         onSignOut = { scope.launch { signOut.start() } },
                         onSignOutAnyway = signOut::confirm,
-                        onStaySignedIn = signOut::cancel
+                        onStaySignedIn = signOut::cancel,
+                        passwordState = passwordState,
+                        onChangePassword = { current, new, repeated -> scope.launch { passwordChange.change(current, new, repeated) } },
+                        onPasswordClosed = passwordChange::reset
                     )
                 }
             }
         }
+    }
+
+    private fun type(label: String, text: String) = compose.onNodeWithText(label).performTextReplacement(text)
+
+    @Test
+    fun `the password can be changed, after a mistake too`() {
+        show()
+        compose.onNodeWithText("Change password").performClick()
+        type("Current password", "old-pass")
+        type("New password", "new-pass")
+        type("New password again", "other")
+        compose.onNodeWithText("Save").performClick()
+        compose.onNodeWithText("The new passwords don't match.").assertExists()
+
+        type("New password again", "new-pass")
+        compose.onNodeWithText("Save").performClick()
+        compose.onNodeWithText("Password changed").assertExists()
+        compose.runOnIdle { assertEquals(listOf("old-pass", "new-pass"), sent) }
+
+        compose.onNodeWithText("OK").performClick()
+        compose.onNodeWithText("Password changed").assertDoesNotExist()
+        compose.onNodeWithText("Current password").assertDoesNotExist()
+    }
+
+    @Test
+    fun `closing the dialog clears its error`() {
+        show()
+        compose.onNodeWithText("Change password").performClick()
+        compose.onNodeWithText("Save").performClick()
+        compose.onNodeWithText("Enter your current password.").assertExists()
+        compose.onNodeWithContentDescription("Close").performClick()
+
+        compose.onNodeWithText("Change password").performClick()
+        compose.onNodeWithText("Enter your current password.").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a Google account has no password to change`() {
+        show(method = SignInMethod.GOOGLE)
+        compose.onNodeWithText("Google").assertExists()
+        compose.onNodeWithText("Change password").assertDoesNotExist()
     }
 
     @Test

@@ -11,6 +11,8 @@
     <string name="auth_toggle_to_sign_up">Don\'t have an account? Sign up</string>
     <string name="auth_or_divider">  OR  </string>
     <string name="auth_continue_with_google">Continue with Google</string>
+    <string name="auth_forgot_password">Forgot password?</string>
+    <string name="auth_reset_sent">If there\'s an account for this email, a link to choose a new password is on its way. Check your spam folder too.</string>
 
     <!-- dashboard/DashboardScreen.kt -->
     <string name="dashboard_open_profile">Open profile</string>
@@ -122,6 +124,18 @@
     <string name="sign_out_unsaved_text">You\'re offline, or the connection is slow. If you sign out now, those changes will be lost.</string>
     <string name="sign_out_anyway">Sign out anyway</string>
     <string name="sign_out_stay">Stay signed in</string>
+
+    <!-- Change password in Account details (#154) -->
+    <string name="password_change">Change password</string>
+    <string name="password_current">Current password</string>
+    <string name="password_new">New password</string>
+    <string name="password_repeat">New password again</string>
+    <string name="password_save">Save</string>
+    <string name="password_saving">Saving...</string>
+    <string name="password_close">Close</string>
+    <string name="password_changed_title">Password changed</string>
+    <string name="password_changed_text">You stay signed in on this phone. Other phones will have to sign in again.</string>
+    <string name="password_ok">OK</string>
 
     <!-- A recipe idea's source link that no app can open (#156) -->
     <string name="recipe_link_failed">Couldn\'t open the link.</string>

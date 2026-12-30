@@ -32,6 +32,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.theone.android.R
@@ -41,6 +42,7 @@ import app.theone.android.frontend.shared.theme.MonochromeTheme
 @Composable
 fun SignInScreen(viewModel: AuthViewModel) {
     val error by viewModel.authError.collectAsState()
+    val resetSent by viewModel.resetSent.collectAsState()
     val context = LocalContext.current
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -62,7 +64,9 @@ fun SignInScreen(viewModel: AuthViewModel) {
                     viewModel.signInWithEmail(email, password)
                 }
             },
-            onGoogleClick = { viewModel.signInWithGoogle(context) }
+            onGoogleClick = { viewModel.signInWithGoogle(context) },
+            resetSent = resetSent,
+            onForgotPassword = { viewModel.resetPassword(email) }
         )
     }
 }
@@ -78,7 +82,9 @@ internal fun SignInScreenContent(
     onPasswordChange: (String) -> Unit,
     onToggleMode: () -> Unit,
     onSubmit: () -> Unit,
-    onGoogleClick: () -> Unit
+    onGoogleClick: () -> Unit,
+    resetSent: Boolean = false,
+    onForgotPassword: () -> Unit = {}
 ) {
     Scaffold { padding ->
         Column(
@@ -121,6 +127,9 @@ internal fun SignInScreenContent(
             Button(onClick = onSubmit, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(if (isSignUpMode) R.string.auth_create_account else R.string.auth_sign_in))
             }
+            if (!isSignUpMode) {
+                TextButton(onClick = onForgotPassword) { Text(stringResource(R.string.auth_forgot_password)) }
+            }
             TextButton(onClick = onToggleMode) {
                 Text(
                     stringResource(
@@ -133,6 +142,10 @@ internal fun SignInScreenContent(
                 )
             }
 
+            if (resetSent && !isSignUpMode) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(stringResource(R.string.auth_reset_sent), textAlign = TextAlign.Center)
+            }
             error?.let {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(it, color = MaterialTheme.colorScheme.error)
