@@ -3,7 +3,7 @@
 **One** is an Android app for tracking gym and life in one place - workouts, calendar, meals, and diary.
 
 **Latest release:** [0.1.0](docs/releases/0.1.0.md) (2026-12-29) · [All releases](docs/releases/README.md) ·
-[Testing](docs/testing/README.md) · [Security](docs/security/README.md)
+[Testing](docs/testing/README.md) · [Security](docs/security/README.md) · [Flowcharts](docs/flowcharts/README.md)
 
 Built with **Kotlin** and **Jetpack Compose** on the client and **Firebase** (Authentication + Cloud
 Firestore) as the backend, in a single module split into `backend/` and `frontend/`.
@@ -66,7 +66,7 @@ Each change is tracked as an issue with a checklist of automated and manual chec
 │   ├── libs.versions.toml                        # Version catalog - the only place versions live
 │   └── gradle-daemon-jvm.properties              # Self-provisioning JDK 25 toolchain
 │
-├── docs/                                         # Releases, testing, security, ideas and screenshots per ticket
+├── docs/                                         # Releases, testing, security, flowcharts, ideas and screenshots per ticket
 ├── e2e/                                          # Maestro end-to-end flows
 ├── scripts/                                      # Emulator, E2E, pen test and release scripts
 ├── .github/workflows/                            # CI, E2E on demand, release checks
