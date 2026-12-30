@@ -132,7 +132,7 @@ Each section has a screen test, and keeps one flow that saves for real what the 
 | Diary | `DiaryScreenTest` | `diary-happy`: saves a goal and a body check-in |
 | Home | `DashboardScreenTest` | `smoke`: saves a glass of water |
 | Settings | `SettingsScreenTest` | `settings-happy`: a setting is stored on the device and reaches the other screens |
-| Sign-in | None | `auth-*`: needs the real sign-in |
+| Sign-in and account | `SignInScreenTest`, `AccountDetailsScreenTest` | `auth-*`: needs the real sign-in, and a changed password |
 | Whole app | None | `smoke`: signs up, saves water and a meal, and checks the water is still there |
 
 Not tested yet, by any kind of screen or E2E test: cardio, recipes, the shopping list, and deleting things.

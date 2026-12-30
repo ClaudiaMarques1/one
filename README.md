@@ -259,6 +259,8 @@ Permissions declared in `app/src/main/AndroidManifest.xml`:
 
 - Firebase Authentication with **email/password** and **Google Sign-In** (via Credential Manager +
   `googleid`), handled by `backend/auth/GoogleAuthClient.kt`
+- **Forgot password?** on the sign-in screen emails a link to choose a new one; the message is the same for an email without
+  an account
 - Sign-in renders on a fixed black-and-white screen, independent of the rest of the app's theme
 - Signing out removes the user's data from the phone: the offline copy, reminders and personal settings. It asks first when
   changes made offline aren't saved yet. Reminders come back after signing in again
@@ -273,7 +275,7 @@ Permissions declared in `app/src/main/AndroidManifest.xml`:
   habits and open tasks
 - A **tip** you can save and four **nutrition guides**, each with its own page
 - The profile picture (account photo, or initials) opens the **profile drawer**: Account details (name, email,
-  sign-in method, Sign out), Settings, Support, FAQ, Contact us and Report a problem
+  sign-in method, Change password for email accounts, Sign out), Settings, Support, FAQ, Contact us and Report a problem
 
 ### Settings
 
