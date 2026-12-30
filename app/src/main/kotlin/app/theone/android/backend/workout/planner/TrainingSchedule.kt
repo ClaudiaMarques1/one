@@ -79,6 +79,13 @@ object TrainingSchedule {
             .sortedWith(compareBy({ it.date }, { it.time }))
     }
 
+    /** The last day [routine] plans, or null when it runs forever (#95). */
+    fun endDate(routine: TrainingRoutine): LocalDate? {
+        val weeks = routine.weeks ?: return null
+        val start = routine.weeksAnchor.toDateOrNull() ?: routine.effectiveFrom.toDateOrNull() ?: return null
+        return start.plusWeeks(weeks.toLong()).minusDays(1)
+    }
+
     /**
      * The day's state for the Calendar (handover "Day states"). A logged workout makes it Done (today too);
      * a past planned session without one is Missed.
@@ -109,7 +116,8 @@ object TrainingSchedule {
         var day = from
         while (day <= to) {
             val routine = versions.lastOrNull { it.first <= day }?.second
-            if (routine != null) routine.sessionOn(day)?.let { sessions += it }
+            val end = routine?.let(::endDate)
+            if (routine != null && (end == null || day <= end)) routine.sessionOn(day)?.let { sessions += it }
             day = day.plusDays(1)
         }
         return sessions

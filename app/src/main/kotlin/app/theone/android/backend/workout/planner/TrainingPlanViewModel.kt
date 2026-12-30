@@ -32,6 +32,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
+import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 
 /** Calendar's "Training this week" card (5a section 3). */
@@ -41,6 +42,8 @@ data class TrainingWeekUi(
     val week: TrainingWeek = TrainingWeek(),
     val note: String = "",
     val routineLine: String = "",
+    /** The plan has run its weeks (#95); [note] says when. */
+    val ended: Boolean = false,
     val expanded: Boolean = false
 )
 
@@ -53,6 +56,10 @@ data class PlanSheetUi(
     val targetNote: String,
     /** The routine has fewer days than the target - the note shows in the accent colour. */
     val targetShort: Boolean,
+    /** The last day of the plan as edited, or null when it runs forever (#95). */
+    val endsOn: LocalDate? = null,
+    /** The fewest weeks that don't end the plan before today. */
+    val minWeeks: Int = 1,
     val saving: Boolean = false,
     val tab: PlanTab = PlanTab.ROUTINE,
     val upcoming: List<UpcomingRow> = emptyList()
@@ -64,6 +71,10 @@ data class PlanSheetUi(
 }
 
 const val MAX_SPLIT = 6
+const val MAX_WEEKS = 52
+
+/** What "Weeks" starts on when the plan ran forever until now. */
+private const val DEFAULT_WEEKS = 8
 
 /** What the plan looks like right now, from the stored routine versions, overrides, templates and logged workouts. */
 private data class PlanData(
@@ -79,6 +90,17 @@ private data class PlanData(
 
     fun sessions(from: LocalDate, to: LocalDate): List<PlannedSession> =
         TrainingSchedule.build(routines, overrides, from, to, options.first().id, names.keys)
+
+    /** When the current plan ended, or null while it still runs (#95). */
+    fun endedOn(today: LocalDate): LocalDate? = routine?.let(TrainingSchedule::endDate)?.takeIf { it < today }
+
+    /** Where a saved length counts from: a plan that is running its weeks keeps its start, any other starts [today]. */
+    fun weeksStart(today: LocalDate): LocalDate {
+        val current = routine?.takeIf { it.weeks != null && endedOn(today) == null } ?: return today
+        return runCatching { LocalDate.parse(current.weeksAnchor.ifBlank { current.effectiveFrom }) }.getOrDefault(today)
+    }
+
+    fun minWeeks(today: LocalDate): Int = (ChronoUnit.DAYS.between(weeksStart(today), today) / 7).toInt() + 1
 
     fun routineOn(date: LocalDate): TrainingRoutine? = routines.lastOrNull { it.effectiveFrom <= date.toString() }
 }
@@ -139,6 +161,7 @@ class TrainingPlanViewModel(
             TrainingWeekUi(loaded = data != null, expanded = expanded)
         } else {
             val start = today.with(TemporalAdjusters.previousOrSame(data.firstDayOfWeek))
+            val endedOn = data.endedOn(today)
             val week = TrainingPlanText.week(
                 data.sessions(start, start.plusDays(6)),
                 data.loggedDates,
@@ -150,7 +173,8 @@ class TrainingPlanViewModel(
                 loaded = true,
                 hasRoutine = true,
                 week = week,
-                note = TrainingPlanText.weekNote(week),
+                note = endedOn?.let(TrainingPlanText::endedNote) ?: TrainingPlanText.weekNote(week),
+                ended = endedOn != null,
                 routineLine = TrainingPlanText.routineLine(routine, data.names, data.firstDayOfWeek),
                 expanded = expanded
             )
@@ -167,7 +191,7 @@ class TrainingPlanViewModel(
             templates = data.templates,
             today = today,
             firstDayOfWeek = data.firstDayOfWeek,
-            target = data.routine?.weeklyTarget ?: 0
+            target = data.routine?.takeIf { data.endedOn(today) == null }?.weeklyTarget ?: 0
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
@@ -223,6 +247,8 @@ class TrainingPlanViewModel(
             nextUp = TrainingPlanText.nextUpLine(next, data.names),
             targetNote = TrainingPlanText.targetNote(days, routine.weeklyTarget),
             targetShort = days < routine.weeklyTarget,
+            endsOn = TrainingSchedule.endDate(routine.copy(weeksAnchor = data.weeksStart(today).toString())),
+            minWeeks = data.minWeeks(today),
             saving = isSaving
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
@@ -393,9 +419,19 @@ class TrainingPlanViewModel(
 
     fun changeTarget(delta: Int) = edit { it.copy(weeklyTarget = (it.weeklyTarget + delta).coerceIn(1, 7)) }
 
+    /** "Runs for": forever, or a number of weeks - the ones the plan already had, else [DEFAULT_WEEKS] (#95). */
+    fun setRunsForWeeks(on: Boolean) = edit { r ->
+        if (on) r.copy(weeks = allowedWeeks(r.weeks ?: plan.value?.routine?.weeks ?: DEFAULT_WEEKS)) else r.copy(weeks = null)
+    }
+
+    fun changeWeeks(delta: Int) = edit { r -> r.copy(weeks = r.weeks?.let { allowedWeeks(it + delta) }) }
+
+    private fun allowedWeeks(weeks: Int): Int = weeks.coerceIn(plan.value?.minWeeks(today) ?: 1, MAX_WEEKS)
+
     /**
      * Save plan: a new routine version from today (same-day saves overwrite), then [onSaved]. A changed split
-     * starts counting from today; an unchanged one keeps its anchor so the order carries on.
+     * starts counting from today; an unchanged one keeps its anchor so the order carries on. A length in weeks keeps
+     * its start the same way, until the plan has ended.
      */
     fun save(onSaved: () -> Unit) {
         val edited = draft.value ?: return
@@ -403,7 +439,8 @@ class TrainingPlanViewModel(
             _planError.value = "Pick at least one training day and one workout for the split."
             return
         }
-        val previous = plan.value?.routine?.takeIf {
+        val current = plan.value?.takeIf { it.endedOn(today) == null }?.routine
+        val previous = current?.takeIf {
             it.mode == PlanMode.SPLIT && it.splitDays.toSet() == edited.splitDays.toSet() && it.splitOrder == edited.splitOrder
         }
         val routine = edited.copy(
@@ -412,7 +449,8 @@ class TrainingPlanViewModel(
                 edited.mode != PlanMode.SPLIT -> ""
                 previous != null -> previous.splitAnchor.ifBlank { previous.effectiveFrom }
                 else -> today.toString()
-            }
+            },
+            weeksAnchor = if (edited.weeks == null) "" else (plan.value?.weeksStart(today) ?: today).toString()
         )
         viewModelScope.launch {
             saving.value = true

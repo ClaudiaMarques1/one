@@ -200,6 +200,30 @@ class CalendarScreenTest {
     }
 
     @Test
+    fun `a plan can run for a number of weeks`() {
+        val plan = openCalendar(routines = listOf(tuesdays.copy(effectiveFrom = today.toString())))
+        compose.onNodeWithText("Training this week").performClick()
+        compose.onNodeWithText("Edit routine").performClick()
+        compose.onNodeWithText("8 weeks").assertDoesNotExist()
+
+        tapText("Weeks")
+        assertShown("8 weeks")
+        tapLabel("Fewer weeks")
+        assertShown("7 weeks")
+        assertShown("Ends Mon 30 Nov")
+        compose.onNodeWithText("Save plan").performClick()
+        assertEquals(7, plan.storedRoutines.single().weeks)
+    }
+
+    @Test
+    fun `an ended plan shows on the week card and opens the routine`() {
+        openCalendar(routines = listOf(tuesdays.copy(weeks = 1)))
+        assertShown("Plan ended Sun 11 Oct")
+        tapText("Edit routine")
+        compose.onNodeWithText("Save plan").assertIsDisplayed()
+    }
+
+    @Test
     fun `a split holds one to six workouts`() {
         openCalendar()
         openSplit()

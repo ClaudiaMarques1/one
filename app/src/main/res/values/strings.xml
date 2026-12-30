@@ -149,4 +149,16 @@
     <!-- Training planner: cardio (#114) -->
     <string name="planner_cardio">Cardio</string>
     <string name="planner_no_templates">No workout templates yet. Create one in Workout to plan strength days too.</string>
+
+    <!-- Training planner: how long the plan runs (#95) -->
+    <string name="planner_runs_for">Runs for</string>
+    <string name="planner_forever">Forever</string>
+    <string name="planner_weeks">Weeks</string>
+    <string name="planner_ends">Ends %1$s</string>
+    <string name="planner_fewer_weeks">Fewer weeks</string>
+    <string name="planner_more_weeks">More weeks</string>
+    <plurals name="planner_week_count">
+        <item quantity="one">%d week</item>
+        <item quantity="other">%d weeks</item>
+    </plurals>
 </resources>
