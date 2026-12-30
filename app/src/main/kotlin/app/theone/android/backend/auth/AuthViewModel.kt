@@ -94,7 +94,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     fun signUpWithEmail(email: String, password: String) {
         viewModelScope.launch {
             clearMessages()
-            signUpPasswordProblem(password)?.let {
+            passwordRulesProblem(password)?.let {
                 _authError.value = it
                 return@launch
             }

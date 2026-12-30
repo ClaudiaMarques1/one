@@ -10,7 +10,7 @@ tags:
 - tapOn: "Email"
 - inputText: ${output.email}
 - tapOn: "Password"
-- inputText: "e2e-pass-123"
+- inputText: "E2e-pass-123"
 - hideKeyboard
 - tapOn: "Sign in"
 - extendedWaitUntil:

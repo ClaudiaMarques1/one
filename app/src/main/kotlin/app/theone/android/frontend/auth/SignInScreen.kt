@@ -122,6 +122,10 @@ internal fun SignInScreenContent(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 modifier = Modifier.fillMaxWidth()
             )
+            if (isSignUpMode) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(stringResource(R.string.password_rules), style = MaterialTheme.typography.bodySmall)
+            }
             Spacer(modifier = Modifier.height(16.dp))
 
             Button(onClick = onSubmit, modifier = Modifier.fillMaxWidth()) {

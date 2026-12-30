@@ -130,6 +130,7 @@
     <string name="password_change">Change password</string>
     <string name="password_current">Current password</string>
     <string name="password_new">New password</string>
+    <string name="password_rules">At least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character such as ! or ?</string>
     <string name="password_repeat">New password again</string>
     <string name="password_save">Save</string>
     <string name="password_saving">Saving...</string>

@@ -11,7 +11,7 @@ tags:
 - evalScript: ${output.email = 'e2e-' + Date.now() + '@one.test'}
 - inputText: ${output.email}
 - tapOn: "Password"
-- inputText: "abc1234"
+- inputText: "Abc-123"
 - hideKeyboard
 - tapOn: "Create account"
 - extendedWaitUntil:
@@ -24,7 +24,7 @@ tags:
 - tapOn: "Email"
 - inputText: ${output.email}
 - tapOn: "Password"
-- inputText: "abc12345"
+- inputText: "Abc-1234"
 - hideKeyboard
 - tapOn: "Create account"
 - extendedWaitUntil:
