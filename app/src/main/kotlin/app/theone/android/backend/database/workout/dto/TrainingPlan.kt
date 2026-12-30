@@ -37,7 +37,11 @@ data class TrainingRoutine(
     val weeklyTarget: Int = 3,
     val reminder: ReminderOffset = ReminderOffset.HOUR_1,
     val nudgeIfNotStarted: Boolean = true,
-    val syncGoogleCalendar: Boolean = false
+    val syncGoogleCalendar: Boolean = false,
+    /** How many weeks the plan runs (1-52, #95); null = forever. Nothing is planned after the last week. */
+    val weeks: Int? = null,
+    /** Where [weeks] starts counting, so an edit halfway keeps the end date; blank = [effectiveFrom]. */
+    val weeksAnchor: String = ""
 )
 
 /**

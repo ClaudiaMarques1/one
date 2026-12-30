@@ -78,6 +78,7 @@ internal fun RoutineTab(sheet: PlanSheetUi, viewModel: TrainingPlanViewModel, mo
             PlanMode.SPLIT -> SplitCards(sheet, viewModel)
         }
         TargetCard(sheet, onChange = viewModel::changeTarget)
+        RunsForCard(sheet, onWeeksOn = viewModel::setRunsForWeeks, onChange = viewModel::changeWeeks)
     }
 }
 

@@ -64,6 +64,32 @@ class TrainingScheduleTest {
     }
 
     @Test
+    fun `a plan of some weeks stops after the last one, in both modes`() {
+        val weekday = TrainingRoutine(effectiveFrom = "2026-10-05", weekdayPlan = mapOf("MONDAY" to WeekdaySlot("push")), weeks = 1)
+        assertEquals(listOf(5), build(listOf(weekday)).map { it.date.dayOfMonth })
+        assertEquals(listOf(5, 6, 8, 9), build(listOf(split.copy(weeks = 1))).map { it.date.dayOfMonth })
+        assertEquals(d(11), TrainingSchedule.endDate(weekday))
+        assertEquals(d(18), TrainingSchedule.endDate(split.copy(weeksAnchor = "2026-09-28", weeks = 3)))
+        assertNull(TrainingSchedule.endDate(split))
+    }
+
+    @Test
+    fun `an ended plan does not bring back the version before it`() {
+        val before = TrainingRoutine(effectiveFrom = "2026-09-01", weekdayPlan = mapOf("MONDAY" to WeekdaySlot("leg")))
+        assertEquals(listOf(5, 6, 8, 9), build(listOf(before, split.copy(weeks = 1))).map { it.date.dayOfMonth })
+    }
+
+    @Test
+    fun `changes to routine days after the end are dropped, a workout added there stays`() {
+        val overrides = listOf(
+            DayOverride("2026-10-12", skipped = true),
+            DayOverride("2026-10-13", moveTo = "2026-10-14"),
+            DayOverride("2026-10-17", added = true)
+        )
+        assertEquals(listOf(d(17)), build(listOf(split.copy(weeks = 1)), overrides, from = 12).map { it.date })
+    }
+
+    @Test
     fun `nothing is planned before the routine starts`() {
         assertTrue(build(from = 1, to = 4).isEmpty())
     }
