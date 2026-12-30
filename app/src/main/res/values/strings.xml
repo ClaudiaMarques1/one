@@ -122,4 +122,7 @@
     <string name="sign_out_unsaved_text">You\'re offline, or the connection is slow. If you sign out now, those changes will be lost.</string>
     <string name="sign_out_anyway">Sign out anyway</string>
     <string name="sign_out_stay">Stay signed in</string>
+
+    <!-- A recipe idea's source link that no app can open (#156) -->
+    <string name="recipe_link_failed">Couldn\'t open the link.</string>
 </resources>

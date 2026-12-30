@@ -559,7 +559,6 @@ Cardio), Meals and Diary.
 
 | Area | Planned |
 | ---- | ------- |
-| Security | Safer recipe links and sign-in messages ([#156](https://github.com/ClaudiaMarques1/one/issues/156)) |
 | Workout | Reminders and Google Calendar for the training plan ([#101](https://github.com/ClaudiaMarques1/one/issues/101)), how long a routine lasts ([#95](https://github.com/ClaudiaMarques1/one/issues/95)), a Mobility tab ([#111](https://github.com/ClaudiaMarques1/one/issues/111)) |
 | Goals | Tick off today's habits ([#96](https://github.com/ClaudiaMarques1/one/issues/96)) |
 | App | More languages ([#97](https://github.com/ClaudiaMarques1/one/issues/97)), guest mode ([#98](https://github.com/ClaudiaMarques1/one/issues/98)), terms and conditions ([#103](https://github.com/ClaudiaMarques1/one/issues/103)) |
