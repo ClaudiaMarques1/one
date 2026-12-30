@@ -78,7 +78,7 @@ object RecipeIdeaText {
     }
 
     /**
-     * The recipe the editor opens with on "Save to my recipes": name and ingredients filled. TheMealDB has no
+     * The recipe the editor opens with on "Save to my recipes": name, ingredients and photo filled. TheMealDB has no
      * portions or nutrition: it starts at [DEFAULT_PORTIONS], and the editor estimates calories / macros ([IngredientNutrition]).
      */
     fun toRecipeDraft(idea: RecipeIdea): Recipe = Recipe(
@@ -88,6 +88,7 @@ object RecipeIdeaText {
         ingredients = idea.ingredients.map { ingredient ->
             val (qty, unit) = parseMeasure(ingredient.measure)
             RecipeIngredient(name = ingredient.name.trim(), qty = qty, unit = unit, aisle = guessAisle(ingredient.name))
-        }
+        },
+        imageUrl = idea.imageUrl
     )
 }

@@ -63,6 +63,7 @@ class RecipeIdeaTextTest {
         val idea = RecipeIdea(
             id = "52772",
             name = " Teriyaki Chicken Casserole ",
+            imageUrl = "https://www.themealdb.com/images/media/meals/a.jpg",
             ingredients = listOf(
                 IdeaIngredient("soy sauce", "3/4 cup"),
                 IdeaIngredient("Chicken Breasts", "2"),
@@ -76,6 +77,7 @@ class RecipeIdeaTextTest {
         assertEquals("Teriyaki Chicken Casserole", draft.name)
         assertEquals(RecipeIdeaText.DEFAULT_PORTIONS, draft.portions)
         assertEquals(Recipe().kcal, draft.kcal)
+        assertEquals(idea.imageUrl, draft.imageUrl)
         assertEquals(
             listOf(
                 RecipeIngredient("soy sauce", 0.75, "cup", "Cupboard"),

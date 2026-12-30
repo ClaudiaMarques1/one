@@ -3,6 +3,7 @@ package app.theone.android.frontend.meals
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -125,8 +126,10 @@ private fun RecipeRow(recipe: Recipe, onClick: () -> Unit) {
             .fillMaxWidth()
             .clickable(onClickLabel = "Open recipe", onClick = onClick)
             .padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        RecipeRowPhoto(recipe.imageUrl)
         Column(modifier = Modifier.weight(1f)) {
             Text(recipe.name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = WarmOnSurface)
             Text(

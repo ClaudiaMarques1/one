@@ -153,7 +153,7 @@ fun RecipeEditorDialog(
             fat = shownFat,
             ingredients = recipeIngredients,
             createdAt = recipe?.createdAt ?: System.currentTimeMillis()
-        )
+        )?.copy(imageUrl = recipe?.imageUrl.orEmpty())
     }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {

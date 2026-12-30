@@ -35,7 +35,8 @@ class TheMealDbRepository(private val baseUrl: String = BASE_URL) : RecipeSearch
                 ingredients = (1..MAX_INGREDIENTS).mapNotNull { n ->
                     meal.text("strIngredient$n").takeIf { it.isNotBlank() }?.let { IdeaIngredient(it, meal.text("strMeasure$n")) }
                 },
-                sourceUrl = meal.text("strSource")
+                sourceUrl = meal.text("strSource"),
+                imageUrl = meal.text("strMealThumb")
             )
         }
     }

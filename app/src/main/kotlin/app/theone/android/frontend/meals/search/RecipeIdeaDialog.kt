@@ -40,6 +40,7 @@ import app.theone.android.R
 import app.theone.android.backend.database.meals.dto.RecipeIdea
 import app.theone.android.backend.meals.search.RecipeIdeaText
 import app.theone.android.backend.meals.search.webSource
+import app.theone.android.frontend.meals.RecipeLargePhoto
 import app.theone.android.frontend.shared.theme.MealsColors
 import app.theone.android.frontend.shared.theme.WarmDivider
 import app.theone.android.frontend.shared.theme.WarmOnSurface
@@ -79,6 +80,7 @@ fun RecipeIdeaDialog(idea: RecipeIdea, onSave: () -> Unit, onDismiss: () -> Unit
                     .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                RecipeLargePhoto(idea.imageUrl, idea.name)
                 Text(idea.name, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = WarmOnSurface)
                 RecipeIdeaText.subtitle(idea).takeIf { it.isNotEmpty() }?.let {
                     Text(it, fontSize = 14.sp, color = WarmSecondaryText)
