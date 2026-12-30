@@ -327,9 +327,10 @@ Data is always stored in metric; units only change what is shown and typed.
 
 - **Training plan sheet** (Calendar -> Training this week -> Edit routine): repeat **by weekday** (a
   template and time per day) or as a **rotating split** (training days, an A-F order of templates, one
-  start time), plus a weekly target. Save plan stores a new routine version from today, so past days
-  keep the plan they had
-- **Training this week** card in Calendar: `N of T done · M more planned`, progress bars and the routine
+  start time), plus a weekly target and how long it runs: forever, or 1-52 weeks. Save plan stores a new routine
+  version from today, so past days keep the plan they had; editing a running plan keeps its end date
+- **Training this week** card in Calendar: `N of T done · M more planned`, progress bars and the routine;
+  "Plan ended" once the last week is over
 - **Day editor** (a day in Calendar, or a row in the sheet's Upcoming tab): change the workout or time
   for that day only, move it to a free day this week, skip it (a split's order carries on), reset, or
   plan a workout on a rest day. Changes are one-off overrides on the session's original date
@@ -566,7 +567,7 @@ Cardio), Meals and Diary.
 
 | Area | Planned |
 | ---- | ------- |
-| Workout | Reminders and Google Calendar for the training plan ([#101](https://github.com/ClaudiaMarques1/one/issues/101)), how long a routine lasts ([#95](https://github.com/ClaudiaMarques1/one/issues/95)), a Mobility tab ([#111](https://github.com/ClaudiaMarques1/one/issues/111)) |
+| Workout | Reminders and Google Calendar for the training plan ([#101](https://github.com/ClaudiaMarques1/one/issues/101)), a Mobility tab ([#111](https://github.com/ClaudiaMarques1/one/issues/111)) |
 | App | More languages ([#97](https://github.com/ClaudiaMarques1/one/issues/97)), guest mode ([#98](https://github.com/ClaudiaMarques1/one/issues/98)), terms and conditions ([#103](https://github.com/ClaudiaMarques1/one/issues/103)) |
 
 All open work is in the [issues](https://github.com/ClaudiaMarques1/one/issues).
