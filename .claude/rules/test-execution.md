@@ -19,13 +19,19 @@ and ticked by the user after testing on the emulator.
 
 Every `.kt` / `.kts` change also needs `./gradlew lint` (runs ktlint against the baseline).
 
-**E2E (#80), in this order:**
+**E2E (#80) - keep it short:**
 
-1. **Smoke, after every app change** (code, resources, manifest, Gradle), once the unit tests pass: `scripts/e2e.sh --smoke`.
-   One flow that signs up and saves something real in each section. Not for docs-only or test-only changes.
-2. **The changed sections, before the hand-over** (`/verify`): `scripts/e2e.sh --changed`. Runs the smoke test plus the flows of
-   the sections the branch touches; `--changed --plan` only prints them. By hand: `--section meals,diary`.
+1. **Smoke, once per ticket**, before the hand-over and after the unit tests pass: `scripts/e2e.sh --smoke`. It signs up, saves
+   a glass of water and a meal, and checks the water is still there. Not for docs-only or test-only changes.
+2. **Section flows, only when the user agrees**: `scripts/e2e.sh --section meals,diary`, or `--changed` for smoke plus the
+   sections the branch touches (`--changed --plan` only prints them). Suggest one when a change touches how that section saves.
 3. **Everything** (no arguments): only when the user asks.
+
+No one-off emulator checks for something a unit test, a screen test or a Manual step covers. A run leaves the app signed in as a
+test user; `--restore` signs back in with the device's Google account.
+
+**Why:** on 2026-12-30 E2E took too long: smoke took over 2 minutes and ran several times per ticket, on top of one-off checks.
+**How to apply:** a new check goes in a unit or screen test first; don't add steps to `smoke.yaml`.
 
 Sections: auth, dashboard (with Settings), calendar (with the planner), workout, meals, diary. Each is a tag in `e2e/flows/*.yaml`;
 `scripts/lib/e2e-sections.sh` maps folders to them - a new feature package needs a line there, a new flow a section tag.

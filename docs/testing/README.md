@@ -87,7 +87,8 @@ when someone starts it: setup and options are in the
 ## End-to-end flows
 
 Every flow signs up its own account and makes its own data, so any flow or section runs alone and in any order. There
-is no seed data. That independence costs a sign-up per flow, which is why a check on one screen belongs in a screen test.
+is no seed data. The smoke test signs up, saves a glass of water and a meal, and checks the water is still there; the
+other sections' saves are in their own flows. That independence costs a sign-up per flow, which is why a check on one screen belongs in a screen test.
 
 ## Security review and pen test
 
@@ -132,6 +133,6 @@ Each section has a screen test, and keeps one flow that saves for real what the 
 | Home | `DashboardScreenTest` | `smoke`: saves a glass of water |
 | Settings | `SettingsScreenTest` | `settings-happy`: a setting is stored on the device and reaches the other screens |
 | Sign-in | None | `auth-*`: needs the real sign-in |
-| Whole app | None | `smoke`: opens every section and saves in most of them |
+| Whole app | None | `smoke`: signs up, saves water and a meal, and checks the water is still there |
 
 Not tested yet, by any kind of screen or E2E test: cardio, recipes, the shopping list, and deleting things.

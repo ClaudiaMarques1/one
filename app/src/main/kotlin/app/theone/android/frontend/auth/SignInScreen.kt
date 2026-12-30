@@ -67,8 +67,9 @@ fun SignInScreen(viewModel: AuthViewModel) {
     }
 }
 
+/** The form without its ViewModel, so tests can show it. */
 @Composable
-private fun SignInScreenContent(
+internal fun SignInScreenContent(
     email: String,
     password: String,
     isSignUpMode: Boolean,

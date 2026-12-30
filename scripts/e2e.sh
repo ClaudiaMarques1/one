@@ -8,12 +8,13 @@
 # Needs: a booted device/emulator, the Firebase CLI (npm install -g firebase-tools) and the Maestro CLI
 # (zip from github.com/mobile-dev-inc/maestro/releases, found on PATH or ~/maestro/bin).
 #
-# Usage: scripts/e2e.sh --smoke                  the quick check after every change: one action per section
+# Usage: scripts/e2e.sh --smoke                  the quick check, once per ticket: sign up and two real saves
 #        scripts/e2e.sh --changed                smoke + the sections this branch changed (scripts/lib/e2e-sections.sh)
 #        scripts/e2e.sh --changed --plan         only print what --changed would run (no device needed)
 #        scripts/e2e.sh --section meals,diary    those sections: auth, dashboard, calendar, workout, meals, diary
 #        scripts/e2e.sh                          all flows, in e2e/flows/config.yaml order
 #        scripts/e2e.sh --include-tags unhappy   only flows with that tag (any `maestro test` option works)
+#        scripts/e2e.sh --restore --smoke        sign back in with the device's Google account afterwards
 #        E2E_DEVICE=emulator-5556 scripts/e2e.sh which device, when more than one is attached
 #        Each run writes build/e2e/report.html (pass/fail per flow).
 #        scripts/e2e.sh --studio                 install + start the emulators and keep them running
@@ -24,6 +25,13 @@ cd "$(dirname "$0")/.."
 . scripts/lib/e2e-sections.sh
 
 STUDIO=""
+RESTORE=""
+args=()
+for arg in "$@"; do
+  if [ "$arg" = "--restore" ]; then RESTORE=1; else args+=("$arg"); fi
+done
+set -- ${args[@]+"${args[@]}"}
+
 case "${1:-}" in
   --studio)
     STUDIO=1
@@ -94,6 +102,34 @@ stop_emulators() {
   fi
 }
 
+# Maestro waits for the screen to settle after every step, so animations are off while the flows run.
+ANIMATIONS="window_animation_scale transition_animation_scale animator_duration_scale"
+animation_values=()
+animations_off() {
+  local key
+  for key in $ANIMATIONS; do
+    animation_values+=("$("$adb" shell settings get global "$key" | tr -d '\r')")
+  done
+  for key in $ANIMATIONS; do "$adb" shell settings put global "$key" 0; done
+}
+animations_back() {
+  local key i=0
+  [ ${#animation_values[@]} -gt 0 ] || return 0
+  for key in $ANIMATIONS; do
+    if [ "${animation_values[$i]}" = "null" ]; then
+      "$adb" shell settings delete global "$key" >/dev/null || true
+    else
+      "$adb" shell settings put global "$key" "${animation_values[$i]}" || true
+    fi
+    i=$((i + 1))
+  done
+}
+clean_up() {
+  animations_back
+  stop_emulators
+}
+trap clean_up EXIT
+
 echo "Installing the debug build on $E2E_DEVICE..."
 ./gradlew installDebug -q
 
@@ -106,7 +142,6 @@ else
   firebase emulators:start --only auth,firestore --project "$PROJECT" >"$LOG" 2>&1 &
   EMU_PID=$!
   set +m
-  trap stop_emulators EXIT
   for _ in $(seq 1 60); do
     grep -q "All emulators ready" "$LOG" && break
     kill -0 "$EMU_PID" 2>/dev/null || { cat "$LOG" >&2; echo "The emulators failed to start." >&2; exit 1; }
@@ -122,6 +157,7 @@ if [ -n "$STUDIO" ]; then
   exit 0
 fi
 
+animations_off
 echo "Running the flows on $E2E_DEVICE..."
 # A pass/fail page per run (build/ is gitignored). Failure screenshots stay in ~/.maestro/tests/<run>/.
 REPORT=build/e2e/report.html
@@ -139,7 +175,11 @@ echo "Report: $REPORT"
 if [ -n "${CI:-}" ]; then exit "$status"; fi
 
 # The flows end signed in as an emulator-only @one.test user, which can't save anything once the app is back
-# on the real project. Sign back in with the device's Google account so manual testing works straight away.
+# on the real project. --restore signs back in with the device's Google account.
+if [ -z "$RESTORE" ]; then
+  echo "The app is signed in as a test user. Before testing by hand: sign out, then Continue with Google (or run with --restore)."
+  exit "$status"
+fi
 echo "Signing back in with the device's Google account (real Firebase)..."
 if ! maestro --device "$E2E_DEVICE" test e2e/restore-real-account.yaml >/dev/null 2>&1; then
   echo "Couldn't sign back in automatically - open the app and use Continue with Google." >&2
