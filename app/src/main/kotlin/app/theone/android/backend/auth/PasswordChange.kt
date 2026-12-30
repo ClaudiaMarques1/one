@@ -5,11 +5,12 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-/** Firebase's own minimum, the same as when creating an account. */
-const val MIN_PASSWORD_LENGTH = 6
+/** For new passwords (#181). Keep it the same as the password policy in the Firebase Console. Older, shorter ones still sign in. */
+const val MIN_PASSWORD_LENGTH = 8
 
 const val CURRENT_PASSWORD_MISSING = "Enter your current password."
 const val CURRENT_PASSWORD_WRONG = "Your current password is incorrect."
+const val PASSWORD_SHORT = "The password needs at least $MIN_PASSWORD_LENGTH characters."
 const val NEW_PASSWORD_SHORT = "The new password needs at least $MIN_PASSWORD_LENGTH characters."
 const val NEW_PASSWORD_SAME = "The new password is the same as the current one."
 const val NEW_PASSWORDS_DIFFER = "The new passwords don't match."
@@ -34,8 +35,8 @@ class PasswordChange(private val confirmCurrent: suspend (String) -> Unit, priva
         }
         _state.value = PasswordChangeState(saving = true)
         val error = runCatching { confirmCurrent(current) }.fold(
-            onSuccess = { runCatching { update(new) }.exceptionOrNull()?.let { it.message ?: SOMETHING_WRONG } },
-            onFailure = { if (isAccountError(it)) CURRENT_PASSWORD_WRONG else it.message ?: SOMETHING_WRONG }
+            onSuccess = { runCatching { update(new) }.exceptionOrNull()?.let(::otherErrorMessage) },
+            onFailure = { if (isAccountError(it)) CURRENT_PASSWORD_WRONG else otherErrorMessage(it) }
         )
         currentCoroutineContext().ensureActive()
         _state.value = PasswordChangeState(error = error, changed = error == null)
@@ -46,6 +47,9 @@ class PasswordChange(private val confirmCurrent: suspend (String) -> Unit, priva
         if (!_state.value.saving) _state.value = PasswordChangeState()
     }
 }
+
+/** Why an account can't be created with [password], or null when it can. */
+fun signUpPasswordProblem(password: String): String? = PASSWORD_SHORT.takeIf { password.length < MIN_PASSWORD_LENGTH }
 
 /** What is wrong with the typed passwords, or null when they can be sent. */
 fun passwordProblem(current: String, new: String, repeated: String): String? = when {

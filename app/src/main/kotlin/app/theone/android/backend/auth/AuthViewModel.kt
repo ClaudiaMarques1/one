@@ -94,9 +94,13 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     fun signUpWithEmail(email: String, password: String) {
         viewModelScope.launch {
             clearMessages()
+            signUpPasswordProblem(password)?.let {
+                _authError.value = it
+                return@launch
+            }
             runCatching {
                 FirebaseModule.auth.createUserWithEmailAndPassword(email, password).await()
-            }.onFailure { _authError.value = it.message }
+            }.onFailure { _authError.value = otherErrorMessage(it) }
         }
     }
 

@@ -1,6 +1,7 @@
 package app.theone.android.backend.auth
 
 import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import kotlinx.coroutines.CompletableDeferred
@@ -38,7 +39,7 @@ class PasswordChangeTest {
     fun `typing mistakes are caught before anything is sent`() = runTest {
         val mistakes = mapOf(
             Triple("", "new-pass", "new-pass") to CURRENT_PASSWORD_MISSING,
-            Triple("old-pass", "short", "short") to NEW_PASSWORD_SHORT,
+            Triple("old-pass", "7-chars", "7-chars") to NEW_PASSWORD_SHORT,
             Triple("old-pass", "old-pass", "old-pass") to NEW_PASSWORD_SAME,
             Triple("old-pass", "new-pass", "new-pasS") to NEW_PASSWORDS_DIFFER
         )
@@ -67,6 +68,29 @@ class PasswordChangeTest {
         val notSaved = PasswordChange(confirmCurrent = {}, update = { error("not saved") })
         notSaved.change("old-pass", "new-pass", "new-pass")
         assertEquals(PasswordChangeState(error = "not saved"), notSaved.state.value)
+    }
+
+    @Test
+    fun `a new account needs 8 characters`() {
+        assertEquals("The password needs at least 8 characters.", signUpPasswordProblem("7-chars"))
+        assertNull(signUpPasswordProblem("8--chars"))
+    }
+
+    @Test
+    fun `an older, shorter password can still be changed`() = runTest {
+        change.change("abc123", "new-pass", "new-pass")
+
+        assertEquals(PasswordChangeState(changed = true), change.state.value)
+    }
+
+    @Test
+    fun `too many tries says to wait`() = runTest {
+        val blocked = FirebaseTooManyRequestsException("Blocked due to unusual activity.")
+        val change = failing(blocked)
+        change.change("wrong", "new-pass", "new-pass")
+
+        assertEquals(TOO_MANY_TRIES, change.state.value.error)
+        assertEquals(TOO_MANY_RESETS, requestPasswordReset("user@one.test") { throw blocked })
     }
 
     @Test

@@ -1,4 +1,4 @@
-# Password length: 5 characters is rejected, 6 is the shortest accepted (Firebase Auth's minimum).
+# Password length: 7 characters is rejected, 8 is the shortest accepted (#181).
 appId: app.theone.android
 name: auth-boundary
 tags:
@@ -11,11 +11,11 @@ tags:
 - evalScript: ${output.email = 'e2e-' + Date.now() + '@one.test'}
 - inputText: ${output.email}
 - tapOn: "Password"
-- inputText: "abc12"
+- inputText: "abc1234"
 - hideKeyboard
 - tapOn: "Create account"
 - extendedWaitUntil:
-    visible: ".*at least 6 characters.*"
+    visible: ".*at least 8 characters.*"
     timeout: 10000
 - assertNotVisible: "Good (morning|afternoon|evening).*"
 
@@ -24,7 +24,7 @@ tags:
 - tapOn: "Email"
 - inputText: ${output.email}
 - tapOn: "Password"
-- inputText: "abc123"
+- inputText: "abc12345"
 - hideKeyboard
 - tapOn: "Create account"
 - extendedWaitUntil:
