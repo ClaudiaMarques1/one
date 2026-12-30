@@ -125,4 +125,8 @@
 
     <!-- A recipe idea's source link that no app can open (#156) -->
     <string name="recipe_link_failed">Couldn\'t open the link.</string>
+
+    <!-- Recipe photos (#125) -->
+    <string name="recipe_photo">Photo of %1$s</string>
+    <string name="recipe_photo_credit">Photo from TheMealDB</string>
 </resources>

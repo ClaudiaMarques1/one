@@ -32,6 +32,7 @@ import app.theone.android.backend.database.meals.dto.RecipeIdea
 import app.theone.android.backend.meals.search.RecipeIdeaText
 import app.theone.android.backend.meals.search.RecipeSearchState
 import app.theone.android.frontend.meals.MealsSearchField
+import app.theone.android.frontend.meals.RecipeRowPhoto
 import app.theone.android.frontend.shared.theme.CardSurface
 import app.theone.android.frontend.shared.theme.MealsColors
 import app.theone.android.frontend.shared.theme.WarmCardBorder
@@ -120,8 +121,9 @@ private fun IdeaRow(idea: RecipeIdea, onClick: () -> Unit) {
             .clickable(onClickLabel = "Open recipe", onClick = onClick)
             .padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        RecipeRowPhoto(idea.imageUrl)
         Column(modifier = Modifier.weight(1f)) {
             Text(idea.name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = WarmOnSurface)
             Text(

@@ -29,6 +29,8 @@ data class Recipe(
     val carbsG: Int = 0,
     val fatG: Int = 0,
     val ingredients: List<RecipeIngredient> = emptyList(),
+    /** The photo it was found with (#125); blank = none. */
+    val imageUrl: String = "",
     val createdAt: Long = System.currentTimeMillis()
 )
 

@@ -14,5 +14,6 @@ data class RecipeIdea(
     val area: String = "",
     val instructions: String = "",
     val ingredients: List<IdeaIngredient> = emptyList(),
-    val sourceUrl: String = ""
+    val sourceUrl: String = "",
+    val imageUrl: String = ""
 )
