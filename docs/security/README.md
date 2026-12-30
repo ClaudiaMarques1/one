@@ -19,8 +19,7 @@ What we check, what we found, and what is still open.
 
 | Finding | Severity | Ticket |
 | ------- | :------: | ------ |
-| Recipe links are opened without checking them | 🔵 Low | [#156](https://github.com/ClaudiaMarques1/one/issues/156) |
-| Sign-in messages reveal whether an account exists | 🔵 Low | [#156](https://github.com/ClaudiaMarques1/one/issues/156) |
+| Signing up with a used email says it is in use | 🔵 Low | Kept: without it people wouldn't know why sign-up fails |
 | The Firebase client config is in the public git history | 🔵 Low | Check the API key's restrictions by hand |
 | Firebase writes the email to the device log at sign-up | 🔵 Low | None: suggested to accept |
 
@@ -31,6 +30,8 @@ What we check, what we found, and what is still open.
 | A signed-out user's data stays on the phone | 🟡 Medium | [#155](https://github.com/ClaudiaMarques1/one/issues/155) |
 | Habit reminders stay scheduled after sign-out | 🔵 Low | [#155](https://github.com/ClaudiaMarques1/one/issues/155) |
 | Google sign-out doesn't clear the saved account | 🔵 Low | [#155](https://github.com/ClaudiaMarques1/one/issues/155) |
+| Recipe links are opened without checking them | 🔵 Low | [#156](https://github.com/ClaudiaMarques1/one/issues/156) |
+| Sign-in messages reveal whether an account exists | 🔵 Low | [#156](https://github.com/ClaudiaMarques1/one/issues/156) |
 
 ## How a check runs
 

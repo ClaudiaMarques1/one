@@ -73,7 +73,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
             _authError.value = null
             runCatching {
                 FirebaseModule.auth.signInWithEmailAndPassword(email, password).await()
-            }.onFailure { _authError.value = it.message }
+            }.onFailure { _authError.value = signInErrorMessage(it) }
         }
     }
 

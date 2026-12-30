@@ -1,5 +1,5 @@
-# Auth that must fail: each case shows an error and stays on the sign-in screen. Error texts are the Firebase
-# Auth emulator's (the app shows the exception message as-is, AuthViewModel).
+# Auth that must fail: each case shows an error and stays on the sign-in screen. A wrong password and
+# an unknown email show the same text (#156); the other texts are the Firebase Auth emulator's, shown as they are.
 appId: app.theone.android
 name: auth-unhappy
 tags:
@@ -17,7 +17,20 @@ tags:
 - hideKeyboard
 - tapOn: "Sign in"
 - extendedWaitUntil:
-    visible: "The password is invalid.*"
+    visible: "Email or password is incorrect."
+    timeout: 10000
+- assertNotVisible: "Good (morning|afternoon|evening).*"
+
+# An email without an account: the same text
+- runFlow: ../subflows/fresh-launch.yaml
+- tapOn: "Email"
+- inputText: "nobody-${output.email}"
+- tapOn: "Password"
+- inputText: "wrong-pass-1"
+- hideKeyboard
+- tapOn: "Sign in"
+- extendedWaitUntil:
+    visible: "Email or password is incorrect."
     timeout: 10000
 - assertNotVisible: "Good (morning|afternoon|evening).*"
 

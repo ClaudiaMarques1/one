@@ -23,16 +23,23 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import app.theone.android.R
 import app.theone.android.backend.database.meals.dto.RecipeIdea
 import app.theone.android.backend.meals.search.RecipeIdeaText
+import app.theone.android.backend.meals.search.webSource
 import app.theone.android.frontend.shared.theme.MealsColors
 import app.theone.android.frontend.shared.theme.WarmDivider
 import app.theone.android.frontend.shared.theme.WarmOnSurface
@@ -45,6 +52,7 @@ import app.theone.android.frontend.shared.theme.WarmSurface
  */
 @Composable
 fun RecipeIdeaDialog(idea: RecipeIdea, onSave: () -> Unit, onDismiss: () -> Unit) {
+    // Read here: inside the Dialog it would be the dialog window's own, which tests can't replace.
     val uriHandler = LocalUriHandler.current
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(modifier = Modifier.fillMaxSize().background(WarmSurface)) {
@@ -95,11 +103,7 @@ fun RecipeIdeaDialog(idea: RecipeIdea, onSave: () -> Unit, onDismiss: () -> Unit
                         Text(paragraph.trim(), fontSize = 15.sp, lineHeight = 22.sp, color = WarmOnSurface)
                     }
                 }
-                if (idea.sourceUrl.isNotBlank()) {
-                    TextButton(onClick = { uriHandler.openUri(idea.sourceUrl) }, contentPadding = PaddingValues(0.dp)) {
-                        Text("View original recipe", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MealsColors.Accent)
-                    }
-                }
+                idea.webSource?.let { url -> SourceLink(open = { uriHandler.openUri(url) }) }
                 Text(
                     "Calories and macros are estimated from the ingredients when you save.",
                     fontSize = 13.sp,
@@ -119,6 +123,19 @@ fun RecipeIdeaDialog(idea: RecipeIdea, onSave: () -> Unit, onDismiss: () -> Unit
             }
         }
     }
+}
+
+/** The source link. [open] throws when no app can open it; that shows a message instead of crashing (#156). */
+@Composable
+private fun SourceLink(open: () -> Unit) {
+    var failed by remember { mutableStateOf(false) }
+    TextButton(
+        onClick = { failed = runCatching(open).isFailure },
+        contentPadding = PaddingValues(0.dp)
+    ) {
+        Text("View original recipe", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MealsColors.Accent)
+    }
+    if (failed) Text(stringResource(R.string.recipe_link_failed), fontSize = 13.sp, color = WarmSecondaryText)
 }
 
 @Composable
