@@ -122,7 +122,7 @@ fun DiaryScreen(
     val goalError by goalViewModel.goalError.collectAsState()
     val cycleError by cycleViewModel.cycleError.collectAsState()
 
-    // A new day starts with empty ticks, also when the app stayed open overnight (#137).
+    // A new day starts with nothing done, also when the app stayed open overnight (#137).
     LifecycleResumeEffect(goalViewModel) {
         goalViewModel.refreshDay()
         onPauseOrDispose { }

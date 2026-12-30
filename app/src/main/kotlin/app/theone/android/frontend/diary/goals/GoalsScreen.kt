@@ -154,7 +154,7 @@ private fun GoalCard(today: GoalToday, onSetDone: (CheckItem, Boolean) -> Unit, 
                     )
                 }
             }
-            GoalTicks(today.items, DateFormat.is24HourFormat(LocalContext.current), onSetDone)
+            GoalItems(today.items, DateFormat.is24HourFormat(LocalContext.current), onSetDone)
         }
     }
 }

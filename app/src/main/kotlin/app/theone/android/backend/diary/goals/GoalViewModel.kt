@@ -38,10 +38,10 @@ class GoalViewModel(
         .catch { e -> _goalError.value = e.message }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    // The day whose ticks are shown and changed; the screens call refreshDay() when they come back into view.
+    // The day whose done habits are shown and changed; the screens call refreshDay() when they come back into view.
     private val day = MutableStateFlow(today())
 
-    /** The goals with their tick boxes for today (#137). Goals show at once, also while the ticks are still loading. */
+    /** The goals with what is done today (#137). Goals show at once, also while that is still loading. */
     @OptIn(ExperimentalCoroutinesApi::class)
     val todayGoals: StateFlow<List<GoalToday>> = combine(
         goals,
@@ -57,12 +57,12 @@ class GoalViewModel(
     ) { goals, (date, checks) -> goals.map { goalToday(it, checks, date) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    /** Starts a new day's ticks when the app was left open overnight. */
+    /** Starts a new day with nothing done when the app was left open overnight. */
     fun refreshDay() {
         day.value = today()
     }
 
-    /** Ticks or unticks [item]: a habit for the day on screen, a task for good. */
+    /** Marks [item] done or not: a habit for the day on screen, a task for good. */
     fun setDone(item: CheckItem, done: Boolean) {
         val date = day.value.toString()
         viewModelScope.launch {

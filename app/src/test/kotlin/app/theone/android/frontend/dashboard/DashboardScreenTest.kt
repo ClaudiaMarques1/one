@@ -106,14 +106,19 @@ class DashboardScreenTest {
     }
 
     @Test
-    fun `a habit is ticked on the Goals card`() {
-        openHome(goals = listOf(Goal(id = "g", name = "Feel better", habits = listOf(Habit(id = "h", name = "Stretch")))))
+    fun `habits are crossed off on the Goals card until all are done`() {
+        val habits = listOf(Habit(id = "h", name = "Stretch"), Habit(id = "r", name = "Read"))
+        openHome(goals = listOf(Goal(id = "g", name = "Feel better", habits = habits)))
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Stretch"))
-        compose.onNodeWithText("0 of 1 today").assertIsDisplayed()
+        compose.onNodeWithText("0 of 2 today").assertIsDisplayed()
 
         compose.onNodeWithText("Stretch").performClick()
         compose.onNodeWithText("Stretch").assertIsOn()
-        compose.onNodeWithText("1 of 1 today").assertIsDisplayed()
+        compose.onNodeWithText("1 of 2 today").assertIsDisplayed()
+
+        compose.onNodeWithText("Read").performClick()
+        compose.onNodeWithText("Your tasks are completed for today").assertIsDisplayed()
+        compose.onNodeWithText("Stretch").assertDoesNotExist()
     }
 
     @Test

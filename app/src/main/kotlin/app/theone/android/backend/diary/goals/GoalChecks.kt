@@ -5,15 +5,15 @@ import app.theone.android.backend.database.diary.dto.Habit
 import app.theone.android.backend.database.diary.dto.HabitReminder
 import app.theone.android.backend.database.diary.dto.sortedByTime
 
-// What can be ticked in a goal on a day (#137): every time of a habit, a habit without times once, and a task once ever.
+// What can be marked done in a goal on a day (#137): every time of a habit, a habit without times once, and a task once ever.
 
 data class CheckItem(
     val goalId: String,
     val habitId: String,
-    /** What a day's ticks are stored under: the habit's id, plus the time's id when it has times. */
+    /** What a day's done items are stored under: the habit's id, plus the time's id when it has times. */
     val key: String,
     val name: String,
-    /** The habit's time this tick is for; null for a habit without times and for a task. */
+    /** The habit's time this one is for; null for a habit without times and for a task. */
     val time: HabitReminder? = null,
     val task: Boolean = false,
     val done: Boolean = false,
@@ -26,7 +26,7 @@ data class GoalToday(val goal: Goal, val items: List<CheckItem>) {
     val done: Int get() = items.count { it.today && it.done }
 }
 
-/** [goal] with its tick boxes for [day] ("yyyy-MM-dd"), where [checks] are the keys ticked that day. */
+/** [goal] with its habits and tasks for [day] ("yyyy-MM-dd"), where [checks] are the keys done that day. */
 fun goalToday(goal: Goal, checks: Set<String>, day: String): GoalToday =
     GoalToday(goal, goal.habits.filter { it.name.isNotBlank() }.flatMap { checkItems(goal.id, it, checks, day) })
 

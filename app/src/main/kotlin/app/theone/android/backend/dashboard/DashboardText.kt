@@ -31,7 +31,7 @@ enum class WeekCellLook { DONE, TODAY_PLANNED, PLANNED, REST }
 
 data class WeekCell(val letter: String, val isToday: Boolean, val look: WeekCellLook)
 
-/** The Goals card: up to [MAX_HABITS] tick boxes, and how many of all of today's are [done]. */
+/** The Goals card: up to [MAX_HABITS] habits and tasks (none once all are done), and how many of all of today's are [done]. */
 data class GoalRows(val items: List<CheckItem> = emptyList(), val done: Int = 0, val total: Int = 0)
 
 const val MAX_HABITS = 3
@@ -158,8 +158,9 @@ object DashboardText {
     }
 
     /**
-     * Today's tick boxes across goals: by time, then habits without a time, then tasks. Shows [MAX_HABITS] at once and moves
-     * on when all of them are ticked, so a ticked row stays in place and can be unticked.
+     * Today's habits and tasks across goals: by time, then habits without a time, then tasks. Shows [MAX_HABITS] at once and moves
+     * on when all of them are done, so a done row stays in place and can be undone.
+     * No rows are left once everything is done: the card then says so.
      */
     fun goalRows(goals: List<GoalToday>): GoalRows {
         val items = goals.sortedBy { it.goal.createdAt }
@@ -167,7 +168,7 @@ object DashboardText {
             .filter { it.today }
             .sortedWith(compareBy({ it.task }, { it.time?.minuteOfDay ?: Int.MAX_VALUE }))
         val pages = items.chunked(MAX_HABITS)
-        val page = pages.firstOrNull { rows -> rows.any { !it.done } } ?: pages.lastOrNull().orEmpty()
+        val page = pages.firstOrNull { rows -> rows.any { !it.done } } ?: emptyList()
         return GoalRows(page, done = items.count { it.done }, total = items.size)
     }
 

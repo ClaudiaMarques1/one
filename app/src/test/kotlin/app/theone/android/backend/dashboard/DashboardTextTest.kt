@@ -196,4 +196,10 @@ class DashboardTextTest {
         val three = DashboardText.goalRows(goalsToday("early:t", "any", "late:t"))
         assertEquals(listOf("Buy shoes"), three.items.map { it.name })
     }
+
+    @Test
+    fun `no goal rows are left once everything is done`() {
+        val onlyHabits = goalsToday("late:t").take(1)
+        assertEquals(GoalRows(emptyList(), done = 1, total = 1), DashboardText.goalRows(onlyHabits))
+    }
 }
