@@ -1,5 +1,7 @@
 package app.theone.android.frontend.meals
 
+import androidx.compose.ui.test.assertHasNoClickAction
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -36,6 +38,13 @@ class RecipePhotoScreenTest {
         compose.onNodeWithText("Save").performClick()
 
         compose.runOnIdle { assertEquals("Tomato soup" to soup.imageUrl, saved?.name to saved?.imageUrl) }
+    }
+
+    @Test
+    fun `the photo credit can't be tapped`() {
+        compose.setContent { OneTheme(darkTheme = false) { NeutralTheme { PhotoCredit() } } }
+
+        compose.onNodeWithText("Photo from TheMealDB").assertIsDisplayed().assertHasNoClickAction()
     }
 
     @Test

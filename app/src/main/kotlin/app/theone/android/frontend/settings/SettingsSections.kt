@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -118,10 +119,13 @@ private fun SectionRow(section: SettingsSection, summary: String, onClick: () ->
     }
 }
 
-/** Settings › About (#104, handover 1e): Terms, Privacy and the app version, in one card. */
+private const val MEAL_DB_SITE = "https://www.themealdb.com/"
+
+/** Settings › About (#104, handover 1e): Terms, Privacy, where the recipes come from (#174) and the app version, in one card. */
 @Composable
 internal fun AboutCard(onOpenTerms: () -> Unit, onOpenPrivacy: () -> Unit) {
     val shape = RoundedCornerShape(20.dp)
+    val uriHandler = LocalUriHandler.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -132,6 +136,11 @@ internal fun AboutCard(onOpenTerms: () -> Unit, onOpenPrivacy: () -> Unit) {
         AboutRow(Icons.Outlined.Description, stringResource(R.string.about_terms), onClick = onOpenTerms)
         HorizontalDivider(color = WarmDivider)
         AboutRow(Icons.Outlined.Shield, stringResource(R.string.about_privacy), onClick = onOpenPrivacy)
+        HorizontalDivider(color = WarmDivider)
+        // TheMealDB's terms ask for a link back to their site.
+        AboutRow(Icons.Outlined.Restaurant, stringResource(R.string.about_recipes_source)) {
+            runCatching { uriHandler.openUri(MEAL_DB_SITE) }
+        }
         HorizontalDivider(color = WarmDivider)
         AboutRow(Icons.Outlined.Info, stringResource(R.string.about_version), trailing = appVersionLabel)
     }
