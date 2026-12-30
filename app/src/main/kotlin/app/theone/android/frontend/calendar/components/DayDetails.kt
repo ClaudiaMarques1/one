@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -34,11 +37,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.theone.android.R
 import app.theone.android.backend.calendar.DayActivity
 import app.theone.android.frontend.calendar.CalendarDateLabels
 import app.theone.android.frontend.calendar.mealsCardTitle
@@ -97,7 +102,12 @@ private fun DayCards(
     }
     activity.diary?.let { diary -> DiaryCard(diary) }
     if (!activity.hasAnything && (showFutureEmpty || dateKey <= todayKey)) {
-        EmptyDayState(isFuture = dateKey > todayKey, onLogWorkout = onLogWorkout, onAddDiaryEntry = onAddDiaryEntry)
+        EmptyDayState(
+            isFuture = dateKey > todayKey,
+            onLogWorkout = onLogWorkout,
+            onLogMeal = { onOpenMeals(dateKey) },
+            onAddDiaryEntry = onAddDiaryEntry
+        )
     }
 }
 
@@ -176,8 +186,9 @@ internal fun DaySheet(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun EmptyDayState(isFuture: Boolean, onLogWorkout: () -> Unit, onAddDiaryEntry: () -> Unit) {
+private fun EmptyDayState(isFuture: Boolean, onLogWorkout: () -> Unit, onLogMeal: () -> Unit, onAddDiaryEntry: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -191,8 +202,13 @@ private fun EmptyDayState(isFuture: Boolean, onLogWorkout: () -> Unit, onAddDiar
             style = TextStyle(fontSize = 14.sp, color = C.SecondaryText),
             textAlign = TextAlign.Center
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Wraps: three buttons don't fit next to each other on most phones.
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             EmptyStateButton(icon = Icons.Filled.FitnessCenter, label = "Log workout", onClick = onLogWorkout)
+            EmptyStateButton(icon = Icons.Filled.Restaurant, label = stringResource(R.string.calendar_log_meal), onClick = onLogMeal)
             EmptyStateButton(icon = Icons.Filled.EditNote, label = "Diary entry", onClick = onAddDiaryEntry)
         }
     }

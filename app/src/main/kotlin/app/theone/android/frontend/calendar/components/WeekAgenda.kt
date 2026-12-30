@@ -35,8 +35,8 @@ import androidx.compose.ui.unit.sp
 import app.theone.android.backend.calendar.DayActivity
 import app.theone.android.backend.workout.cardio.summary
 import app.theone.android.frontend.calendar.CalendarDateLabels
-import app.theone.android.frontend.calendar.kcalLabel
-import app.theone.android.frontend.calendar.mealCountLabel
+import app.theone.android.frontend.calendar.mealsCardTitle
+import app.theone.android.frontend.calendar.mealsKcalLabel
 import app.theone.android.frontend.calendar.weekSummaryLabel
 import app.theone.android.frontend.shared.theme.CalendarColors
 import app.theone.android.frontend.shared.theme.DiaryInk
@@ -198,7 +198,7 @@ private fun AgendaRow(
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val sessions = activity?.sessions.orEmpty()
             val diary = activity?.diary
-            val meals = activity?.meals.orEmpty()
+            val isPast = !isToday && !isFuture
             val hasItems = activity?.hasAnything == true
 
             sessions.forEach { session ->
@@ -228,13 +228,13 @@ private fun AgendaRow(
                     subtitle = "Energy ${diary.energyLevel}/10 · Sleep ${diary.sleepHours} h"
                 )
             }
-            if (meals.isNotEmpty()) {
+            if (activity != null && activity.meals.isNotEmpty()) {
                 AgendaItem(
                     background = C.MealTint,
                     icon = Icons.Filled.Restaurant,
                     iconTint = C.MealInk,
-                    title = mealCountLabel(meals.size),
-                    subtitle = kcalLabel(meals.sumOf { it.kcal }, energy = LocalUnits.current.energy)
+                    title = mealsCardTitle(activity.meals.size, activity.mealsEaten, isPast),
+                    subtitle = mealsKcalLabel(activity.mealsKcal, activity.mealsKcalEaten, isPast, LocalUnits.current.energy)
                 )
             }
             if (!hasItems) {

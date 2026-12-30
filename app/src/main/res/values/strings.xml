@@ -146,6 +146,9 @@
     <string name="home_goals_done">Your tasks are completed for today</string>
     <string name="home_goals_empty">Nothing to cross off today</string>
 
+    <!-- Calendar: a day with nothing on it (#100) -->
+    <string name="calendar_log_meal">Log meal</string>
+
     <!-- Training planner: cardio (#114) -->
     <string name="planner_cardio">Cardio</string>
     <string name="planner_no_templates">No workout templates yet. Create one in Workout to plan strength days too.</string>
