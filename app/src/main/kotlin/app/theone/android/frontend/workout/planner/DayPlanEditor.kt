@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -47,9 +48,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.theone.android.backend.database.workout.dto.WorkoutTemplate
+import app.theone.android.R
 import app.theone.android.backend.workout.planner.DayEditorUi
 import app.theone.android.backend.workout.planner.EditorKind
+import app.theone.android.backend.workout.planner.PlanOption
 import app.theone.android.backend.workout.planner.TrainingPlanViewModel
 import app.theone.android.frontend.shared.dashedBorder
 import app.theone.android.frontend.shared.theme.CalendarColors
@@ -66,7 +68,7 @@ private val C = CalendarColors
 @Composable
 fun TrainingPlanDayCard(
     editor: DayEditorUi,
-    templates: List<WorkoutTemplate>,
+    options: List<PlanOption>,
     viewModel: TrainingPlanViewModel,
     onDateChange: (LocalDate) -> Unit
 ) {
@@ -90,7 +92,7 @@ fun TrainingPlanDayCard(
                 Text(editor.status, style = TextStyle(fontSize = 13.sp, color = C.SecondaryText))
             }
         }
-        DayPlanEditor(editor = editor, templates = templates, viewModel = viewModel, onDateChange = onDateChange)
+        DayPlanEditor(editor = editor, options = options, viewModel = viewModel, onDateChange = onDateChange)
     }
 }
 
@@ -111,11 +113,10 @@ fun MissedCard(line: String) {
 }
 
 /** The day editor body - shared by the 5a day sheet card and an open 4a Upcoming row. Changes save at once. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DayPlanEditor(
     editor: DayEditorUi,
-    templates: List<WorkoutTemplate>,
+    options: List<PlanOption>,
     viewModel: TrainingPlanViewModel,
     onDateChange: (LocalDate) -> Unit
 ) {
@@ -123,7 +124,7 @@ fun DayPlanEditor(
     when {
         editor.kind == EditorKind.REST -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Rest day in your routine", style = TextStyle(fontSize = 14.sp, color = C.SecondaryText))
-            PillButton(Icons.Outlined.Add, "Plan a workout", enabled = templates.isNotEmpty()) { viewModel.planWorkout(editor.date) }
+            PillButton(Icons.Outlined.Add, "Plan a workout", enabled = options.isNotEmpty()) { viewModel.planWorkout(editor.date) }
         }
 
         editor.kind == EditorKind.SKIPPED && session != null -> Row(
@@ -143,14 +144,13 @@ fun DayPlanEditor(
         }
 
         editor.kind == EditorKind.PLANNED && session != null -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Section("Workout") {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    templates.forEach { template ->
-                        WorkoutChip(
-                            template.name,
-                            selected = template.id == session.templateId
-                        ) { viewModel.setDayTemplate(session, template.id) }
-                    }
+            val (cardio, templates) = options.partition { it.activity != null }
+            if (templates.isNotEmpty()) {
+                Section("Workout") { OptionChips(templates, session.templateId) { viewModel.setDayTemplate(session, it) } }
+            }
+            if (cardio.isNotEmpty()) {
+                Section(stringResource(R.string.planner_cardio)) {
+                    OptionChips(cardio, session.templateId) { viewModel.setDayTemplate(session, it) }
                 }
             }
             Section("Time") {
@@ -236,6 +236,14 @@ private fun Section(label: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(label, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, color = C.SecondaryText))
         content()
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OptionChips(options: List<PlanOption>, selectedId: String, onSelect: (String) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.forEach { option -> WorkoutChip(option.name, selected = option.id == selectedId) { onSelect(option.id) } }
     }
 }
 

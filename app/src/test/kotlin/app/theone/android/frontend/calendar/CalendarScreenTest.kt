@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -153,11 +154,33 @@ class CalendarScreenTest {
     }
 
     @Test
-    fun `without templates the planner says to create one first`() {
+    fun `without templates the planner says how to add strength days, and offers cardio`() {
         openCalendar(templates = emptyList())
         openSplit()
 
-        assertShown("Create a workout template in Workout first", substring = true)
+        assertShown("No workout templates yet", substring = true)
+        assertShown("Running")
+    }
+
+    @Test
+    fun `cardio can be picked for a weekday`() {
+        val plan = openCalendar()
+        compose.onNodeWithText("Training this week").performClick()
+        compose.onAllNodesWithText("Rest")[0].performScrollTo().performClick()
+        compose.onNodeWithText("Cycling").performScrollTo().performClick()
+        compose.onNodeWithText("Save plan").performClick()
+
+        assertEquals("cardio:CYCLING", plan.storedRoutines.single().weekdayPlan.values.single().templateId)
+    }
+
+    @Test
+    fun `a planned day can be changed to cardio`() {
+        val plan = openCalendar(routines = listOf(tuesdays))
+        compose.onNodeWithText("13").performClick()
+
+        tapText("Rowing")
+        assertShown("Changed for this day only")
+        assertEquals("cardio:ROWING", plan.storedOverrides.single().templateId)
     }
 
     @Test

@@ -1,5 +1,6 @@
 package app.theone.android.backend.workout.planner
 
+import app.theone.android.backend.database.workout.dto.CardioActivity
 import app.theone.android.backend.database.workout.dto.WorkoutTemplate
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -19,7 +20,9 @@ data class PlanSnapshot(
     val plannedToday: Boolean = false,
     /** First not-skipped session from today on that isn't logged yet; null with nothing ahead. */
     val next: PlannedSession? = null,
-    val nextTemplate: WorkoutTemplate? = null
+    val nextTemplate: WorkoutTemplate? = null,
+    /** Set instead of [nextTemplate] when [next] is cardio (#114). */
+    val nextActivity: CardioActivity? = null
 )
 
 object PlanSnapshots {
@@ -47,7 +50,8 @@ object PlanSnapshots {
             week = TrainingPlanText.week(sessions, loggedDates, today, firstDayOfWeek, target),
             plannedToday = sessions.any { it.date == today && !it.skipped },
             next = next,
-            nextTemplate = next?.let { session -> templates.firstOrNull { it.id == session.templateId } }
+            nextTemplate = next?.let { session -> templates.firstOrNull { it.id == session.templateId } },
+            nextActivity = next?.let { PlanOptions.activityOf(it.templateId) }
         )
     }
 }

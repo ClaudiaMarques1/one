@@ -39,7 +39,7 @@ private val C = CalendarColors
 @Composable
 internal fun UpcomingList(sheet: PlanSheetUi, viewModel: TrainingPlanViewModel) {
     val editor by viewModel.dayEditor.collectAsState()
-    val templates by viewModel.templates.collectAsState()
+    val options by viewModel.options.collectAsState()
     Text(
         "Next two weeks. Changes apply to that day only.",
         style = TextStyle(fontSize = 13.sp, color = C.SecondaryText),
@@ -90,7 +90,7 @@ internal fun UpcomingList(sheet: PlanSheetUi, viewModel: TrainingPlanViewModel) 
                 val shown = editor
                 if (open && shown != null) {
                     Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 16.dp)) {
-                        DayPlanEditor(editor = shown, templates = templates, viewModel = viewModel, onDateChange = {})
+                        DayPlanEditor(editor = shown, options = options, viewModel = viewModel, onDateChange = {})
                     }
                 }
             }

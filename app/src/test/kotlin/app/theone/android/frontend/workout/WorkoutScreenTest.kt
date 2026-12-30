@@ -45,7 +45,7 @@ class WorkoutScreenTest {
         exercises = listOf(TemplateExercise(name = "barbell bench press", restSeconds = 0))
     )
 
-    private fun openWorkout(vararg templates: WorkoutTemplate): FakeWorkoutTemplateRepository {
+    private fun openWorkout(vararg templates: WorkoutTemplate, startId: String? = null): FakeWorkoutTemplateRepository {
         val templateRepository = FakeWorkoutTemplateRepository(templates.toList())
         val settings = FakeSettingsRepository()
         val templateViewModel = WorkoutTemplateViewModel(templateRepository)
@@ -56,6 +56,7 @@ class WorkoutScreenTest {
             OneTheme(darkTheme = false) {
                 SectionTheme(SectionAccent.Workout) {
                     WorkoutScreen(
+                        startTemplateId = startId,
                         templateViewModel = templateViewModel,
                         strengthViewModel = strengthViewModel,
                         settingsViewModel = settingsViewModel,
@@ -94,6 +95,12 @@ class WorkoutScreenTest {
         val saved = sessions.stored.single()
         assertEquals("Push day", saved.templateName)
         assertEquals(1, saved.exercises.single().sets.size)
+    }
+
+    @Test
+    fun `starting planned cardio opens the Cardio tab on that activity`() {
+        openWorkout(startId = "cardio:ROWING")
+        compose.onNodeWithText("ROWING · 7").assertIsDisplayed()
     }
 
     @Test

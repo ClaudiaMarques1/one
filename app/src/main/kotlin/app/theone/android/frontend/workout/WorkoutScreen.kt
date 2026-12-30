@@ -27,6 +27,7 @@ import app.theone.android.backend.database.workout.dto.WorkoutTemplate
 import app.theone.android.backend.settings.SettingsViewModel
 import app.theone.android.backend.workout.cardio.CardioViewModel
 import app.theone.android.backend.workout.lastDoneByTemplate
+import app.theone.android.backend.workout.planner.PlanOptions
 import app.theone.android.backend.workout.sessions.StrengthViewModel
 import app.theone.android.backend.workout.templates.WorkoutTemplateViewModel
 import app.theone.android.frontend.exercise.ExercisePickerDialog
@@ -63,7 +64,8 @@ fun strengthViewModel(owner: ViewModelStoreOwner = checkNotNull(LocalViewModelSt
 @Composable
 fun WorkoutScreen(
     onOpenSession: (StrengthSession) -> Unit = {},
-    // Home's Start (#82): the planned template to start straight away, then cleared with onStartHandled.
+    // Home's Start (#82): the planned template to start straight away, or the cardio activity to open (#114),
+    // then cleared with onStartHandled.
     startTemplateId: String? = null,
     onStartHandled: () -> Unit = {},
     templateViewModel: WorkoutTemplateViewModel = viewModel(),
@@ -120,6 +122,14 @@ fun WorkoutScreen(
     // Waits for the templates to load; a workout already running is kept, never replaced.
     LaunchedEffect(startTemplateId, templates) {
         val id = startTemplateId ?: return@LaunchedEffect
+        PlanOptions.activityOf(id)?.let { activity ->
+            if (!workoutActive) {
+                cardioViewModel.selectActivity(activity)
+                selectedTab = WorkoutTab.CARDIO
+            }
+            onStartHandled()
+            return@LaunchedEffect
+        }
         val template = templates.firstOrNull { it.id == id }
         if (template == null && templates.isEmpty()) return@LaunchedEffect
         if (template != null && !workoutActive) strengthViewModel.startSessionFromTemplate(template)
