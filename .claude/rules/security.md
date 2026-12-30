@@ -1,12 +1,12 @@
 # Security Review
 
-Read on demand. Use Claude Code's built-in `/security-review` for the diff-level pass; this file
-adds the project-specific checks it can't know. Decision (#27): a project rules file on top of the
-built-in command, not a full project skill - the surface below is small enough not to need one.
+Read on demand. The project's checklist, used by the `security-review` skill (`/security-review` or `/pen-test`), which
+reviews the code, attacks the backend on the local emulators and writes two reports to `docs/security/`. Decision (#149): that
+skill replaces the built-in command, which #27 had chosen when there was no pen test.
 
 ## When it applies
 
-Run `/security-review` and this checklist when a change touches any of: `firestore.rules`, `auth/`,
+Run it before a release, and when a change touches any of: `firestore.rules`, `auth/`,
 a repository's collection path, `AndroidManifest.xml`, `.github/workflows/`, or logging.
 
 ## Checklist
@@ -14,13 +14,18 @@ a repository's collection path, `AndroidManifest.xml`, `.github/workflows/`, or 
 | Area | Check | Current baseline |
 |---|---|---|
 | Firestore rules | Every path stays under `users/{uid}/...` with `request.auth.uid == uid`; no wildcard widening, no `allow ... if true` | `firestore.rules:9-11` - owner-only, deny by default |
-| New collections | Repository writes under `users/{uid}/<collection>`, so the existing rule covers it; a top-level collection needs its own rule | `FirebaseModule.userCollection(name)` (`data/FirebaseModule.kt`) |
-| Auth | Errors surface via `_authError` without leaking tokens/credentials; sign-out clears both Credential Manager and Firebase | `auth/backend/AuthViewModel.kt` `signOut()` |
+| New collections | Repository writes under `users/{uid}/<collection>`, so the existing rule covers it; a top-level collection needs its own rule | `FirebaseModule.userCollection(name)` (`backend/database/FirebaseModule.kt`) |
+| Auth | Errors surface via `_authError` without leaking tokens/credentials. Sign-out removes everything personal from the phone (#155): reminders, settings, Google account choice, Firestore's offline copy. New local storage gets a step there | `backend/auth/AuthViewModel.kt` `removeUserData()`; what stays: `PHONE_KEYS` in `DataStoreSettingsRepository.kt` |
 | Manifest | New `<activity>`/`<receiver>`/`<service>` is `exported="false"` unless it needs an intent filter; new permissions justified | Only `MainActivity` exported (launcher); `INTERNET`, `POST_NOTIFICATIONS` |
 | Logging | No user data (diary text, emails, uids, tokens) in `Log.*` or `println` | No `Log.*` calls in `app/src/main` |
 | Secrets/config | `app/google-services.json` never read, echoed, or committed (gitignored); no keys in source or workflows | CI uses a placeholder, no repo secrets |
 
 ## Known, not a fresh finding
 
-`android:allowBackup="true"` (`AndroidManifest.xml:14`) - Firestore data is server-side, but local
-cache/prefs are included in device backups. Raise it only if a change adds sensitive local storage.
+`android:allowBackup="true"` (`AndroidManifest.xml:38`) - since #155 backups leave out databases and shared preferences (Firestore's offline copy,
+Firebase's sign-in); settings are included. Raise it only if a change adds sensitive local storage elsewhere.
+
+## More on the baseline
+
+- **Auth:** the clean-up follows the Firebase user, so it also runs when the app starts with nobody signed in (`AuthViewModel.onUser`).
+- **Manifest:** the app also has the permissions `VIBRATE` and `ACCESS_NOTIFICATION_POLICY` (do not disturb during a workout).

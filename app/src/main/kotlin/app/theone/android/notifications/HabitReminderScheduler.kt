@@ -1,10 +1,17 @@
 package app.theone.android.notifications
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import androidx.core.app.NotificationManagerCompat
 import androidx.work.Data
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import androidx.work.await
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import java.io.File
 import java.time.Duration
 import java.time.ZonedDateTime
 import java.util.concurrent.TimeUnit
@@ -58,6 +65,34 @@ object HabitReminderScheduler {
     fun cancelLegacy(context: Context, habitId: String) {
         val workManager = WorkManager.getInstance(context)
         legacyParts.forEach { workManager.cancelUniqueWork(legacyWorkName(habitId, it)) }
+    }
+
+    // WorkManager tags all work with its worker's class name, so this also finds reminders set by older versions.
+    private val workTag: String = HabitReminderWorker::class.java.name
+
+    /** Whether any habit reminder is waiting to fire. */
+    suspend fun anyScheduled(context: Context): Boolean =
+        WorkManager.getInstance(context).getWorkInfosByTagFlow(workTag).first().any { !it.state.isFinished }
+
+    /** Sign-out (#155): cancels every reminder, deletes their habit and goal names, and removes the ones already showing. */
+    suspend fun removeAll(context: Context) {
+        val workManager = WorkManager.getInstance(context)
+        workManager.cancelAllWorkByTag(workTag).await()
+        workManager.pruneWork().await()
+        NotificationManagerCompat.from(context).cancelAll()
+    }
+
+    /**
+     * Empties the log file of WorkManager's database: SQLite leaves deleted rows, so habit names, in there until it is
+     * overwritten (seen in #155). Call after [removeAll].
+     */
+    suspend fun eraseDeleted(context: Context) = withContext(Dispatchers.IO) {
+        val file = File(context.noBackupFilesDir, "androidx.work.workdb")
+        val flags = SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.ENABLE_WRITE_AHEAD_LOGGING
+        SQLiteDatabase.openDatabase(file.path, null, flags).use { database ->
+            database.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { it.moveToFirst() }
+        }
+        Unit
     }
 
     // ZonedDateTime keeps the wall-clock time across DST changes, as Calendar did.

@@ -10,7 +10,7 @@ Process, versioning rules and the steps after this skill: `docs/releases/README.
 1. **Branch.** The developer cuts it, not you. If the current branch isn't `release/X.Y.Z` or
    `hotfix/X.Y.Z`, stop and give them the command:
    - release: `git switch develop && git pull && git switch -c release/X.Y.Z`
-   - hotfix: `git switch master && git pull && git switch -c hotfix/X.Y.Z`
+   - hotfix: `git fetch origin && git switch --no-track -c hotfix/X.Y.Z origin/master`
 2. **Prepare.** Run `scripts/release-prepare.sh`. It makes two local commits: the version bump, and draft
    notes with their index row. If it refuses, report its message and stop - don't bump or draft by hand.
    If `docs/releases/X.Y.Z.md` already exists on the branch, it has run before: carry on from step 3.
@@ -26,9 +26,12 @@ Process, versioning rules and the steps after this skill: `docs/releases/README.
    Hotfix: commit the `fix(...)` on this branch too, and describe it under Fixes.
 4. **Stop for approval.** Show the version, versionCode and the finished notes. Nothing has been pushed.
 5. **Once approved:** commit `docs(release): X.Y.Z summary`, `git push -u origin <branch>`, then
-   `gh pr create --base master --title "chore(release): X.Y.Z" --body-file docs/releases/X.Y.Z.md`.
+   - create the release ticket: `gh issue create --title "chore(release): X.Y.Z"`, listing the remaining steps of
+     `docs/releases/README.md` as checkboxes (example: #139), and add it to the board;
+   - `gh pr create --base master --title "chore(release): X.Y.Z"` with the notes as its body and
+     `Release ticket: #<n>` on top.
 6. **Hand over.** Give the PR link and the remaining steps, and stop: merge with a merge commit, tag
-   `master`, merge the back-merge PR.
+   `master`, merge the back-merge PR, close the ticket.
 
 ## What NOT to do
 

@@ -19,23 +19,31 @@ and ticked by the user after testing on the emulator.
 
 Every `.kt` / `.kts` change also needs `./gradlew lint` (runs ktlint against the baseline).
 
-**E2E (#80), in this order:**
+**E2E (#80) - keep it short:**
 
-1. **Smoke, after every app change** (code, resources, manifest, Gradle), once the unit tests pass: `scripts/e2e.sh --smoke`.
-   One flow that signs up and saves something real in each section. Not for docs-only or test-only changes.
-2. **The changed sections, before the hand-over** (`/verify`): `scripts/e2e.sh --changed`. Runs the smoke test plus the flows of
-   the sections the branch touches; `--changed --plan` only prints them. By hand: `--section meals,diary`.
+1. **Smoke, once per ticket**, before the hand-over and after the unit tests pass: `scripts/e2e.sh --smoke`. It signs up, saves
+   a glass of water and a meal, and checks the water is still there. Not for docs-only or test-only changes.
+2. **Section flows, only when the user agrees**: `scripts/e2e.sh --section meals,diary`, or `--changed` for smoke plus the
+   sections the branch touches (`--changed --plan` only prints them). Suggest one when a change touches how that section saves.
 3. **Everything** (no arguments): only when the user asks.
+
+No one-off emulator checks for something a unit test, a screen test or a Manual step covers. A run leaves the app signed in as a
+test user; `--restore` signs back in with the device's Google account.
+
+**Why:** on 2026-12-30 E2E took too long: smoke took over 2 minutes and ran several times per ticket, on top of one-off checks.
+**How to apply:** a new check goes in a unit or screen test first; don't add steps to `smoke.yaml`.
 
 Sections: auth, dashboard (with Settings), calendar (with the planner), workout, meals, diary. Each is a tag in `e2e/flows/*.yaml`;
 `scripts/lib/e2e-sections.sh` maps folders to them - a new feature package needs a line there, a new flow a section tag.
-Shared code (`ui/`, `navigation/`, `data/`, `notifications/`) maps to no section: the smoke test covers it; add `--section` for a
+Every flow signs up its own account and makes its own data (no order, no seed data). Repeated input checks belong in unit tests.
+Shared code (`frontend/shared/`, `frontend/navigation/`, both `utils/`, `FirebaseModule.kt`, `notifications/`) maps to no section: the smoke test covers it; add `--section` for a
 section it clearly affects. After a fix, re-run only the failing flow (`scripts/e2e.sh e2e/flows/<flow>.yaml`).
 A changed on-screen text breaks the flows that tap it: update the flow in the same change.
 A flow that fails because the **app** is wrong is a finding for the user, not a test to rewrite.
 Gotchas: `.claude/notes/maestro-e2e.md`.
 CI (`.github/workflows/unit-tests.yml`) runs `test`, `lint` and `build` (`assembleDebug`) as separate
-jobs on every PR; device checks stay local.
+jobs on every PR; device checks stay local. The user can also
+start the E2E flows on GitHub (`e2e.yml`, #92) - never start it yourself unless asked.
 
 ## Screenshots
 
@@ -85,9 +93,24 @@ In Review `fdb1b977`, Done `e4964fb5`. Item id: `gh project item-list 1 --owner 
 
 Each repository is an interface with a `Firestore*` implementation; ViewModel tests pass an in-memory
 `Fake*Repository` (test source set, next to the test) plus `testing/MainDispatcherRule`. Reference:
-`workout/sessions/backend/StrengthViewModelTest.kt` + `FakeStrengthRepository.kt`. The `Firestore*`
-classes themselves (queries, the transaction) stay untested - don't add Robolectric or a mocking
-library for them without asking (see `architecture.md` Deliberate Non-Goals).
+`backend/workout/sessions/StrengthViewModelTest.kt` + `FakeStrengthRepository.kt`. The `Firestore*`
+classes themselves (queries, the transaction) stay untested - don't add a mocking library for them
+without asking (see `architecture.md` Deliberate Non-Goals).
+
+## Which kind of test (#132)
+
+Use the first one that can prove it, and don't repeat it in the next:
+
+1. **Unit test** - rules, limits, labels, ViewModel state.
+2. **Screen test** - what a screen shows and what its buttons do. Loads the real screen over the `Fake*Repository`
+   classes on the JVM (Robolectric), already holding the data it needs: no sign-in, no navigation. Runs with
+   `./gradlew test`. Reference: `frontend/meals/MealsScreenTest.kt`; defaults in `app/src/test/resources/robolectric.properties`.
+3. **E2E flow** - only what needs the whole app and Firebase: auth, and a real save per section.
+
+**Why:** most E2E flows spent their time signing up and tapping through menus to check one screen (adding a meal: 58 s; the
+same check as a screen test: about 1 s).
+**How to apply:** new checks on one screen go in that section's `*ScreenTest`. A new flow is only for a real save that no
+flow covers yet. Guide and what each section has: `docs/testing/README.md`.
 
 ## Known failures
 

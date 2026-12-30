@@ -1,0 +1,20 @@
+# Workout: start a template, add and tick a set, finish -> it's under Recent and counted this week.
+appId: app.theone.android
+name: workout-happy
+tags:
+  - happy
+  - workout
+---
+- runFlow: ../subflows/sign-up.yaml
+- runFlow: ../subflows/create-template.yaml
+- assertVisible: "0 workouts this week"
+- tapOn: "Start"
+- tapOn: "Start workout"
+# A template that was never done has no sets yet.
+- tapOn: "Add set"
+- tapOn: "Mark set done"
+- assertVisible: "1 of 1 sets"
+- tapOn: "Finish"
+- assertVisible: "1 workout this week"
+- assertVisible: "Recent"
+- assertVisible: "1 set · <1 min"

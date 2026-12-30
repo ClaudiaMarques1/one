@@ -15,8 +15,8 @@ android {
         applicationId = "app.theone.android"
         minSdk = 24
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.1.0"
+        versionCode = 3
+        versionName = "0.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -40,6 +40,10 @@ android {
         compose = true
         // BuildConfig.VERSION_NAME / VERSION_CODE for Settings › About and the support forms (#104).
         buildConfig = true
+    }
+    testOptions {
+        // Screen tests (#132) load real composables on the JVM, so they need the app's resources and assets.
+        unitTests.isIncludeAndroidResources = true
     }
 }
 
@@ -80,6 +84,10 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    // Screen tests (#132): Compose UI tests that run with the unit tests, no device needed.
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.robolectric)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
