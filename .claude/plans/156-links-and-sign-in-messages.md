@@ -14,7 +14,7 @@ Branch `feature/cmarques/156-links-and-sign-in-messages`, from `develop` at 2be0
 - [x] Both changes, with unit and screen tests
 - [x] `auth-unhappy` flow: new text, plus the unknown email
 - [x] Security overview and README
-- [ ] Unit tests, lint, builds; smoke test and `auth-unhappy`
+- [x] 641 tests, lint, builds. On the emulator: smoke, a wrong password and a real recipe link pass (shorter flows from `chore/shorter-e2e`)
 - [ ] PR `Closes #156`, the user's Manual steps
 
 ## Next
