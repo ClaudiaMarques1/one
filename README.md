@@ -367,7 +367,7 @@ Data is always stored in metric; units only change what is shown and typed.
 - **Food Diary** - a weekly timeline with a Rest day switch, a Week plan (copy days or the whole week,
   clear a day), Add meal (favourites, your recipes, your foods or a whole meal typed as new), eaten ticks, water, and a shopping
   list built from planned recipes
-- **Recipes** - the recipes you write, Search Recipe (TheMealDB, with photos and estimated calories and macros), and Foods.
+- **Recipes** - the recipes you write, Search Recipe (TheMealDB, with photos, suggestions by cuisine, and estimated calories and macros), and Foods.
   Adding a recipe to a day asks for the number of servings
 - **Foods** - your own foods with calories and macros per 100 g / 100 ml (worked out per 1 g / 1 ml and per pack), added
   by hand, by word search or by barcode (both Open Food Facts). Values can be typed for 1, 100 or the whole pack, in g or ml. Hearted foods show in the Add sheet's

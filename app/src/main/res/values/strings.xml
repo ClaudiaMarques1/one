@@ -129,4 +129,10 @@
     <!-- Recipe photos (#125) -->
     <string name="recipe_photo">Photo of %1$s</string>
     <string name="recipe_photo_credit">Photo from TheMealDB</string>
+
+    <!-- Suggested recipes by cuisine (#126) -->
+    <string name="recipe_suggestions">Suggested recipes</string>
+    <string name="recipe_suggestions_more">Show more</string>
+    <string name="recipe_suggestions_retry">Try again</string>
+    <string name="recipe_suggestions_none">No %1$s recipes right now.</string>
 </resources>

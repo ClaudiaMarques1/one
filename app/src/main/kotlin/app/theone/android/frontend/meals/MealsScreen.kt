@@ -77,6 +77,8 @@ fun MealsScreen(
     val foodsError by foodsViewModel.foodsError.collectAsState()
     val search by searchViewModel.state.collectAsState()
     val searchError by searchViewModel.searchError.collectAsState()
+    val suggestions by searchViewModel.suggestions.collectAsState()
+    val suggestionsError by searchViewModel.suggestionsError.collectAsState()
     var tab by rememberSaveable { mutableIntStateOf(0) }
     // The slot the Add sheet is open for, or null when closed.
     var addingTo by rememberSaveable { mutableStateOf<MealSlot?>(null) }
@@ -131,6 +133,11 @@ fun MealsScreen(
                                 onQueryChange = searchViewModel::setQuery,
                                 onSearch = searchViewModel::search,
                                 onOpenIdea = { viewingIdea = it },
+                                suggestions = suggestions,
+                                suggestionsError = suggestionsError,
+                                onShowSuggestions = searchViewModel::showSuggestions,
+                                onSelectCuisine = searchViewModel::selectCuisine,
+                                onOpenSuggestion = searchViewModel::openSuggestion,
                                 modifier = modifier
                             )
                         },
@@ -221,14 +228,19 @@ fun MealsScreen(
         }
     }
 
-    viewingIdea?.let { idea ->
+    // A search result, or a suggestion once it is fetched (#126).
+    (viewingIdea ?: suggestions.opened)?.let { idea ->
+        val close = {
+            viewingIdea = null
+            searchViewModel.closeSuggestion()
+        }
         RecipeIdeaDialog(
             idea = idea,
             onSave = {
                 savingIdea = RecipeIdeaText.toRecipeDraft(idea)
-                viewingIdea = null
+                close()
             },
-            onDismiss = { viewingIdea = null }
+            onDismiss = close
         )
     }
 
