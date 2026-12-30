@@ -342,7 +342,8 @@ Data is always stored in metric; units only change what is shown and typed.
 - **Month** - stat tiles (workouts, diary entries, meals eaten / planned), each day tinted with
   diagonal bands for what it holds (workout, meals, diary), dashed outlines on **planned** and
   **missed** training days, and a day sheet with the training plan, workouts, cardio, meals and the diary entry
-- **Week** and **Day** views with an agenda; a Today button returns to the current period
+- **Week** and **Day** views with an agenda; a Today button returns to the current period. An empty day
+  offers Log workout, Log meal (opens Meals on that date) and Diary entry
 - With cycle tracking on: logged and predicted period days, and a card to log a start or an end
 
 ### Diary

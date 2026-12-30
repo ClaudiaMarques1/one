@@ -11,6 +11,7 @@ Week's agenda counted every planned meal ("4 meals"); Day counted only the eaten
 
 - Week uses Day's label (`mealsCardTitle`): "2 meals logged" on past days, "1 of 4 meals eaten" from today on.
 - Week's calories follow the same meals and say so: "800 kcal eaten" on past days, "1,850 kcal planned" from today on.
+- Asked for by the user (2026-12-30): an empty day also has "Log meal", which opens Meals on that date.
 - Month's tile (eaten / planned) and the "meal days" count in Week's header were already right and stay.
 
 ## Checklist
