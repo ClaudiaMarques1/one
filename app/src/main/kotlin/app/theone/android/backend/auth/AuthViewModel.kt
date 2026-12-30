@@ -9,6 +9,7 @@ import app.theone.android.backend.database.settings.dao.DataStoreSettingsReposit
 import app.theone.android.backend.diary.goals.restoreReminders
 import app.theone.android.notifications.HabitReminderScheduler
 import app.theone.android.notifications.WorkoutDoNotDisturb
+import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.Job
@@ -27,6 +28,15 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
     private val signOut = SignOut(waitForSaves = FirebaseModule::waitForSaves, endSession = { FirebaseModule.auth.signOut() })
     val signOutState: StateFlow<SignOutState> = signOut.state
+
+    private val passwordChange = PasswordChange(
+        confirmCurrent = { password ->
+            val user = checkNotNull(FirebaseModule.auth.currentUser)
+            user.reauthenticate(EmailAuthProvider.getCredential(user.email.orEmpty(), password)).await()
+        },
+        update = { password -> checkNotNull(FirebaseModule.auth.currentUser).updatePassword(password).await() }
+    )
+    val passwordChangeState: StateFlow<PasswordChangeState> = passwordChange.state
 
     /** True while the previous user's data is being removed from the phone; signing in has to wait for it (#155). */
     private val _cleaningUp = MutableStateFlow(FirebaseModule.auth.currentUser == null)
@@ -60,9 +70,13 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     private val _authError = MutableStateFlow<String?>(null)
     val authError: StateFlow<String?> = _authError
 
+    /** "Forgot password?" was handled: the sign-in screen says a link is on its way (#154). */
+    private val _resetSent = MutableStateFlow(false)
+    val resetSent: StateFlow<Boolean> = _resetSent
+
     fun signInWithGoogle(activityContext: Context) {
         viewModelScope.launch {
-            _authError.value = null
+            clearMessages()
             googleAuthClient.signIn(activityContext)
                 .onFailure { _authError.value = it.message }
         }
@@ -70,7 +84,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
     fun signInWithEmail(email: String, password: String) {
         viewModelScope.launch {
-            _authError.value = null
+            clearMessages()
             runCatching {
                 FirebaseModule.auth.signInWithEmailAndPassword(email, password).await()
             }.onFailure { _authError.value = signInErrorMessage(it) }
@@ -79,12 +93,32 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
     fun signUpWithEmail(email: String, password: String) {
         viewModelScope.launch {
-            _authError.value = null
+            clearMessages()
             runCatching {
                 FirebaseModule.auth.createUserWithEmailAndPassword(email, password).await()
             }.onFailure { _authError.value = it.message }
         }
     }
+
+    fun resetPassword(email: String) {
+        viewModelScope.launch {
+            clearMessages()
+            val error = requestPasswordReset(email) { FirebaseModule.auth.sendPasswordResetEmail(it).await() }
+            _authError.value = error
+            _resetSent.value = error == null
+        }
+    }
+
+    private fun clearMessages() {
+        _authError.value = null
+        _resetSent.value = false
+    }
+
+    fun changePassword(current: String, new: String, repeated: String) {
+        viewModelScope.launch { passwordChange.change(current, new, repeated) }
+    }
+
+    fun closePasswordChange() = passwordChange.reset()
 
     fun signOut() {
         viewModelScope.launch { signOut.start() }

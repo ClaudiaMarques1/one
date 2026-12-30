@@ -23,6 +23,7 @@ class SignInScreenTest {
     private var error by mutableStateOf<String?>(null)
     private var isSignUpMode by mutableStateOf(false)
     private var submitted = 0
+    private var resetSent by mutableStateOf(false)
 
     private fun show() {
         compose.setContent {
@@ -36,7 +37,9 @@ class SignInScreenTest {
                     onPasswordChange = {},
                     onToggleMode = { isSignUpMode = !isSignUpMode },
                     onSubmit = { submitted++ },
-                    onGoogleClick = {}
+                    onGoogleClick = {},
+                    resetSent = resetSent,
+                    onForgotPassword = { resetSent = true }
                 )
             }
         }
@@ -52,6 +55,17 @@ class SignInScreenTest {
         compose.onNodeWithText("Email or password is incorrect.").assertIsDisplayed()
         compose.onNodeWithText("Sign in").performClick()
         compose.runOnIdle { assertEquals(1, submitted) }
+    }
+
+    @Test
+    fun `a forgotten password can be reset from sign in only`() {
+        show()
+        compose.onNodeWithText("Forgot password?").performClick()
+        compose.onNodeWithText("If there's an account for this email", substring = true).assertIsDisplayed()
+
+        compose.onNodeWithText("Don't have an account? Sign up").performClick()
+        compose.onNodeWithText("Forgot password?").assertDoesNotExist()
+        compose.onNodeWithText("If there's an account for this email", substring = true).assertDoesNotExist()
     }
 
     @Test
