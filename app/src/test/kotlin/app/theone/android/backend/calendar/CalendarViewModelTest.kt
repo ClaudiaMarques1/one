@@ -222,6 +222,7 @@ class CalendarViewModelTest {
         assertEquals(listOf("Oats", "Salmon", "Bar"), day.meals.map { it.name })
         assertEquals(1, day.mealsEaten)
         assertEquals(1200, day.mealsKcal)
+        assertEquals(day.meals.single { it.eaten }.kcal, day.mealsKcalEaten)
         assertEquals("🙂", day.diary?.mood)
     }
 

@@ -44,6 +44,7 @@ data class DayActivity(
     val hasAnything: Boolean get() = isActive || meals.isNotEmpty()
     val mealsEaten: Int get() = meals.count { it.eaten }
     val mealsKcal: Int get() = meals.sumOf { it.kcal }
+    val mealsKcalEaten: Int get() = meals.filter { it.eaten }.sumOf { it.kcal }
 }
 
 /** Meals in the Meals checklist order: by slot (an unknown slot counts as Snacks, as there), then when added. */

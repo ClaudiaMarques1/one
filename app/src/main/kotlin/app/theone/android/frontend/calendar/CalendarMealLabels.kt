@@ -12,11 +12,20 @@ internal fun kcalLabel(kcal: Int, locale: Locale = Locale.getDefault(), energy: 
     "${NumberFormat.getIntegerInstance(locale).format(energy.fromKcal(kcal))} ${energy.label}"
 
 /**
- * Meals card title (5a): past days count what was eaten - "3 meals logged" (or "0 of 2 meals eaten" when
+ * Meals in Day, the day sheet and Week (5a, #100): past days count what was eaten - "3 meals logged" (or "0 of 2 meals eaten" when
  * none was ticked); today and future days "1 of 4 meals eaten".
  */
 internal fun mealsCardTitle(count: Int, eaten: Int, isPast: Boolean): String =
     if (isPast && eaten > 0) "${mealCountLabel(eaten)} logged" else "$eaten of ${mealCountLabel(count)} eaten"
+
+/** Calories under the Week title, for the same meals it counts (#100): eaten on past days, planned from today on. */
+internal fun mealsKcalLabel(
+    kcal: Int,
+    kcalEaten: Int,
+    isPast: Boolean,
+    energy: EnergyUnit = EnergyUnit.KCAL,
+    locale: Locale = Locale.getDefault()
+): String = if (isPast) "${kcalLabel(kcalEaten, locale, energy)} eaten" else "${kcalLabel(kcal, locale, energy)} planned"
 
 /** Week agenda header: "3 workouts · 4 diary", plus "· 2 meal days" when the week has meals. */
 internal fun weekSummaryLabel(workouts: Int, diaryDays: Int, mealDays: Int): String {
