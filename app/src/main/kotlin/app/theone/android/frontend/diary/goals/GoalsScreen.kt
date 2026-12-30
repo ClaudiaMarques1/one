@@ -49,17 +49,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.theone.android.R
 import app.theone.android.backend.database.diary.dto.Goal
 import app.theone.android.backend.database.diary.dto.Habit
 import app.theone.android.backend.database.diary.dto.HabitReminder
 import app.theone.android.backend.database.diary.dto.TimeOfDay
 import app.theone.android.backend.database.diary.dto.partOf
-import app.theone.android.backend.database.diary.dto.sortedByTime
+import app.theone.android.backend.diary.goals.CheckItem
+import app.theone.android.backend.diary.goals.GoalToday
+import app.theone.android.backend.diary.goals.goalToday
 import app.theone.android.frontend.shared.EditDeleteMenu
 import app.theone.android.frontend.shared.dashedBorder
 import app.theone.android.frontend.shared.theme.CardSurface
@@ -78,7 +83,8 @@ import app.theone.android.frontend.shared.theme.WarmSurface
 
 @Composable
 fun GoalsHomeContent(
-    goals: List<Goal>,
+    goals: List<GoalToday>,
+    onSetDone: (CheckItem, Boolean) -> Unit,
     onCreateGoalClick: () -> Unit,
     onEditGoal: (Goal) -> Unit,
     onDeleteGoal: (Goal) -> Unit
@@ -98,16 +104,17 @@ fun GoalsHomeContent(
         if (goals.isEmpty()) {
             item {
                 Text(
-                    "No goals yet — create one and add habits to build your routine.",
+                    stringResource(R.string.goals_empty),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
         } else {
-            items(goals, key = { it.id }) { goal ->
+            items(goals, key = { it.goal.id }) { today ->
                 GoalCard(
-                    goal = goal,
-                    onEdit = { onEditGoal(goal) },
-                    onDelete = { onDeleteGoal(goal) }
+                    today = today,
+                    onSetDone = onSetDone,
+                    onEdit = { onEditGoal(today.goal) },
+                    onDelete = { onDeleteGoal(today.goal) }
                 )
             }
         }
@@ -115,7 +122,7 @@ fun GoalsHomeContent(
 }
 
 @Composable
-private fun GoalCard(goal: Goal, onEdit: () -> Unit, onDelete: () -> Unit) {
+private fun GoalCard(today: GoalToday, onSetDone: (CheckItem, Boolean) -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
     var menuExpanded by remember { mutableStateOf(false) }
 
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -125,7 +132,16 @@ private fun GoalCard(goal: Goal, onEdit: () -> Unit, onDelete: () -> Unit) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(goal.name, style = MaterialTheme.typography.titleMedium)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(today.goal.name, style = MaterialTheme.typography.titleMedium)
+                    if (today.total > 0) {
+                        Text(
+                            stringResource(R.string.goals_done_today, today.done, today.total),
+                            fontSize = 13.sp,
+                            color = WarmSecondaryText
+                        )
+                    }
+                }
                 Box {
                     IconButton(onClick = { menuExpanded = true }) {
                         Icon(Icons.Filled.MoreVert, contentDescription = "Goal options")
@@ -138,18 +154,9 @@ private fun GoalCard(goal: Goal, onEdit: () -> Unit, onDelete: () -> Unit) {
                     )
                 }
             }
-            val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
-            goal.habits.forEach { habit ->
-                Text(goalCardHabitLine(habit, is24Hour), style = MaterialTheme.typography.bodyMedium)
-            }
+            GoalItems(today.items, DateFormat.is24HourFormat(LocalContext.current), onSetDone)
         }
     }
-}
-
-/** "Drink water · 7:30 AM, 1:15 PM" - the habit's enabled reminder times. */
-internal fun goalCardHabitLine(habit: Habit, is24Hour: Boolean): String {
-    val times = habit.reminders.filter { it.enabled }.sortedByTime().map { it.timeLabel(is24Hour) }
-    return if (times.isEmpty()) habit.name else "${habit.name} · ${times.joinToString(", ")}"
 }
 
 @Composable
@@ -160,6 +167,7 @@ fun GoalBuilderContent(
     canSave: Boolean,
     onNameChange: (String) -> Unit,
     onAddHabit: () -> String,
+    onAddTask: () -> String,
     onRenameHabit: (habitId: String, name: String) -> Unit,
     onAddTime: (habitId: String) -> Unit,
     onChangeTime: (habitId: String, reminderId: String, hour: Int, minute: Int) -> Unit,
@@ -229,23 +237,9 @@ fun GoalBuilderContent(
             }
 
             item {
-                Row(
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .dashedBorder(WarmButtonOutline, 24.dp)
-                        .clickable { expandedHabitId = onAddHabit() }
-                ) {
-                    Icon(Icons.Filled.Add, contentDescription = null, tint = DiaryDeepInk, modifier = Modifier.size(20.dp))
-                    Text(
-                        "Add another habit",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = DiaryDeepInk,
-                        modifier = Modifier.padding(start = 8.dp)
-                    )
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    AddRow("Add another habit") { expandedHabitId = onAddHabit() }
+                    AddRow(stringResource(R.string.goal_add_task)) { expandedHabitId = onAddTask() }
                 }
             }
         }
@@ -264,6 +258,28 @@ fun GoalBuilderContent(
                 Text(if (isEditing) "Save changes" else "Save goal", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             }
         }
+    }
+}
+
+@Composable
+private fun AddRow(label: String, onClick: () -> Unit) {
+    Row(
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp)
+            .dashedBorder(WarmButtonOutline, 24.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+    ) {
+        Icon(Icons.Filled.Add, contentDescription = null, tint = DiaryDeepInk, modifier = Modifier.size(20.dp))
+        Text(
+            label,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            color = DiaryDeepInk,
+            modifier = Modifier.padding(start = 8.dp)
+        )
     }
 }
 
@@ -324,7 +340,12 @@ private fun ExpandedHabitCard(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
                 if (habit.name.isEmpty()) {
-                    Text("Habit name", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = WarmMutedIcon)
+                    Text(
+                        if (habit.task) stringResource(R.string.goal_task_name) else "Habit name",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = WarmMutedIcon
+                    )
                 }
                 BasicTextField(
                     value = habit.name,
@@ -336,13 +357,15 @@ private fun ExpandedHabitCard(
                 )
             }
             Text(
-                timesCountLabel(habit.reminders.size),
+                if (habit.task) stringResource(R.string.goal_task_once) else timesCountLabel(habit.reminders.size),
                 fontSize = 13.sp,
                 color = WarmSecondaryText,
                 modifier = Modifier.padding(start = 12.dp)
             )
             HabitMenuButton(habitName = habit.name, onDelete = onDelete)
         }
+        // A task is done once, so it has no daily times.
+        if (habit.task) return@Column
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             habit.reminders.forEach { reminder ->
@@ -422,11 +445,19 @@ private fun CollapsedHabitCard(habit: Habit, is24Hour: Boolean, onExpand: () -> 
     ) {
         Column(Modifier.weight(1f)) {
             Text(
-                habit.name.ifBlank { "Unnamed habit" },
+                habit.name.ifBlank { if (habit.task) stringResource(R.string.goal_unnamed_task) else "Unnamed habit" },
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = if (habit.name.isBlank()) WarmMutedIcon else WarmOnSurface
             )
+            if (habit.task) {
+                Text(
+                    stringResource(R.string.goal_task_once),
+                    fontSize = 13.sp,
+                    color = WarmSecondaryText,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
             if (habit.reminders.isNotEmpty()) {
                 Text(
                     habit.reminders.joinToString(" · ") { it.timeLabel(is24Hour) },
@@ -487,6 +518,7 @@ private fun GoalBuilderContentPreview() {
             canSave = true,
             onNameChange = {},
             onAddHabit = { "" },
+            onAddTask = { "" },
             onRenameHabit = { _, _ -> },
             onAddTime = {},
             onChangeTime = { _, _, _, _ -> },
@@ -517,10 +549,12 @@ private fun GoalsHomeContentPreview() {
                                 HabitReminder(id = "r2", hour = 7, minute = 30),
                                 HabitReminder(id = "r3", hour = 13, minute = 15)
                             )
-                        )
+                        ),
+                        Habit(id = "h3", name = "Buy blackout curtains", task = true)
                     )
                 )
-            ),
+            ).map { goalToday(it, checks = setOf("h2:r2"), day = "2026-12-30") },
+            onSetDone = { _, _ -> },
             onCreateGoalClick = {},
             onEditGoal = {},
             onDeleteGoal = {}

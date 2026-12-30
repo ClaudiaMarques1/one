@@ -1,10 +1,12 @@
 package app.theone.android.backend.dashboard
 
 import app.theone.android.backend.database.diary.dto.DiaryEntry
-import app.theone.android.backend.database.diary.dto.Goal
 import app.theone.android.backend.database.diary.dto.effectiveSoreness
+import app.theone.android.backend.database.diary.dto.minuteOfDay
 import app.theone.android.backend.database.settings.dto.EnergyUnit
 import app.theone.android.backend.database.settings.dto.WeightUnit
+import app.theone.android.backend.diary.goals.CheckItem
+import app.theone.android.backend.diary.goals.GoalToday
 import app.theone.android.backend.meals.SlotMeals
 import app.theone.android.backend.workout.planner.DayState
 import app.theone.android.backend.workout.planner.PlanDay
@@ -29,8 +31,8 @@ enum class WeekCellLook { DONE, TODAY_PLANNED, PLANNED, REST }
 
 data class WeekCell(val letter: String, val isToday: Boolean, val look: WeekCellLook)
 
-/** The Goals card: up to [MAX_HABITS] habit names. `See all` always shows - the rows are read-only, so it is the way to Goals. */
-data class GoalRows(val habits: List<String>)
+/** The Goals card: up to [MAX_HABITS] habits and tasks (none once all are done), and how many of all of today's are [done]. */
+data class GoalRows(val items: List<CheckItem> = emptyList(), val done: Int = 0, val total: Int = 0)
 
 const val MAX_HABITS = 3
 
@@ -155,10 +157,19 @@ object DashboardText {
         return parts.joinToString(" · ")
     }
 
-    /** Habits across goals in goal order, at most [MAX_HABITS]; blank names skipped. */
-    fun goalRows(goals: List<Goal>): GoalRows {
-        val names = goals.sortedBy { it.createdAt }.flatMap { goal -> goal.habits.map { it.name.trim() } }.filter { it.isNotEmpty() }
-        return GoalRows(names.take(MAX_HABITS))
+    /**
+     * Today's habits and tasks across goals: by time, then habits without a time, then tasks. Shows [MAX_HABITS] at once and moves
+     * on when all of them are done, so a done row stays in place and can be undone.
+     * No rows are left once everything is done: the card then says so.
+     */
+    fun goalRows(goals: List<GoalToday>): GoalRows {
+        val items = goals.sortedBy { it.goal.createdAt }
+            .flatMap { it.items }
+            .filter { it.today }
+            .sortedWith(compareBy({ it.task }, { it.time?.minuteOfDay ?: Int.MAX_VALUE }))
+        val pages = items.chunked(MAX_HABITS)
+        val page = pages.firstOrNull { rows -> rows.any { !it.done } } ?: emptyList()
+        return GoalRows(page, done = items.count { it.done }, total = items.size)
     }
 
     private fun DiaryEntry.localDate(): LocalDate? =

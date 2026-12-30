@@ -3,24 +3,33 @@ package app.theone.android.backend.diary.goals
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.theone.android.backend.database.diary.GoalRepository
+import app.theone.android.backend.database.diary.HabitCheckRepository
 import app.theone.android.backend.database.diary.dao.FirestoreGoalRepository
+import app.theone.android.backend.database.diary.dao.FirestoreHabitCheckRepository
 import app.theone.android.backend.database.diary.dto.Goal
 import app.theone.android.backend.database.diary.dto.Habit
 import app.theone.android.backend.database.diary.dto.HabitReminder
 import app.theone.android.backend.database.diary.dto.forSave
 import app.theone.android.backend.database.diary.dto.sortedByTime
 import app.theone.android.backend.database.diary.dto.withMigratedReminders
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import java.util.UUID
 
 class GoalViewModel(
-    private val repository: GoalRepository = FirestoreGoalRepository()
+    private val repository: GoalRepository = FirestoreGoalRepository(),
+    private val checkRepository: HabitCheckRepository = FirestoreHabitCheckRepository(),
+    private val today: () -> LocalDate = { LocalDate.now() }
 ) : ViewModel() {
     private val _goalError = MutableStateFlow<String?>(null)
     val goalError: StateFlow<String?> = _goalError
@@ -28,6 +37,49 @@ class GoalViewModel(
     val goals: StateFlow<List<Goal>> = repository.observeGoals()
         .catch { e -> _goalError.value = e.message }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    // The day whose done habits are shown and changed; the screens call refreshDay() when they come back into view.
+    private val day = MutableStateFlow(today())
+
+    /** The goals with what is done today (#137). Goals show at once, also while that is still loading. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val todayGoals: StateFlow<List<GoalToday>> = combine(
+        goals,
+        day.flatMapLatest { date ->
+            checkRepository.observeChecks(date.toString())
+                .onStart { emit(emptySet()) }
+                .catch { e ->
+                    _goalError.value = e.message
+                    emit(emptySet())
+                }
+                .map { checks -> date.toString() to checks }
+        }
+    ) { goals, (date, checks) -> goals.map { goalToday(it, checks, date) } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    /** Starts a new day with nothing done when the app was left open overnight. */
+    fun refreshDay() {
+        day.value = today()
+    }
+
+    /** Marks [item] done or not: a habit for the day on screen, a task for good. */
+    fun setDone(item: CheckItem, done: Boolean) {
+        val date = day.value.toString()
+        viewModelScope.launch {
+            runCatching {
+                if (item.task) {
+                    saveTaskDone(item, if (done) date else "")
+                } else {
+                    checkRepository.setChecked(date, item.key, done)
+                }
+            }.onFailure { _goalError.value = it.message }
+        }
+    }
+
+    private suspend fun saveTaskDone(item: CheckItem, doneOn: String) {
+        val goal = goals.value.find { it.id == item.goalId } ?: return
+        repository.updateGoal(goal.copy(habits = goal.habits.map { if (it.id == item.habitId) it.copy(doneOn = doneOn) else it }))
+    }
 
     fun clearGoalError() {
         _goalError.value = null
@@ -55,6 +107,13 @@ class GoalViewModel(
     fun addDraftHabit(name: String = "", reminders: List<HabitReminder> = emptyList()): String {
         val id = UUID.randomUUID().toString()
         _draftHabits.value = _draftHabits.value + Habit(id = id, name = name, reminders = reminders.sortedByTime())
+        return id
+    }
+
+    /** "Add a task": a blank one-off task; returns its id. */
+    fun addDraftTask(): String {
+        val id = UUID.randomUUID().toString()
+        _draftHabits.value = _draftHabits.value + Habit(id = id, task = true)
         return id
     }
 

@@ -1,12 +1,12 @@
 package app.theone.android.backend.dashboard
 
 import app.theone.android.backend.database.diary.dto.DiaryEntry
-import app.theone.android.backend.database.diary.dto.Goal
 import app.theone.android.backend.database.meals.dto.MealSettings
 import app.theone.android.backend.database.settings.dto.EnergyUnit
 import app.theone.android.backend.database.settings.dto.Units
 import app.theone.android.backend.database.settings.dto.WeightUnit
 import app.theone.android.backend.database.workout.dto.StrengthSession
+import app.theone.android.backend.diary.goals.GoalToday
 import app.theone.android.backend.meals.MealsDay
 import app.theone.android.backend.workout.planner.PlanSnapshot
 import app.theone.android.backend.workout.planner.TrainingWeek
@@ -69,7 +69,7 @@ data class DashboardUi(
             plan: PlanSnapshot?,
             sessions: List<StrengthSession>,
             diaryEntries: List<DiaryEntry>,
-            goals: List<Goal>,
+            goals: List<GoalToday>,
             is24Hour: Boolean = true,
             units: Units = Units()
         ): DashboardUi {

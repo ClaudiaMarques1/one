@@ -16,6 +16,7 @@
 -keep class app.theone.android.backend.database.workout.dto.WorkoutTemplate { *; }
 -keep class app.theone.android.backend.database.workout.dto.TemplateExercise { *; }
 -keep class app.theone.android.backend.database.workout.dto.TemplateSet { *; }
+-keep class app.theone.android.backend.database.diary.dto.HabitChecks { *; }
 -keep class app.theone.android.backend.database.diary.dto.PeriodLog { *; }
 -keep class app.theone.android.backend.database.diary.dto.BodyCheckIn { *; }
 -keep class app.theone.android.backend.database.meals.dto.PlannedMeal { *; }

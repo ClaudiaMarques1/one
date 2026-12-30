@@ -31,7 +31,11 @@ data class Habit(
     val name: String = "",
     // Derived from `reminders` on save, so the goal list and older readers keep working.
     val timesOfDay: List<String> = emptyList(),
-    val reminders: List<HabitReminder> = emptyList()
+    val reminders: List<HabitReminder> = emptyList(),
+    // A task is ticked once and stays done; a habit starts unticked every day (#137).
+    val task: Boolean = false,
+    // The day a task was done ("yyyy-MM-dd"), "" while it's open. Habit ticks are stored per day, in HabitChecks.
+    val doneOn: String = ""
 )
 
 data class Goal(
