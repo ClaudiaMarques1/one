@@ -29,7 +29,9 @@
   save anything on the real project (`PERMISSION_DENIED`; 2026-12-11, and the user couldn't save entries on
   2026-12-12). `scripts/e2e.sh --restore` ends with `e2e/restore-real-account.yaml`: a normal launch with a clean
   state, then Continue with Google on the device's account.
-  Without `--restore`, or when it prints "Couldn't sign back in", do that by hand.
+  Without `--restore`, or when it prints "Couldn't sign back in", do that by hand: swipe the app away from recent apps, open it from its
+  icon, then sign out and Continue with Google. Signing out alone keeps test mode (`MainActivity.restart()` passes the extras on), so
+  Google sign-in fails with "Failed to connect to /10.0.2.2:9099" once the emulators have stopped (#125).
   The flows clear app state on every launch (`fresh-launch`), so local settings (theme, week start, cycle
   tracking) are back to defaults after a run.
 - **"Pixel Launcher isn't responding"** can cover the app after many restarts, so a flow fails on a screen that did load. Look at
