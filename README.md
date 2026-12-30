@@ -259,7 +259,8 @@ Permissions declared in `app/src/main/AndroidManifest.xml`:
 
 - Firebase Authentication with **email/password** and **Google Sign-In** (via Credential Manager +
   `googleid`), handled by `backend/auth/GoogleAuthClient.kt`
-- New passwords need at least 8 characters. Set the same minimum in Firebase Console -> Authentication -> Settings ->
+- New passwords need at least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character
+  (`PasswordRules.kt`). Set the same rules in Firebase Console -> Authentication -> Settings ->
   Password policy, without "force upgrade on sign-in"
 - **Forgot password?** on the sign-in screen emails a link to choose a new one; the message is the same for an email without
   an account
