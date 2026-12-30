@@ -18,9 +18,9 @@ Part of release 0.3.0, with #181.
 
 - [x] Charts, links from README and CLAUDE.md
 - [x] Every chart parses with Mermaid
-- [ ] Ticket `## Checks`, commit, push, PR
+- [x] Ticket `## Checks`, commit, push, draft PR
 - [ ] User: the charts look right on GitHub; CI
 
 ## Next step
 
-The GitHub batch.
+The user's Manual steps and CI, then merge after #181.
