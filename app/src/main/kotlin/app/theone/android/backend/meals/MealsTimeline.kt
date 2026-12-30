@@ -42,8 +42,8 @@ fun buildTimeline(day: MealsDay, settings: MealSettings): List<TimelineRow> {
 /** The rail line above row [index] is green when it and the row before are both eaten. */
 fun List<TimelineRow>.lineAboveEaten(index: Int): Boolean = index > 0 && this[index].eaten && this[index - 1].eaten
 
-/** kcal still to eat today: never below 0. */
-fun MealsDay.kcalLeft(): Int = (targets.kcal - eaten.kcal).coerceAtLeast(0)
+/** kcal still to eat today; below zero is how far over the target (#133). */
+fun MealsDay.kcalLeft(): Int = targets.kcal - eaten.kcal
 
 /** kcal planned but not eaten yet. */
 fun MealsDay.kcalMorePlanned(): Int = (planned.kcal - eaten.kcal).coerceAtLeast(0)

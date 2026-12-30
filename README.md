@@ -267,7 +267,7 @@ Permissions declared in `app/src/main/AndroidManifest.xml`:
 
 ### Home
 
-- **Today** - calories left, macros and water for the day, against the training or rest-day targets
+- **Today** - calories left (or how far over), macros and water for the day, against the training or rest-day targets
 - **Up next** - the next planned workout, with Start when it is today
 - **This week** at a glance, Meals and Diary tiles, and your goals
 - A **tip** you can save and four **nutrition guides**, each with its own page
