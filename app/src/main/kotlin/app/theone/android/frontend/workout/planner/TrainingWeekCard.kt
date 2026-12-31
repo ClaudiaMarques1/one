@@ -59,11 +59,13 @@ fun trainingPlanViewModel(): TrainingPlanViewModel = viewModel(
 
 /**
  * 5a "Training this week": collapsed by default with the week's progress line; expanded shows the progress
- * bars, the routine and Edit routine. With no routine yet, the whole card opens 4a to set one up.
+ * bars, the routine and Edit routine. With no routine yet, the whole card opens 4a to set one up. Once the plan has
+ * run its weeks (#95) it says so, with Edit routine in reach.
  */
 @Composable
 fun TrainingWeekCard(week: TrainingWeekUi, onToggle: () -> Unit, onEditRoutine: () -> Unit, modifier: Modifier = Modifier) {
     if (!week.loaded) return
+    val canExpand = week.hasRoutine && !week.ended
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -76,8 +78,8 @@ fun TrainingWeekCard(week: TrainingWeekUi, onToggle: () -> Unit, onEditRoutine: 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(role = Role.Button, onClick = if (week.hasRoutine) onToggle else onEditRoutine)
-                .semantics { if (week.hasRoutine) stateDescription = expandedText }
+                .clickable(role = Role.Button, onClick = if (canExpand) onToggle else onEditRoutine)
+                .semantics { if (canExpand) stateDescription = expandedText }
                 .padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -92,7 +94,7 @@ fun TrainingWeekCard(week: TrainingWeekUi, onToggle: () -> Unit, onEditRoutine: 
             Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = when {
-                        !week.hasRoutine -> Icons.Outlined.ChevronRight
+                        !canExpand -> Icons.Outlined.ChevronRight
                         week.expanded -> Icons.Outlined.ExpandLess
                         else -> Icons.Outlined.ExpandMore
                     },
@@ -103,7 +105,7 @@ fun TrainingWeekCard(week: TrainingWeekUi, onToggle: () -> Unit, onEditRoutine: 
         }
 
         AnimatedVisibility(
-            visible = week.hasRoutine && week.expanded,
+            visible = canExpand && week.expanded,
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut()
         ) {
@@ -120,12 +122,18 @@ fun TrainingWeekCard(week: TrainingWeekUi, onToggle: () -> Unit, onEditRoutine: 
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(week.routineLine, style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp, color = C.SecondaryText))
-                TextButton(onClick = onEditRoutine, modifier = Modifier.padding(top = 2.dp).height(36.dp)) {
-                    Icon(Icons.Outlined.Tune, contentDescription = null, tint = C.AccentOnContainer, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Edit routine", style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = C.AccentOnContainer))
-                }
+                EditRoutineButton(onEditRoutine)
             }
         }
+        if (week.ended) EditRoutineButton(onEditRoutine)
+    }
+}
+
+@Composable
+private fun EditRoutineButton(onClick: () -> Unit) {
+    TextButton(onClick = onClick, modifier = Modifier.padding(top = 2.dp).height(36.dp)) {
+        Icon(Icons.Outlined.Tune, contentDescription = null, tint = C.AccentOnContainer, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(4.dp))
+        Text("Edit routine", style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = C.AccentOnContainer))
     }
 }

@@ -1,5 +1,6 @@
 package app.theone.android.frontend.meals
 
+import app.theone.android.backend.database.settings.dto.EnergyUnit
 import app.theone.android.backend.meals.DayState
 import app.theone.android.backend.meals.ShoppingGroup
 import app.theone.android.backend.meals.ShoppingItem
@@ -31,7 +32,12 @@ class MealsLabelsTest {
         assertEquals("5:15 PM", formatMinutes(17 * 60 + 15, is24Hour = false, Locale.US))
         assertEquals("1,060 eaten of 2,500 · 900 more planned", timelineSummary(1060, 2500, 900))
         assertEquals("108 g left", gramsLeft(52, 160))
-        assertEquals("0 g left", gramsLeft(200, 160))
+        assertEquals("0 g left", gramsLeft(160, 160))
+        assertEquals("-40 g over", gramsLeft(200, 160))
+        assertEquals("kcal left today", kcalLeftLabel(0, isToday = true))
+        assertEquals("kcal over today", kcalLeftLabel(-250, isToday = true))
+        assertEquals("kJ over", kcalLeftLabel(-250, isToday = false, energy = EnergyUnit.KJ))
+        assertEquals("-250", formatKcal(-250))
         assertEquals("November", monthLabel(LocalDate.of(2026, 11, 19), Locale.UK))
         assertEquals("Thu", shortWeekday(LocalDate.of(2026, 11, 19), Locale.UK))
         assertEquals("Plan post-workout", planSlotLabel("Post-workout"))

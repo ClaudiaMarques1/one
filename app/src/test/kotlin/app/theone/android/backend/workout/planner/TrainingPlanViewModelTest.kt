@@ -6,6 +6,7 @@ import app.theone.android.backend.database.workout.FakeCardioRepository
 import app.theone.android.backend.database.workout.FakeStrengthRepository
 import app.theone.android.backend.database.workout.FakeTrainingPlanRepository
 import app.theone.android.backend.database.workout.FakeWorkoutTemplateRepository
+import app.theone.android.backend.database.workout.dto.CardioActivity
 import app.theone.android.backend.database.workout.dto.CardioSession
 import app.theone.android.backend.database.workout.dto.DayOverride
 import app.theone.android.backend.database.workout.dto.PlanMode
@@ -53,6 +54,8 @@ class TrainingPlanViewModelTest {
         launch(mainDispatcherRule.testDispatcher) { viewModel.week.collect {} }
         launch(mainDispatcherRule.testDispatcher) { viewModel.sheet.collect {} }
     }
+
+    private val running = PlanOptions.cardioId(CardioActivity.RUNNING)
 
     private val weekdayRoutine = TrainingRoutine(
         effectiveFrom = "2026-10-05",
@@ -142,7 +145,8 @@ class TrainingPlanViewModelTest {
         val sheet = viewModel.sheet.value!!
         assertEquals(weekdayRoutine, sheet.draft)
         assertEquals("Next: Leg day · Thu 15 Oct at 07:30", sheet.nextUp)
-        assertEquals(listOf("leg", "pull", "push"), sheet.templates.map { it.id })
+        assertEquals(listOf("leg", "pull", "push"), sheet.options.filter { it.activity == null }.map { it.id })
+        assertEquals(CardioActivity.entries, sheet.options.mapNotNull { it.activity })
     }
 
     @Test
@@ -215,6 +219,72 @@ class TrainingPlanViewModelTest {
         assertEquals("2026-10-13", plan.storedRoutines.last().splitAnchor)
         // Both saves were today, so the second overwrote the first: one version from 5 Oct, one from today.
         assertEquals(listOf("2026-10-05", "2026-10-13"), plan.storedRoutines.map { it.effectiveFrom })
+    }
+
+    @Test
+    fun `a new plan can run for some weeks from today`() = runTest {
+        backgroundScope.collectAll()
+        viewModel.openSheet()
+        assertNull(viewModel.sheet.value?.endsOn)
+
+        viewModel.setRunsForWeeks(true)
+        assertEquals(8, viewModel.sheet.value?.draft?.weeks)
+        repeat(9) { viewModel.changeWeeks(-1) }
+        assertEquals(1, viewModel.sheet.value?.draft?.weeks)
+        assertEquals(LocalDate.of(2026, 10, 19), viewModel.sheet.value?.endsOn)
+        viewModel.save {}
+
+        val saved = plan.storedRoutines.single()
+        assertEquals(1, saved.weeks)
+        assertEquals(LocalDate.of(2026, 10, 19), TrainingSchedule.endDate(saved))
+
+        viewModel.openSheet()
+        repeat(60) { viewModel.changeWeeks(1) }
+        assertEquals(MAX_WEEKS, viewModel.sheet.value?.draft?.weeks)
+        viewModel.setRunsForWeeks(false)
+        viewModel.save {}
+        assertNull(plan.storedRoutines.single().weeks)
+    }
+
+    @Test
+    fun `editing a running plan keeps its end date, and it can't end before today`() = runTest {
+        plan = FakeTrainingPlanRepository(routines = listOf(weekdayRoutine.copy(weeks = 3)))
+        backgroundScope.collectAll()
+
+        viewModel.openSheet()
+        viewModel.changeTarget(1)
+        assertEquals(LocalDate.of(2026, 10, 25), viewModel.sheet.value?.endsOn)
+        viewModel.save {}
+        assertEquals("2026-10-13", plan.storedRoutines.last().effectiveFrom)
+        assertEquals(LocalDate.of(2026, 10, 25), TrainingSchedule.endDate(plan.storedRoutines.last()))
+
+        // Today is in its second week.
+        viewModel.openSheet()
+        repeat(3) { viewModel.changeWeeks(-1) }
+        assertEquals(2, viewModel.sheet.value?.minWeeks)
+        assertEquals(2, viewModel.sheet.value?.draft?.weeks)
+    }
+
+    @Test
+    fun `an ended plan says so, and saving it again starts from today`() = runTest {
+        val split = TrainingRoutine(
+            effectiveFrom = "2026-10-05",
+            mode = PlanMode.SPLIT,
+            splitDays = listOf("MONDAY", "TUESDAY"),
+            splitOrder = listOf("push", "leg"),
+            weeks = 1
+        )
+        plan = FakeTrainingPlanRepository(routines = listOf(split))
+        backgroundScope.collectAll()
+        assertTrue(viewModel.week.value.ended)
+        assertEquals("Plan ended Sun 11 Oct", viewModel.week.value.note)
+
+        viewModel.openSheet()
+        viewModel.save {}
+        val saved = plan.storedRoutines.last()
+        assertEquals(LocalDate.of(2026, 10, 19), TrainingSchedule.endDate(saved))
+        assertEquals("2026-10-13", saved.splitAnchor)
+        assertFalse(viewModel.week.value.ended)
     }
 
     @Test
@@ -352,6 +422,55 @@ class TrainingPlanViewModelTest {
         assertEquals(LocalDate.of(2026, 10, 19), viewModel.dayEditor.value?.date)
         viewModel.toggleUpcomingDay(LocalDate.of(2026, 10, 19))
         assertNull(viewModel.dayEditor.value)
+    }
+
+    @Test
+    fun `cardio can be planned on a weekday and shows by its activity`() = runTest {
+        backgroundScope.collectAll()
+        viewModel.openSheet()
+        viewModel.setWeekdayTemplate(DayOfWeek.THURSDAY, running)
+        viewModel.save {}
+
+        assertEquals(mapOf("THURSDAY" to WeekdaySlot("cardio:RUNNING")), plan.storedRoutines.single().weekdayPlan)
+        assertEquals("By weekday: Thu Running", viewModel.week.value.routineLine)
+        viewModel.openSheet()
+        assertEquals("Next: Running · Thu 15 Oct at 18:00", viewModel.sheet.value?.nextUp)
+        assertEquals(1, viewModel.week.value.week.planned)
+    }
+
+    @Test
+    fun `a split mixes templates and cardio, and adding a workout keeps to the templates`() = runTest {
+        plan = FakeTrainingPlanRepository(routines = listOf(weekdayRoutine))
+        backgroundScope.collectAll()
+        viewModel.openSheet()
+        viewModel.setMode(PlanMode.SPLIT)
+        viewModel.setSplitTemplate(1, running)
+        viewModel.addSplit()
+        assertEquals(listOf("push", running, "leg"), viewModel.sheet.value?.draft?.splitOrder)
+    }
+
+    @Test
+    fun `without templates cardio can still be planned`() = runTest {
+        val cardioOnly = TrainingPlanViewModel(settings, plan, FakeWorkoutTemplateRepository(), sessions, today, cardio)
+        backgroundScope.launch(mainDispatcherRule.testDispatcher) { cardioOnly.sheet.collect {} }
+        cardioOnly.openSheet()
+        cardioOnly.setMode(PlanMode.SPLIT)
+
+        val sheet = cardioOnly.sheet.value!!
+        assertFalse(sheet.hasTemplates)
+        assertEquals(listOf(running), sheet.draft.splitOrder)
+    }
+
+    @Test
+    fun `a day can be changed to cardio for once`() = runTest {
+        plan = FakeTrainingPlanRepository(routines = listOf(weekdayRoutine))
+        backgroundScope.collectAll()
+        backgroundScope.collectDays()
+        viewModel.openDay(LocalDate.of(2026, 10, 15))
+        viewModel.setDayTemplate(thu15(), PlanOptions.cardioId(CardioActivity.CYCLING))
+
+        assertEquals("cardio:CYCLING", plan.storedOverrides.single().templateId)
+        assertEquals("Changed for this day only", viewModel.dayEditor.value?.status)
     }
 
     @Test

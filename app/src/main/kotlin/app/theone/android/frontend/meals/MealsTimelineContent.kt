@@ -231,7 +231,7 @@ private fun TimelineSummary(day: MealsDay, isToday: Boolean) {
                         append(formatKcal(day.kcalLeft(), energy))
                     }
                     withStyle(SpanStyle(fontSize = 15.sp, fontWeight = FontWeight.Medium, color = MealsColors.Accent)) {
-                        append(if (isToday) "  ${energy.label} left today" else "  ${energy.label} left")
+                        append("  ${kcalLeftLabel(day.kcalLeft(), isToday, energy)}")
                     }
                 },
                 style = TextStyle(fontFeatureSettings = TabularNumbers)

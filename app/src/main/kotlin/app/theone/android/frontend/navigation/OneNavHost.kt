@@ -378,6 +378,7 @@ fun OneNavHost(authViewModel: AuthViewModel) {
                 }
                 composable(Destination.Account.route) {
                     val signOutState by authViewModel.signOutState.collectAsState()
+                    val passwordState by authViewModel.passwordChangeState.collectAsState()
                     NeutralTheme {
                         AccountDetailsScreen(
                             profile = profile,
@@ -385,7 +386,10 @@ fun OneNavHost(authViewModel: AuthViewModel) {
                             signOutState = signOutState,
                             onSignOut = authViewModel::signOut,
                             onSignOutAnyway = authViewModel::signOutAnyway,
-                            onStaySignedIn = authViewModel::staySignedIn
+                            onStaySignedIn = authViewModel::staySignedIn,
+                            passwordState = passwordState,
+                            onChangePassword = authViewModel::changePassword,
+                            onPasswordClosed = authViewModel::closePasswordChange
                         )
                     }
                 }

@@ -79,6 +79,7 @@ Not `@`-imported (0 tokens until read) - open the one that matches the task:
 - `.claude/rules/self-healing.md` — where a correction goes, and the format for a new rule.
 - `.claude/ci-cd/ci-cd-rules.md` — CI triggers, job, placeholder config, local equivalents.
 - `.claude/skills/skills.md` — every skill, its trigger, and its branch restrictions.
+- `docs/flowcharts/README.md` - screens, data flow, storage and release charts; update it when a change makes one wrong.
 - `.claude/notes/` — non-obvious gotchas (What / Why it matters / Reference).
 - `.claude/plans/` — one plan per issue/branch (decisions, checklist, next step); read at session start.
 

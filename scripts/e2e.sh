@@ -177,7 +177,7 @@ if [ -n "${CI:-}" ]; then exit "$status"; fi
 # The flows end signed in as an emulator-only @one.test user, which can't save anything once the app is back
 # on the real project. --restore signs back in with the device's Google account.
 if [ -z "$RESTORE" ]; then
-  echo "The app is signed in as a test user. Before testing by hand: sign out, then Continue with Google (or run with --restore)."
+  echo "The app is still in test mode, signed in as a test user. Before testing by hand: swipe it away from recent apps and open it from its icon, then sign out and Continue with Google (or run with --restore)."
   exit "$status"
 fi
 echo "Signing back in with the device's Google account (real Firebase)..."

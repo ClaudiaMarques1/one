@@ -28,4 +28,6 @@ Firebase's sign-in); settings are included. Raise it only if a change adds sensi
 ## More on the baseline
 
 - **Auth:** the clean-up follows the Firebase user, so it also runs when the app starts with nobody signed in (`AuthViewModel.onUser`).
+- **Passwords (#154):** changing one asks for the current password first, `PasswordChange.kt`; "Forgot password?" answers the same for an
+  unknown email, `PasswordReset.kt`. Typed passwords stay out of saved state (`remember`, not `rememberSaveable`).
 - **Manifest:** the app also has the permissions `VIBRATE` and `ACCESS_NOTIFICATION_POLICY` (do not disturb during a workout).

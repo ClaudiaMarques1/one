@@ -3,13 +3,14 @@
 What we check, what we found, and what is still open.
 
 > [!NOTE]
-> **Latest check: 2026-12-29.** No user could reach another user's data. The main weakness, what stays on a phone after
-> signing out, is fixed since ([#155](https://github.com/ClaudiaMarques1/one/issues/155)).
+> **Latest check: 2026-12-31.** Nothing new was found, and no user could reach another user's data. Three Low points from
+> the first check are still open. What stayed on a phone after signing out is fixed ([#155](https://github.com/ClaudiaMarques1/one/issues/155)).
 
 ## Reports
 
 | Date | Security review | Pen test | 🔴 Critical | 🟠 High | 🟡 Medium | 🔵 Low |
 | ---- | --------------- | -------- | :---------: | :-----: | :-------: | :----: |
+| 2026-12-31 | [Findings](2026-12-31-security-report.md) | [Attacks and results](2026-12-31-pen-test-report.md) | 0 | 0 | 0 | 3 |
 | 2026-12-29 | [Findings and fixes](2026-12-29-security-report.md) | [Attacks and results](2026-12-29-pen-test-report.md) | 0 | 0 | 1 | 6 |
 
 - **Security review:** reads the code and lists what could be abused, how bad it is and how to fix it.
@@ -21,7 +22,7 @@ What we check, what we found, and what is still open.
 | ------- | :------: | ------ |
 | Signing up with a used email says it is in use | 🔵 Low | Kept: without it people wouldn't know why sign-up fails |
 | The Firebase client config is in the public git history | 🔵 Low | Check the API key's restrictions by hand |
-| Firebase writes the email to the device log at sign-up | 🔵 Low | None: suggested to accept |
+| Firebase writes the email to the device log at sign-up, sign-in and reset | 🔵 Low | None: suggested to accept |
 
 ## Fixed
 

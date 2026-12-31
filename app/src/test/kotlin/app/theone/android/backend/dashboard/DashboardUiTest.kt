@@ -27,9 +27,14 @@ class DashboardUiTest {
 
     private val push = WorkoutTemplate(id = "push", name = "Push day", exercises = List(5) { TemplateExercise("Ex $it") })
 
-    private fun plan(vararg days: Int, logged: Set<LocalDate> = emptySet(), templates: List<WorkoutTemplate> = listOf(push)) =
+    private fun plan(
+        vararg days: Int,
+        logged: Set<LocalDate> = emptySet(),
+        templates: List<WorkoutTemplate> = listOf(push),
+        id: String = "push"
+    ) =
         PlanSnapshots.build(
-            sessions = days.map { PlannedSession(d(it), d(it), "push", LocalTime.of(18, 0)) },
+            sessions = days.map { PlannedSession(d(it), d(it), id, LocalTime.of(18, 0)) },
             loggedDates = logged,
             templates = templates,
             today = d(13),
@@ -61,6 +66,15 @@ class DashboardUiTest {
         val upNext = build(plan(15)).upNext
         assertEquals("Push day", upNext?.name)
         assertNull(upNext?.startTemplateId)
+    }
+
+    @Test
+    fun `planned cardio is up next by its activity, with Start today`() {
+        val upNext = build(plan(13, templates = emptyList(), id = "cardio:RUNNING")).upNext
+        assertEquals("Running", upNext?.name)
+        assertEquals("Cardio", upNext?.detail)
+        assertEquals("cardio:RUNNING", upNext?.startTemplateId)
+        assertNull(build(plan(15, id = "cardio:RUNNING")).upNext?.startTemplateId)
     }
 
     @Test

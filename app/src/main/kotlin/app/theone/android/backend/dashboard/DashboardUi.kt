@@ -1,12 +1,12 @@
 package app.theone.android.backend.dashboard
 
 import app.theone.android.backend.database.diary.dto.DiaryEntry
-import app.theone.android.backend.database.diary.dto.Goal
 import app.theone.android.backend.database.meals.dto.MealSettings
 import app.theone.android.backend.database.settings.dto.EnergyUnit
 import app.theone.android.backend.database.settings.dto.Units
 import app.theone.android.backend.database.settings.dto.WeightUnit
 import app.theone.android.backend.database.workout.dto.StrengthSession
+import app.theone.android.backend.diary.goals.GoalToday
 import app.theone.android.backend.meals.MealsDay
 import app.theone.android.backend.workout.planner.PlanSnapshot
 import app.theone.android.backend.workout.planner.TrainingWeek
@@ -35,7 +35,7 @@ data class UpNextUi(
     val label: String,
     val name: String,
     val detail: String,
-    /** Set only when the session is today - the card then shows Start. */
+    /** A template id or a cardio plan id (`PlanOptions`). Set only when the session is today - the card then shows Start. */
     val startTemplateId: String?
 )
 
@@ -69,7 +69,7 @@ data class DashboardUi(
             plan: PlanSnapshot?,
             sessions: List<StrengthSession>,
             diaryEntries: List<DiaryEntry>,
-            goals: List<Goal>,
+            goals: List<GoalToday>,
             is24Hour: Boolean = true,
             units: Units = Units()
         ): DashboardUi {
@@ -119,6 +119,14 @@ data class DashboardUi(
 
         private fun upNext(plan: PlanSnapshot?, sessions: List<StrengthSession>, today: LocalDate, is24Hour: Boolean): UpNextUi? {
             val next = plan?.next ?: return null
+            plan.nextActivity?.let { activity ->
+                return UpNextUi(
+                    label = DashboardText.upNextLabel(next, today, is24Hour),
+                    name = activity.label,
+                    detail = "Cardio",
+                    startTemplateId = next.templateId.takeIf { next.date == today }
+                )
+            }
             val template = plan.nextTemplate ?: return null
             return UpNextUi(
                 label = DashboardText.upNextLabel(next, today, is24Hour),

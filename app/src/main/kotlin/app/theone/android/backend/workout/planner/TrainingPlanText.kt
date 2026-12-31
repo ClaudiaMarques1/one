@@ -60,6 +60,9 @@ object TrainingPlanText {
         if (week.target > 0 && week.done >= week.target) append(" · target reached")
     }
 
+    /** The week card once the plan has run its weeks (#95): `Plan ended Sun 18 Jan`. */
+    fun endedNote(end: LocalDate): String = "Plan ended ${shortDate(end)}"
+
     /**
      * `By weekday: Mon Push, Thu Leg` or `Rotating split: Push → Pull → Leg on Mon, Tue, Thu, Fri at 18:00`.
      * Templates missing from [names] (deleted) are left out, as the schedule treats them as rest.

@@ -5,6 +5,7 @@ the body of the GitHub release.
 
 | Release | Date | Notes |
 | ------- | ---- | ----- |
+| [0.3.0](0.3.0.md) | 2026-12-31 | Cross off habits and tasks, recipe photos and suggestions, cardio in the planner, and password changes |
 | [0.2.0](0.2.0.md) | 2026-12-30 | Sign-out removes your data from the phone, and release builds load all saved data |
 | [0.1.0](0.1.0.md) | 2026-12-29 | First release: workouts, meals, diary, goals and calendar in one app |
 

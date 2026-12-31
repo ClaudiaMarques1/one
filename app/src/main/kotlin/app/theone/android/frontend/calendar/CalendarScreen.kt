@@ -82,7 +82,7 @@ fun CalendarScreen(
     val planError by trainingPlan.planError.collectAsState()
     val planStates by trainingPlan.monthStates.collectAsState()
     val dayEditor by trainingPlan.dayEditor.collectAsState()
-    val planTemplates by trainingPlan.templates.collectAsState()
+    val planOptions by trainingPlan.options.collectAsState()
 
     // #78: the planner loads the shown month's day states and overrides.
     val shownMonth = selectedDate.take(7)
@@ -113,7 +113,7 @@ fun CalendarScreen(
             when {
                 editor == null -> Unit
                 editor.kind == EditorKind.PAST -> editor.missedLine?.let { MissedCard(it) }
-                else -> TrainingPlanDayCard(editor, planTemplates, trainingPlan) { follow(it.toString()) }
+                else -> TrainingPlanDayCard(editor, planOptions, trainingPlan) { follow(it.toString()) }
             }
         },
         // A planner error shows in its sheet while that's open, otherwise here.

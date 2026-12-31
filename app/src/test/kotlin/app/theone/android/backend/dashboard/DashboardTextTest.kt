@@ -3,8 +3,10 @@ package app.theone.android.backend.dashboard
 import app.theone.android.backend.database.diary.dto.DiaryEntry
 import app.theone.android.backend.database.diary.dto.Goal
 import app.theone.android.backend.database.diary.dto.Habit
+import app.theone.android.backend.database.diary.dto.HabitReminder
 import app.theone.android.backend.database.meals.dto.MealSlot
 import app.theone.android.backend.database.meals.dto.PlannedMeal
+import app.theone.android.backend.diary.goals.goalToday
 import app.theone.android.backend.meals.SlotMeals
 import app.theone.android.backend.workout.planner.DayState
 import app.theone.android.backend.workout.planner.PlanDay
@@ -37,10 +39,10 @@ class DashboardTextTest {
     }
 
     @Test
-    fun `ring shows kcal left, then over and full past the target`() {
-        assertEquals(CalorieRing(left = 1020, over = 0, progress = 1480f / 2500f), DashboardText.ring(1480, 2500))
-        assertEquals(CalorieRing(left = 0, over = 120, progress = 1f), DashboardText.ring(2620, 2500))
-        assertEquals(CalorieRing(left = 2500, over = 0, progress = 0f), DashboardText.ring(0, 2500))
+    fun `ring shows kcal left, below zero and full past the target`() {
+        assertEquals(CalorieRing(left = 1020, progress = 1480f / 2500f), DashboardText.ring(1480, 2500))
+        assertEquals(CalorieRing(left = -120, progress = 1f), DashboardText.ring(2620, 2500))
+        assertEquals(CalorieRing(left = 2500, progress = 0f), DashboardText.ring(0, 2500))
         assertEquals(1f, DashboardText.ring(0, 0).progress)
     }
 
@@ -159,14 +161,45 @@ class DashboardTextTest {
         assertEquals("No entries yet", DashboardText.diaryLine(emptyList(), today))
     }
 
-    @Test
-    fun `goal rows take the first three habits across goals`() {
-        val goals = listOf(
-            Goal(name = "Later", createdAt = 2, habits = listOf(Habit(name = "Stretch"), Habit(name = "Read"))),
-            Goal(name = "First", createdAt = 1, habits = listOf(Habit(name = "Water"), Habit(name = " "), Habit(name = "Walk")))
+    private fun goalsToday(vararg checks: String) = listOf(
+        Goal(
+            id = "2",
+            createdAt = 2,
+            habits = listOf(Habit(id = "late", name = "Read", reminders = listOf(HabitReminder(id = "t", hour = 21))))
+        ),
+        Goal(
+            id = "1",
+            createdAt = 1,
+            habits = listOf(
+                Habit(id = "task", name = "Buy shoes", task = true),
+                Habit(id = "old", name = "Sign up", task = true, doneOn = "2026-10-01"),
+                Habit(id = "any", name = "Stretch"),
+                Habit(id = "early", name = "Water", reminders = listOf(HabitReminder(id = "t", hour = 7)))
+            )
         )
-        assertEquals(GoalRows(listOf("Water", "Walk", "Stretch")), DashboardText.goalRows(goals))
-        assertEquals(GoalRows(listOf("Water", "Walk")), DashboardText.goalRows(goals.drop(1)))
-        assertEquals(GoalRows(emptyList()), DashboardText.goalRows(emptyList()))
+    ).map { goalToday(it, checks.toSet(), "2026-10-13") }
+
+    @Test
+    fun `goal rows go by time, then habits without one, then open tasks`() {
+        val rows = DashboardText.goalRows(goalsToday())
+        assertEquals(listOf("Water", "Read", "Stretch"), rows.items.map { it.name })
+        assertEquals(0 to 4, rows.done to rows.total)
+        assertEquals(GoalRows(), DashboardText.goalRows(emptyList()))
+    }
+
+    @Test
+    fun `goal rows stay until all three are ticked, then show the next`() {
+        val two = DashboardText.goalRows(goalsToday("early:t", "any"))
+        assertEquals(listOf("Water", "Read", "Stretch"), two.items.map { it.name })
+        assertEquals(2 to 4, two.done to two.total)
+
+        val three = DashboardText.goalRows(goalsToday("early:t", "any", "late:t"))
+        assertEquals(listOf("Buy shoes"), three.items.map { it.name })
+    }
+
+    @Test
+    fun `no goal rows are left once everything is done`() {
+        val onlyHabits = goalsToday("late:t").take(1)
+        assertEquals(GoalRows(emptyList(), done = 1, total = 1), DashboardText.goalRows(onlyHabits))
     }
 }

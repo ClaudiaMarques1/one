@@ -15,6 +15,12 @@ class CalendarMealLabelsTest {
     }
 
     @Test
+    fun `week calories are for the meals it counts`() {
+        assertEquals("800 kcal eaten", mealsKcalLabel(1850, kcalEaten = 800, isPast = true, locale = Locale.ENGLISH))
+        assertEquals("1,850 kcal planned", mealsKcalLabel(1850, kcalEaten = 800, isPast = false, locale = Locale.ENGLISH))
+    }
+
+    @Test
     fun `week summary adds meal days only when there are some`() {
         assertEquals("3 workouts · 4 diary", weekSummaryLabel(3, 4, 0))
         assertEquals("3 workouts · 4 diary · 1 meal day", weekSummaryLabel(3, 4, 1))

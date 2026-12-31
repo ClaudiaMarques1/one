@@ -1,6 +1,7 @@
 package app.theone.android.backend.auth
 
 import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import org.junit.Assert.assertEquals
@@ -20,6 +21,13 @@ class SignInErrorTest {
         )
 
         assertEquals(setOf<String?>(WRONG_SIGN_IN), errors.map(::signInErrorMessage).toSet())
+    }
+
+    @Test
+    fun `a blocked sign-in says what to do`() {
+        val blocked = FirebaseTooManyRequestsException("We have blocked all requests from this device due to unusual activity.")
+
+        assertEquals("Too many tries. Wait a few minutes, or reset your password.", signInErrorMessage(blocked))
     }
 
     @Test

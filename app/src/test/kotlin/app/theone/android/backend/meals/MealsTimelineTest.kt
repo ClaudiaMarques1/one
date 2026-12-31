@@ -93,7 +93,8 @@ class MealsTimelineTest {
         assertEquals(1440, mockDay.kcalLeft()) // 2,500 - 1,060
         assertEquals(1080, mockDay.kcalMorePlanned()) // 2,140 planned - 1,060 eaten
         val over = mockDay.copy(eaten = MacroTotals(kcal = 2600))
-        assertEquals(0, over.kcalLeft())
+        assertEquals(over.targets.kcal - over.eaten.kcal, over.kcalLeft())
+        assertTrue(over.kcalLeft() < 0)
     }
 
     @Test

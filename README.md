@@ -3,7 +3,7 @@
 **One** is an Android app for tracking gym and life in one place - workouts, calendar, meals, and diary.
 
 **Latest release:** [0.1.0](docs/releases/0.1.0.md) (2026-12-29) · [All releases](docs/releases/README.md) ·
-[Testing](docs/testing/README.md) · [Security](docs/security/README.md)
+[Testing](docs/testing/README.md) · [Security](docs/security/README.md) · [Flowcharts](docs/flowcharts/README.md)
 
 Built with **Kotlin** and **Jetpack Compose** on the client and **Firebase** (Authentication + Cloud
 Firestore) as the backend, in a single module split into `backend/` and `frontend/`.
@@ -66,7 +66,7 @@ Each change is tracked as an issue with a checklist of automated and manual chec
 │   ├── libs.versions.toml                        # Version catalog - the only place versions live
 │   └── gradle-daemon-jvm.properties              # Self-provisioning JDK 25 toolchain
 │
-├── docs/                                         # Releases, testing, security, ideas and screenshots per ticket
+├── docs/                                         # Releases, testing, security, flowcharts, ideas and screenshots per ticket
 ├── e2e/                                          # Maestro end-to-end flows
 ├── scripts/                                      # Emulator, E2E, pen test and release scripts
 ├── .github/workflows/                            # CI, E2E on demand, release checks
@@ -259,6 +259,11 @@ Permissions declared in `app/src/main/AndroidManifest.xml`:
 
 - Firebase Authentication with **email/password** and **Google Sign-In** (via Credential Manager +
   `googleid`), handled by `backend/auth/GoogleAuthClient.kt`
+- New passwords need at least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character
+  (`PasswordRules.kt`). Set the same rules in Firebase Console -> Authentication -> Settings ->
+  Password policy, without "force upgrade on sign-in"
+- **Forgot password?** on the sign-in screen emails a link to choose a new one; the message is the same for an email without
+  an account
 - Sign-in renders on a fixed black-and-white screen, independent of the rest of the app's theme
 - Signing out removes the user's data from the phone: the offline copy, reminders and personal settings. It asks first when
   changes made offline aren't saved yet. Reminders come back after signing in again
@@ -267,12 +272,13 @@ Permissions declared in `app/src/main/AndroidManifest.xml`:
 
 ### Home
 
-- **Today** - calories left, macros and water for the day, against the training or rest-day targets
-- **Up next** - the next planned workout, with Start when it is today
-- **This week** at a glance, Meals and Diary tiles, and your goals
+- **Today** - calories left (or how far over), macros and water for the day, against the training or rest-day targets
+- **Up next** - the next planned workout or cardio activity, with Start when it is today
+- **This week** at a glance, Meals and Diary tiles, and your goals: tap to cross off today's
+  habits and open tasks
 - A **tip** you can save and four **nutrition guides**, each with its own page
 - The profile picture (account photo, or initials) opens the **profile drawer**: Account details (name, email,
-  sign-in method, Sign out), Settings, Support, FAQ, Contact us and Report a problem
+  sign-in method, Change password for email accounts, Sign out), Settings, Support, FAQ, Contact us and Report a problem
 
 ### Settings
 
@@ -284,7 +290,7 @@ Stored on the device with DataStore, so they work offline.
 | Workout | Rest timer vibration, default rest timer, Do Not Disturb during workouts, music app, kg / lb, km / miles |
 | Meals | Slots and their times, training and rest-day targets (macros as a percentage split), water goal, litres / UK fl oz, kcal / kJ |
 | Diary | cm / inches, menstrual cycle tracking and the usual cycle length |
-| About | App version; terms and privacy policy are still to come |
+| About | Terms, privacy policy, a link to TheMealDB (where the recipes and photos come from) and the app version |
 
 Data is always stored in metric; units only change what is shown and typed.
 
@@ -326,12 +332,14 @@ Data is always stored in metric; units only change what is shown and typed.
 
 - **Training plan sheet** (Calendar -> Training this week -> Edit routine): repeat **by weekday** (a
   template and time per day) or as a **rotating split** (training days, an A-F order of templates, one
-  start time), plus a weekly target. Save plan stores a new routine version from today, so past days
-  keep the plan they had
-- **Training this week** card in Calendar: `N of T done · M more planned`, progress bars and the routine
+  start time), plus a weekly target and how long it runs: forever, or 1-52 weeks. Save plan stores a new routine
+  version from today, so past days keep the plan they had; editing a running plan keeps its end date
+- **Training this week** card in Calendar: `N of T done · M more planned`, progress bars and the routine;
+  "Plan ended" once the last week is over
 - **Day editor** (a day in Calendar, or a row in the sheet's Upcoming tab): change the workout or time
   for that day only, move it to a free day this week, skip it (a split's order carries on), reset, or
   plan a workout on a rest day. Changes are one-off overrides on the session's original date
+- **Cardio** can be planned like a template, per activity (Running, Cycling, ...), also without any templates
 - A routine day whose template was deleted counts as a rest day
 - Reminders and Google Calendar sync are planned next
 
@@ -340,7 +348,8 @@ Data is always stored in metric; units only change what is shown and typed.
 - **Month** - stat tiles (workouts, diary entries, meals eaten / planned), each day tinted with
   diagonal bands for what it holds (workout, meals, diary), dashed outlines on **planned** and
   **missed** training days, and a day sheet with the training plan, workouts, cardio, meals and the diary entry
-- **Week** and **Day** views with an agenda; a Today button returns to the current period
+- **Week** and **Day** views with an agenda; a Today button returns to the current period. An empty day
+  offers Log workout, Log meal (opens Meals on that date) and Diary entry
 - With cycle tracking on: logged and predicted period days, and a card to log a start or an end
 
 ### Diary
@@ -348,8 +357,8 @@ Data is always stored in metric; units only change what is shown and typed.
 - **Journal** - "+ Add Entry" opens a composer: emoji mood, 1-10 energy and sleep sliders, a tappable
   body silhouette (plus chips for back/glutes/hamstrings) to mark sore areas, and a one-line
   reflection prompt
-- **Goals** - goals made of habits, each tagged to one or more times of day
-  (Morning/Afternoon/Evening/Night)
+- **Goals** - goals made of daily habits and one-off tasks. Tap one to cross it off, again to undo. A habit with
+  several times is crossed off per time; habits start again every day, a task stays done
 - **Body check-in** card on the Journal tab: weight, waist, chest, hips, arm and thigh (all optional, one
   check-in a day), the weight change since the last one, and a history with edit / delete
 - **Cycle tracking** (off by default) - period flow and symptoms in a journal entry, shown in the Calendar.
@@ -367,7 +376,7 @@ Data is always stored in metric; units only change what is shown and typed.
 - **Food Diary** - a weekly timeline with a Rest day switch, a Week plan (copy days or the whole week,
   clear a day), Add meal (favourites, your recipes, your foods or a whole meal typed as new), eaten ticks, water, and a shopping
   list built from planned recipes
-- **Recipes** - the recipes you write, Search Recipe (TheMealDB, with estimated calories and macros), and Foods.
+- **Recipes** - the recipes you write, Search Recipe (TheMealDB, with photos, suggestions by cuisine, and estimated calories and macros), and Foods.
   Adding a recipe to a day asks for the number of servings
 - **Foods** - your own foods with calories and macros per 100 g / 100 ml (worked out per 1 g / 1 ml and per pack), added
   by hand, by word search or by barcode (both Open Food Facts). Values can be typed for 1, 100 or the whole pack, in g or ml. Hearted foods show in the Add sheet's
@@ -406,6 +415,7 @@ All app data is per-user and lives under `users/{uid}/`:
 | `users/{uid}/bodyMeasurements`      | `backend/database/diary/dao/FirestoreBodyCheckInRepository.kt` | `BodyCheckIn` (doc id = date) |
 | `users/{uid}/periods`               | `backend/database/diary/dao/FirestoreCycleRepository.kt` | `PeriodLog` |
 | `users/{uid}/goals`                 | `backend/database/diary/dao/FirestoreGoalRepository.kt` | `Goal` (+ habits)        |
+| `users/{uid}/habitChecks`           | `backend/database/diary/dao/FirestoreHabitCheckRepository.kt` | `HabitChecks` (doc id = date) |
 | `users/{uid}/strengthSessions`      | `backend/database/workout/dao/FirestoreStrengthRepository.kt` | `StrengthSession`        |
 | `users/{uid}/cardioSessions`        | `backend/database/workout/dao/FirestoreCardioRepository.kt` | `CardioSession`         |
 | `users/{uid}/workoutTemplates`      | `backend/database/workout/dao/FirestoreWorkoutTemplateRepository.kt` | `WorkoutTemplate`     |
@@ -563,8 +573,7 @@ Cardio), Meals and Diary.
 
 | Area | Planned |
 | ---- | ------- |
-| Workout | Reminders and Google Calendar for the training plan ([#101](https://github.com/ClaudiaMarques1/one/issues/101)), how long a routine lasts ([#95](https://github.com/ClaudiaMarques1/one/issues/95)), a Mobility tab ([#111](https://github.com/ClaudiaMarques1/one/issues/111)) |
-| Goals | Tick off today's habits ([#96](https://github.com/ClaudiaMarques1/one/issues/96)) |
+| Workout | Reminders and Google Calendar for the training plan ([#101](https://github.com/ClaudiaMarques1/one/issues/101)), a Mobility tab ([#111](https://github.com/ClaudiaMarques1/one/issues/111)) |
 | App | More languages ([#97](https://github.com/ClaudiaMarques1/one/issues/97)), guest mode ([#98](https://github.com/ClaudiaMarques1/one/issues/98)), terms and conditions ([#103](https://github.com/ClaudiaMarques1/one/issues/103)) |
 
 All open work is in the [issues](https://github.com/ClaudiaMarques1/one/issues).
@@ -580,7 +589,8 @@ All open work is in the [issues](https://github.com/ClaudiaMarques1/one/issues).
 - The sign-in screen stays black-on-white in dark mode - neither design handover covers it.
 - Settings are only stored on the phone, so signing out resets them (except theme, week start and units), also for the same user.
 - Open security findings: [`docs/security/README.md`](docs/security/README.md).
-- Habits can't be ticked off yet; Home shows them read-only.
+- Goals only show what is done today: there is no history, and a reminder still fires for a habit that is already done.
+  Tasks have no due date or reminder.
 - CI has no device on pull requests: instrumented tests (`connectedAndroidTest`) and on-screen checks stay manual,
   on the emulator. The E2E flows can be started by hand on GitHub.
 

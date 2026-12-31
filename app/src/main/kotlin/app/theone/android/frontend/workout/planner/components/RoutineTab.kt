@@ -37,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.theone.android.R
 import app.theone.android.backend.database.workout.dto.DEFAULT_TRAINING_TIME
 import app.theone.android.backend.database.workout.dto.PlanMode
 import app.theone.android.backend.workout.planner.PlanSheetUi
@@ -64,9 +66,9 @@ internal fun RoutineTab(sheet: PlanSheetUi, viewModel: TrainingPlanViewModel, mo
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         ModeCards(mode = sheet.draft.mode, onModeChange = viewModel::setMode)
-        if (sheet.templates.isEmpty()) {
+        if (!sheet.hasTemplates) {
             Text(
-                "Create a workout template in Workout first - the plan picks from your templates.",
+                stringResource(R.string.planner_no_templates),
                 style = TextStyle(fontSize = 13.sp, color = C.SecondaryText),
                 modifier = Modifier.padding(horizontal = 8.dp)
             )
@@ -76,6 +78,7 @@ internal fun RoutineTab(sheet: PlanSheetUi, viewModel: TrainingPlanViewModel, mo
             PlanMode.SPLIT -> SplitCards(sheet, viewModel)
         }
         TargetCard(sheet, onChange = viewModel::changeTarget)
+        RunsForCard(sheet, onWeeksOn = viewModel::setRunsForWeeks, onChange = viewModel::changeWeeks)
     }
 }
 
@@ -120,7 +123,7 @@ private fun WeekdayCard(sheet: PlanSheetUi, viewModel: TrainingPlanViewModel) {
         sheet.weekDays.forEachIndexed { i, day ->
             if (i > 0) HorizontalDivider(color = C.InnerDivider)
             val slot = sheet.draft.weekdayPlan[day.name]
-            val template = sheet.templates.firstOrNull { it.id == slot?.templateId }
+            val option = sheet.options.firstOrNull { it.id == slot?.templateId }
             Row(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -131,15 +134,15 @@ private fun WeekdayCard(sheet: PlanSheetUi, viewModel: TrainingPlanViewModel) {
                     modifier = Modifier.weight(1f),
                     style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Medium, color = C.OnSurface)
                 )
-                if (template != null) {
+                if (option != null) {
                     TimeChip(
                         time = slot?.time ?: DEFAULT_TRAINING_TIME,
                         label = "${day.fullName()} time"
                     ) { viewModel.setWeekdayTime(day, it) }
                 }
                 TemplateDropdown(
-                    templates = sheet.templates,
-                    selected = template,
+                    options = sheet.options,
+                    selected = option,
                     allowRest = true,
                     label = "${day.fullName()} workout",
                     onSelect = { viewModel.setWeekdayTemplate(day, it?.id) }
@@ -209,8 +212,8 @@ private fun SplitCards(sheet: PlanSheetUi, viewModel: TrainingPlanViewModel) {
                 }
                 Spacer(Modifier.width(8.dp))
                 OrderTemplateMenu(
-                    templates = sheet.templates,
-                    selected = sheet.templates.firstOrNull { it.id == templateId },
+                    options = sheet.options,
+                    selected = sheet.options.firstOrNull { it.id == templateId },
                     label = "Workout ${'A' + i}",
                     modifier = Modifier.weight(1f),
                     onSelect = { viewModel.setSplitTemplate(i, it.id) }

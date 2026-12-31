@@ -111,6 +111,7 @@ fun RecipeDetailDialog(recipe: Recipe, onEdit: () -> Unit, onDelete: () -> Unit,
                     .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                RecipeLargePhoto(recipe.imageUrl, recipe.name)
                 Text(recipeDetailLine(recipe.portions, recipe.cookMinutes), fontSize = 14.sp, color = WarmSecondaryText)
                 DetailCard {
                     Text("Per portion", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = WarmSecondaryText)

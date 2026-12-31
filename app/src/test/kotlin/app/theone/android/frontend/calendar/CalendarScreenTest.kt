@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -112,7 +113,9 @@ class CalendarScreenTest {
     fun `week and day views show what was logged, in the chosen units`() {
         openCalendar(
             entries = listOf(DiaryEntry(id = "d1", date = today.toString(), mood = "🙂", energyLevel = 5, sleepHours = 7)),
-            meals = listOf(PlannedMeal(id = "m1", date = today.toString(), slot = MealSlot.LUNCH.name, name = "Soup", kcal = 350)),
+            meals = listOf(
+                PlannedMeal(id = "m1", date = today.toString(), slot = MealSlot.LUNCH.name, name = "Soup", kcal = 350, eaten = true)
+            ),
             units = Units(energy = EnergyUnit.KJ)
         )
         compose.onNodeWithContentDescription("Next month").assertIsDisplayed()
@@ -120,12 +123,28 @@ class CalendarScreenTest {
         compose.onNodeWithText("Week").performClick()
         compose.onNodeWithContentDescription("Next week").assertIsDisplayed()
         assertShown("Energy 5/10 · Sleep 7 h")
-        assertShown("1,464 kJ")
+        assertShown("1,464 kJ eaten")
 
         compose.onNodeWithText("Day").performClick()
         compose.onNodeWithContentDescription("Next day").assertIsDisplayed()
         assertShown("5/10")
         assertShown("7 h")
+    }
+
+    @Test
+    fun `week and day count the same meals on a past day`() {
+        val monday = today.minusDays(1).toString()
+        val meals = MealSlot.entries.take(4).mapIndexed { i, slot ->
+            PlannedMeal(id = "m$i", date = monday, slot = slot.name, name = "Meal $i", kcal = 100, eaten = i < 2)
+        }
+        openCalendar(meals = meals)
+
+        compose.onNodeWithText("Week").performClick()
+        assertShown("200 kcal eaten")
+        assertShown("2 meals logged")
+        tapText("2 meals logged")
+        compose.onNodeWithContentDescription("Next day").assertIsDisplayed()
+        assertShown("2 meals logged")
     }
 
     @Test
@@ -153,11 +172,33 @@ class CalendarScreenTest {
     }
 
     @Test
-    fun `without templates the planner says to create one first`() {
+    fun `without templates the planner says how to add strength days, and offers cardio`() {
         openCalendar(templates = emptyList())
         openSplit()
 
-        assertShown("Create a workout template in Workout first", substring = true)
+        assertShown("No workout templates yet", substring = true)
+        assertShown("Running")
+    }
+
+    @Test
+    fun `cardio can be picked for a weekday`() {
+        val plan = openCalendar()
+        compose.onNodeWithText("Training this week").performClick()
+        compose.onAllNodesWithText("Rest")[0].performScrollTo().performClick()
+        compose.onNodeWithText("Cycling").performScrollTo().performClick()
+        compose.onNodeWithText("Save plan").performClick()
+
+        assertEquals("cardio:CYCLING", plan.storedRoutines.single().weekdayPlan.values.single().templateId)
+    }
+
+    @Test
+    fun `a planned day can be changed to cardio`() {
+        val plan = openCalendar(routines = listOf(tuesdays))
+        compose.onNodeWithText("13").performClick()
+
+        tapText("Rowing")
+        assertShown("Changed for this day only")
+        assertEquals("cardio:ROWING", plan.storedOverrides.single().templateId)
     }
 
     @Test
@@ -174,6 +215,30 @@ class CalendarScreenTest {
         assertShown("7 days")
         compose.onNodeWithContentDescription("More days").assertIsNotEnabled()
         compose.onNodeWithContentDescription("Fewer days").assertIsEnabled()
+    }
+
+    @Test
+    fun `a plan can run for a number of weeks`() {
+        val plan = openCalendar(routines = listOf(tuesdays.copy(effectiveFrom = today.toString())))
+        compose.onNodeWithText("Training this week").performClick()
+        compose.onNodeWithText("Edit routine").performClick()
+        compose.onNodeWithText("8 weeks").assertDoesNotExist()
+
+        tapText("Weeks")
+        assertShown("8 weeks")
+        tapLabel("Fewer weeks")
+        assertShown("7 weeks")
+        assertShown("Ends Mon 30 Nov")
+        compose.onNodeWithText("Save plan").performClick()
+        assertEquals(7, plan.storedRoutines.single().weeks)
+    }
+
+    @Test
+    fun `an ended plan shows on the week card and opens the routine`() {
+        openCalendar(routines = listOf(tuesdays.copy(weeks = 1)))
+        assertShown("Plan ended Sun 11 Oct")
+        tapText("Edit routine")
+        compose.onNodeWithText("Save plan").assertIsDisplayed()
     }
 
     @Test

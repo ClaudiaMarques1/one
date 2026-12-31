@@ -1,6 +1,7 @@
 package app.theone.android.backend.diary.goals
 
 import app.theone.android.backend.database.diary.FakeGoalRepository
+import app.theone.android.backend.database.diary.FakeHabitCheckRepository
 import app.theone.android.backend.database.diary.dto.Goal
 import app.theone.android.backend.database.diary.dto.Habit
 import app.theone.android.backend.database.diary.dto.HabitReminder
@@ -20,7 +21,7 @@ class GoalViewModelTest {
     private val repository = FakeGoalRepository()
 
     // Lazy: the ViewModel must be built after MainDispatcherRule has replaced Dispatchers.Main.
-    private val viewModel by lazy { GoalViewModel(repository) }
+    private val viewModel by lazy { GoalViewModel(repository, FakeHabitCheckRepository()) }
 
     @Test
     fun `updateDraftName updates draftName`() {

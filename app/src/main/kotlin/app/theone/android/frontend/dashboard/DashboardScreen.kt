@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.theone.android.backend.auth.UserProfile
 import app.theone.android.backend.dashboard.DashboardUi
@@ -33,6 +34,7 @@ import app.theone.android.backend.dashboard.guides.NutritionText
 import app.theone.android.backend.dashboard.guides.NutritionViewModel
 import app.theone.android.backend.dashboard.guides.TipCardUi
 import app.theone.android.backend.database.dashboard.dto.GuideAccent
+import app.theone.android.backend.diary.goals.CheckItem
 import app.theone.android.backend.diary.goals.GoalViewModel
 import app.theone.android.backend.diary.journal.DiaryViewModel
 import app.theone.android.backend.meals.MealsViewModel
@@ -80,7 +82,11 @@ fun DashboardScreen(
     val plan by planViewModel.snapshot.collectAsState()
     val sessions by strengthViewModel.sessions.collectAsState()
     val entries by diaryViewModel.entries.collectAsState()
-    val goals by goalViewModel.goals.collectAsState()
+    val goals by goalViewModel.todayGoals.collectAsState()
+    LifecycleResumeEffect(goalViewModel) {
+        goalViewModel.refreshDay()
+        onPauseOrDispose { }
+    }
     val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
 
     val units = LocalUnits.current
@@ -124,7 +130,8 @@ fun DashboardScreen(
         onStartWorkout = onStartWorkout,
         onOpenMeals = { onOpenMeals(mealsViewModel.todayKey) },
         onOpenDiary = onOpenDiary,
-        onOpenGoals = onOpenGoals
+        onOpenGoals = onOpenGoals,
+        onSetDone = goalViewModel::setDone
     )
 }
 
@@ -147,12 +154,13 @@ private fun DashboardScreenContent(
     onStartWorkout: (String) -> Unit,
     onOpenMeals: () -> Unit,
     onOpenDiary: () -> Unit,
-    onOpenGoals: () -> Unit
+    onOpenGoals: () -> Unit,
+    onSetDone: (CheckItem, Boolean) -> Unit
 ) {
     // Texts here set only fontSize; without this they'd keep bodyLarge's 24sp line height, which spreads
     // the 13sp macro rows and tile summaries far wider than the handover. Unspecified = the font's own.
     CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(lineHeight = TextUnit.Unspecified)) {
-        DashboardColumn(ui, nutrition, profile, onAvatarClick, onTapGlass, onStartWorkout, onOpenMeals, onOpenDiary, onOpenGoals)
+        DashboardColumn(ui, nutrition, profile, onAvatarClick, onTapGlass, onStartWorkout, onOpenMeals, onOpenDiary, onOpenGoals, onSetDone)
     }
 }
 
@@ -166,7 +174,8 @@ private fun DashboardColumn(
     onStartWorkout: (String) -> Unit,
     onOpenMeals: () -> Unit,
     onOpenDiary: () -> Unit,
-    onOpenGoals: () -> Unit
+    onOpenGoals: () -> Unit,
+    onSetDone: (CheckItem, Boolean) -> Unit
 ) {
     Column(modifier = Modifier.fillMaxSize().background(HomeColors.Surface)) {
         TopBar(ui.greeting, ui.dateLine, profile, onAvatarClick)
@@ -186,7 +195,7 @@ private fun DashboardColumn(
                     SnapshotTile("Diary", ui.diaryLine, Icons.Outlined.Book, HomeColors.Diary, onOpenDiary, tile)
                 }
             }
-            item { GoalsCard(ui.goals, onOpenGoals) }
+            item { GoalsCard(ui.goals, onSetDone, onOpenGoals) }
             nutrition.tip?.let { tip ->
                 item { TipCard(tip, onToggleSave = { nutrition.onToggleTip(tip.id) }, onNext = nutrition.onNextTip) }
             }
@@ -234,7 +243,8 @@ private fun DashboardScreenPreview() {
             onStartWorkout = {},
             onOpenMeals = {},
             onOpenDiary = {},
-            onOpenGoals = {}
+            onOpenGoals = {},
+            onSetDone = { _, _ -> }
         )
     }
 }
