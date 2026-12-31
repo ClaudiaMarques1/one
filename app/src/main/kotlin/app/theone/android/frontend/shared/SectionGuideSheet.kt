@@ -23,6 +23,7 @@ import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Restaurant
+import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -65,6 +66,7 @@ val GuideSection.icon: ImageVector
         GuideSection.CALENDAR -> Icons.Outlined.CalendarMonth
         GuideSection.STRENGTH -> Icons.Outlined.FitnessCenter
         GuideSection.CARDIO -> Icons.AutoMirrored.Outlined.DirectionsRun
+        GuideSection.MOBILITY -> Icons.Outlined.SelfImprovement
         GuideSection.FOOD_DIARY -> Icons.Outlined.Restaurant
         GuideSection.RECIPES -> Icons.AutoMirrored.Outlined.MenuBook
         GuideSection.DIARY -> Icons.Outlined.Book

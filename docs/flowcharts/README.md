@@ -96,6 +96,7 @@ flowchart LR
     settings --> privacy["Privacy policy"]
     workout --> session["Session detail"]
     workout --> course["Course detail"] --> run["Course in progress"]
+    workout --> routine["Mobility routine"]
     meals --> week["Week plan"] --> shopping["Shopping list"]
     meals --> shopping
 ```
@@ -168,7 +169,7 @@ The ViewModels Home shares with other tabs are drawn in full below.
 
 ```mermaid
 flowchart LR
-    workout["WorkoutScreen"] --> StrengthViewModel & WorkoutTemplateViewModel & CardioViewModel
+    workout["WorkoutScreen"] --> StrengthViewModel & WorkoutTemplateViewModel & CardioViewModel & MobilityViewModel
     session["SessionDetailScreen"] --> SessionDetailViewModel
     course["CourseDetailScreen<br>CourseRunScreen"] --> CardioViewModel & CourseRunViewModel
     StrengthViewModel --> StrengthRepository
@@ -176,6 +177,8 @@ flowchart LR
     SessionDetailViewModel --> StrengthRepository & WorkoutTemplateRepository
     CardioViewModel --> CardioRepository
     CourseRunViewModel --> CardioRepository
+    routine["MobilityRoutineScreen"] --> MobilityViewModel
+    MobilityViewModel --> mobility["mobility.json (bundled)"]
 ```
 
 ### Meals
@@ -233,6 +236,7 @@ flowchart LR
         ex["exercises.json"]
         nut["ingredient_nutrition.tsv"]
         tips["tips.json, guides.json"]
+        mob["mobility.json"]
     end
 ```
 

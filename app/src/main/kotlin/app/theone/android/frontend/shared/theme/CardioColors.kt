@@ -14,7 +14,9 @@ data class CardioPalette(
     /** Profile bars by intensity: hard uses the Workout accent. */
     val moderate: Color,
     val easy: Color,
-    val warm: Color
+    val warm: Color,
+    /** Tags on a Mobility routine (#111). */
+    val chip: Color
 )
 
 val LightCardioPalette = CardioPalette(
@@ -25,7 +27,8 @@ val LightCardioPalette = CardioPalette(
     selectedTabInk = Color(0xFF0A3F75),
     moderate = Color(0xFF7DB6EE),
     easy = Color(0xFFD2E7FA),
-    warm = Color(0xFFEFEDEA)
+    warm = Color(0xFFEFEDEA),
+    chip = Color(0xFFEFEDEA)
 )
 
 val DarkCardioPalette = CardioPalette(
@@ -37,7 +40,8 @@ val DarkCardioPalette = CardioPalette(
     moderate = Color(0xFF3F6E99),
     easy = Color(0xFF19222A),
     // Lightened so it shows on dark cards (handover).
-    warm = Color(0xFF6B6661)
+    warm = Color(0xFF6B6661),
+    chip = Color(0xFF2A2725)
 )
 
 /** `CardioColors.Rail` etc., resolving light or dark from the current theme. */
@@ -70,6 +74,9 @@ object CardioColors {
     val Warm: Color
         @Composable @ReadOnlyComposable
         get() = p.warm
+    val Chip: Color
+        @Composable @ReadOnlyComposable
+        get() = p.chip
 }
 
 /**

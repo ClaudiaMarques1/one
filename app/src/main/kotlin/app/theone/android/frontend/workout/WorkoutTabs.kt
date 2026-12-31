@@ -28,10 +28,14 @@ import app.theone.android.frontend.shared.theme.WarmSurface
 import app.theone.android.frontend.shared.theme.WorkoutAccent
 import app.theone.android.frontend.shared.theme.WorkoutInk
 
-/** 6a / 6b: the Workout home's two tabs. Strength is the default. */
-enum class WorkoutTab(val label: String) { STRENGTH("Strength"), CARDIO("Cardio") }
+/** 7a / 7b: the Workout home's three tabs. Strength is the default. */
+enum class WorkoutTab(val label: String, val guide: GuideSection) {
+    STRENGTH("Strength", GuideSection.STRENGTH),
+    CARDIO("Cardio", GuideSection.CARDIO),
+    MOBILITY("Mobility", GuideSection.MOBILITY)
+}
 
-/** 48dp, two equal columns, 64 x 3 indicator - the same shape as Diary's Journal / Goals bar. */
+/** 48dp, equal columns, 64 x 3 indicator - the same shape as Diary's Journal / Goals bar. */
 @Composable
 fun WorkoutTabRow(selected: WorkoutTab, onSelect: (WorkoutTab) -> Unit) {
     Column(modifier = Modifier.background(WarmSurface)) {
@@ -68,7 +72,7 @@ fun WorkoutTabRow(selected: WorkoutTab, onSelect: (WorkoutTab) -> Unit) {
                     )
                 }
             }
-            GuideInfoButton(if (selected == WorkoutTab.STRENGTH) GuideSection.STRENGTH else GuideSection.CARDIO)
+            GuideInfoButton(selected.guide)
         }
         Box(
             modifier = Modifier

@@ -6,8 +6,8 @@ import app.theone.android.R
 // Section guides (#102, design_handoff_section_guides): one list, so the ⓘ sheets and Support always show
 // the same text. The copy lives in strings.xml.
 
-// One guide per tab: Workout and Meals have two (Strength / Cardio, Food Diary / Recipes), like Diary / Goals.
-enum class GuideSection { CALENDAR, STRENGTH, CARDIO, FOOD_DIARY, RECIPES, DIARY, GOALS }
+// One guide per tab: Workout has three (Strength / Cardio / Mobility), Meals two (Food Diary / Recipes), like Diary / Goals.
+enum class GuideSection { CALENDAR, STRENGTH, CARDIO, MOBILITY, FOOD_DIARY, RECIPES, DIARY, GOALS }
 
 data class SectionGuide(
     val section: GuideSection,
@@ -23,7 +23,7 @@ data class SectionGuide(
         if (cycleTrackingOn && cycleStep != null) steps + cycleStep else steps
 }
 
-/** Support's order follows the bottom bar: Calendar, Strength, Cardio, Food Diary, Recipes, Diary, Goals. */
+/** Support's order follows the bottom bar: Calendar, Strength, Cardio, Mobility, Food Diary, Recipes, Diary, Goals. */
 val sectionGuides: List<SectionGuide> = listOf(
     SectionGuide(
         GuideSection.CALENDAR,
@@ -61,6 +61,17 @@ val sectionGuides: List<SectionGuide> = listOf(
             R.string.guide_cardio_step_3,
             R.string.guide_cardio_step_4,
             R.string.guide_cardio_step_5
+        )
+    ),
+    SectionGuide(
+        GuideSection.MOBILITY,
+        R.string.guide_mobility_title,
+        R.string.guide_mobility_short,
+        R.string.guide_mobility_intro,
+        listOf(
+            R.string.guide_mobility_step_1,
+            R.string.guide_mobility_step_2,
+            R.string.guide_mobility_step_3
         )
     ),
     SectionGuide(

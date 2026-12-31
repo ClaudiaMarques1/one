@@ -1,0 +1,670 @@
+[
+  {
+    "id": "y1",
+    "category": "YOGA",
+    "name": "Morning flow",
+    "minutes": 15,
+    "level": "Beginner",
+    "description": "Wakes up the spine and hips with slow, steady movement.",
+    "moves": [
+      {
+        "name": "Child’s pose",
+        "hold": "1:00",
+        "cue": "Knees wide, arms long, breathe into your back"
+      },
+      {
+        "name": "Cat–cow",
+        "hold": "8 rounds",
+        "cue": "Move with the breath"
+      },
+      {
+        "name": "Downward dog",
+        "hold": "1:00",
+        "cue": "Pedal the heels, lengthen the spine"
+      },
+      {
+        "name": "Low lunge",
+        "hold": "45 s each side",
+        "cue": "Sink the hips, lift the chest"
+      },
+      {
+        "name": "Warrior II",
+        "hold": "45 s each side",
+        "cue": "Front knee over the ankle"
+      },
+      {
+        "name": "Seated forward fold",
+        "hold": "1:00",
+        "cue": "Hinge from the hips"
+      },
+      {
+        "name": "Savasana",
+        "hold": "2:00",
+        "cue": "Let everything go"
+      }
+    ]
+  },
+  {
+    "id": "y2",
+    "category": "YOGA",
+    "name": "Sun salutation A",
+    "minutes": 10,
+    "level": "Beginner",
+    "description": "Five rounds of the classic sequence to build heat.",
+    "moves": [
+      {
+        "name": "Mountain pose",
+        "hold": "30 s",
+        "cue": "Feet hip-width, shoulders soft"
+      },
+      {
+        "name": "Forward fold",
+        "hold": "5 breaths",
+        "cue": "Bend the knees if you need to"
+      },
+      {
+        "name": "Plank",
+        "hold": "5 breaths",
+        "cue": "Shoulders over wrists"
+      },
+      {
+        "name": "Low cobra",
+        "hold": "3 breaths",
+        "cue": "Elbows hug in"
+      },
+      {
+        "name": "Downward dog",
+        "hold": "5 breaths",
+        "cue": "Press the floor away"
+      },
+      {
+        "name": "Repeat",
+        "hold": "× 5",
+        "cue": "One breath per movement"
+      }
+    ]
+  },
+  {
+    "id": "y3",
+    "category": "YOGA",
+    "name": "Hip opener",
+    "minutes": 20,
+    "level": "All levels",
+    "description": "Long holds for tight hips after running or sitting.",
+    "moves": [
+      {
+        "name": "Low lunge",
+        "hold": "1:00 each side",
+        "cue": "Tuck the tail slightly"
+      },
+      {
+        "name": "Lizard",
+        "hold": "1:00 each side",
+        "cue": "Forearms down if it’s available"
+      },
+      {
+        "name": "Pigeon",
+        "hold": "1:30 each side",
+        "cue": "Square the hips"
+      },
+      {
+        "name": "Butterfly",
+        "hold": "1:30",
+        "cue": "Fold forward gently"
+      },
+      {
+        "name": "Happy baby",
+        "hold": "1:00",
+        "cue": "Rock side to side"
+      }
+    ]
+  },
+  {
+    "id": "y4",
+    "category": "YOGA",
+    "name": "Wind-down",
+    "minutes": 15,
+    "level": "Beginner",
+    "description": "Slow, floor-based poses for the end of the day.",
+    "moves": [
+      {
+        "name": "Supported child’s pose",
+        "hold": "2:00",
+        "cue": "Rest your head on a cushion"
+      },
+      {
+        "name": "Supine twist",
+        "hold": "1:00 each side",
+        "cue": "Both shoulders stay down"
+      },
+      {
+        "name": "Legs up the wall",
+        "hold": "3:00",
+        "cue": "Arms by your sides"
+      },
+      {
+        "name": "Reclined butterfly",
+        "hold": "2:00",
+        "cue": "Soles together, knees fall open"
+      },
+      {
+        "name": "Savasana",
+        "hold": "3:00",
+        "cue": "Slow breathing"
+      }
+    ]
+  },
+  {
+    "id": "y5",
+    "category": "YOGA",
+    "name": "Power flow",
+    "minutes": 30,
+    "level": "Intermediate",
+    "description": "A faster, stronger flow with standing balances.",
+    "moves": [
+      {
+        "name": "Sun salutation B",
+        "hold": "× 3",
+        "cue": "Chair and Warrior I added"
+      },
+      {
+        "name": "Warrior III",
+        "hold": "30 s each side",
+        "cue": "Hips level"
+      },
+      {
+        "name": "Half moon",
+        "hold": "30 s each side",
+        "cue": "Stack the hips"
+      },
+      {
+        "name": "Crow",
+        "hold": "3 × 10 s",
+        "cue": "Gaze forward"
+      },
+      {
+        "name": "Boat",
+        "hold": "3 × 30 s",
+        "cue": "Long spine"
+      },
+      {
+        "name": "Wheel or bridge",
+        "hold": "3 × 20 s",
+        "cue": "Press through the feet"
+      },
+      {
+        "name": "Savasana",
+        "hold": "3:00",
+        "cue": "Let the heart rate settle"
+      }
+    ]
+  },
+  {
+    "id": "p1",
+    "category": "PILATES",
+    "name": "Core basics",
+    "minutes": 15,
+    "level": "Beginner",
+    "description": "The fundamental mat moves for a stable core.",
+    "moves": [
+      {
+        "name": "Breathing and imprint",
+        "hold": "1:00",
+        "cue": "Ribs soft, low back gently down"
+      },
+      {
+        "name": "The hundred",
+        "hold": "100 pumps",
+        "cue": "Head down if the neck tires"
+      },
+      {
+        "name": "Single leg stretch",
+        "hold": "10 each side",
+        "cue": "Pull the knee in, other leg long"
+      },
+      {
+        "name": "Bridge",
+        "hold": "10 reps",
+        "cue": "Roll up one vertebra at a time"
+      },
+      {
+        "name": "Side-lying leg lifts",
+        "hold": "12 each side",
+        "cue": "Hips stacked"
+      },
+      {
+        "name": "Swimming",
+        "hold": "30 s",
+        "cue": "Small, quick movements"
+      }
+    ]
+  },
+  {
+    "id": "p2",
+    "category": "PILATES",
+    "name": "Mat Pilates 30",
+    "minutes": 30,
+    "level": "Intermediate",
+    "description": "A full classical mat sequence.",
+    "moves": [
+      {
+        "name": "The hundred",
+        "hold": "100 pumps",
+        "cue": "Legs at tabletop or extended"
+      },
+      {
+        "name": "Roll-up",
+        "hold": "8 reps",
+        "cue": "Peel off the mat slowly"
+      },
+      {
+        "name": "Single leg circles",
+        "hold": "5 each way, each leg",
+        "cue": "Keep the pelvis still"
+      },
+      {
+        "name": "Rolling like a ball",
+        "hold": "8 reps",
+        "cue": "Stay round"
+      },
+      {
+        "name": "Criss-cross",
+        "hold": "10 each side",
+        "cue": "Elbows wide"
+      },
+      {
+        "name": "Saw",
+        "hold": "6 each side",
+        "cue": "Twist, then reach"
+      },
+      {
+        "name": "Swan",
+        "hold": "6 reps",
+        "cue": "Lift from the upper back"
+      },
+      {
+        "name": "Teaser",
+        "hold": "5 reps",
+        "cue": "Arms reach to the toes"
+      }
+    ]
+  },
+  {
+    "id": "p3",
+    "category": "PILATES",
+    "name": "Back care",
+    "minutes": 15,
+    "level": "All levels",
+    "description": "Gentle mobility and strength for the lower back.",
+    "moves": [
+      {
+        "name": "Pelvic tilts",
+        "hold": "10 reps",
+        "cue": "Small and controlled"
+      },
+      {
+        "name": "Knee folds",
+        "hold": "8 each side",
+        "cue": "Pelvis stays level"
+      },
+      {
+        "name": "Bridge",
+        "hold": "10 reps",
+        "cue": "Squeeze the glutes at the top"
+      },
+      {
+        "name": "Cat–cow",
+        "hold": "8 rounds",
+        "cue": "Move through every segment"
+      },
+      {
+        "name": "Bird dog",
+        "hold": "8 each side",
+        "cue": "Long from hand to heel"
+      },
+      {
+        "name": "Rest position",
+        "hold": "1:00",
+        "cue": "Breathe into the back"
+      }
+    ]
+  },
+  {
+    "id": "p4",
+    "category": "PILATES",
+    "name": "Pilates for runners",
+    "minutes": 20,
+    "level": "Intermediate",
+    "description": "Hip and core control to support your stride.",
+    "moves": [
+      {
+        "name": "Clam",
+        "hold": "15 each side",
+        "cue": "Heels together, hips still"
+      },
+      {
+        "name": "Single leg bridge",
+        "hold": "8 each side",
+        "cue": "Hips level"
+      },
+      {
+        "name": "Side plank",
+        "hold": "30 s each side",
+        "cue": "Long line from head to heel"
+      },
+      {
+        "name": "Single leg stretch",
+        "hold": "10 each side",
+        "cue": "Steady pelvis"
+      },
+      {
+        "name": "Swimming",
+        "hold": "45 s",
+        "cue": "Reach long"
+      },
+      {
+        "name": "Standing balance",
+        "hold": "30 s each side",
+        "cue": "Eyes forward"
+      }
+    ]
+  },
+  {
+    "id": "srun",
+    "category": "STRETCHING",
+    "group": "AFTER_CARDIO",
+    "name": "After running",
+    "minutes": 8,
+    "level": "Cool-down",
+    "description": "Calves, hamstrings, quads and hips after a run.",
+    "moves": [
+      {
+        "name": "Standing calf stretch",
+        "hold": "30 s each side",
+        "cue": "Back heel down, knee straight"
+      },
+      {
+        "name": "Standing quad stretch",
+        "hold": "30 s each side",
+        "cue": "Knees together, hips forward"
+      },
+      {
+        "name": "Standing hamstring stretch",
+        "hold": "30 s each side",
+        "cue": "Hinge with a flat back"
+      },
+      {
+        "name": "Hip flexor lunge",
+        "hold": "30 s each side",
+        "cue": "Tuck the tail under"
+      },
+      {
+        "name": "Figure-four",
+        "hold": "30 s each side",
+        "cue": "Ankle over the opposite knee"
+      },
+      {
+        "name": "Child’s pose",
+        "hold": "45 s",
+        "cue": "Slow the breath"
+      }
+    ]
+  },
+  {
+    "id": "sbike",
+    "category": "STRETCHING",
+    "group": "AFTER_CARDIO",
+    "name": "After cycling",
+    "minutes": 8,
+    "level": "Cool-down",
+    "description": "Opens the hips and chest after time on the bike.",
+    "moves": [
+      {
+        "name": "Hip flexor lunge",
+        "hold": "45 s each side",
+        "cue": "Squeeze the back glute"
+      },
+      {
+        "name": "Quad stretch",
+        "hold": "30 s each side",
+        "cue": "Hold a wall for balance"
+      },
+      {
+        "name": "Pigeon",
+        "hold": "45 s each side",
+        "cue": "Breathe into the hip"
+      },
+      {
+        "name": "Doorway chest stretch",
+        "hold": "30 s",
+        "cue": "Elbows at shoulder height"
+      },
+      {
+        "name": "Cat–cow",
+        "hold": "6 rounds",
+        "cue": "Undo the riding posture"
+      }
+    ]
+  },
+  {
+    "id": "srow",
+    "category": "STRETCHING",
+    "group": "AFTER_CARDIO",
+    "name": "After rowing",
+    "minutes": 6,
+    "level": "Cool-down",
+    "description": "Back, lats and hamstrings after the rower.",
+    "moves": [
+      {
+        "name": "Child’s pose with side reach",
+        "hold": "30 s each side",
+        "cue": "Walk the hands to one side"
+      },
+      {
+        "name": "Seated hamstring stretch",
+        "hold": "45 s",
+        "cue": "Reach from the hips"
+      },
+      {
+        "name": "Thread the needle",
+        "hold": "30 s each side",
+        "cue": "Rest the shoulder down"
+      },
+      {
+        "name": "Forearm stretch",
+        "hold": "20 s each side",
+        "cue": "Palm up, then palm down"
+      }
+    ]
+  },
+  {
+    "id": "supper",
+    "category": "STRETCHING",
+    "group": "AFTER_STRENGTH",
+    "name": "Upper body",
+    "minutes": 6,
+    "level": "Cool-down",
+    "description": "Chest, shoulders and arms after push or pull days.",
+    "moves": [
+      {
+        "name": "Doorway chest stretch",
+        "hold": "30 s each side",
+        "cue": "Step through gently"
+      },
+      {
+        "name": "Cross-body shoulder",
+        "hold": "30 s each side",
+        "cue": "Keep the shoulder down"
+      },
+      {
+        "name": "Overhead triceps",
+        "hold": "30 s each side",
+        "cue": "Elbow points up"
+      },
+      {
+        "name": "Lat stretch",
+        "hold": "30 s each side",
+        "cue": "Hold a post and sit back"
+      },
+      {
+        "name": "Neck side bend",
+        "hold": "20 s each side",
+        "cue": "Ear towards shoulder"
+      }
+    ]
+  },
+  {
+    "id": "slower",
+    "category": "STRETCHING",
+    "group": "AFTER_STRENGTH",
+    "name": "Lower body",
+    "minutes": 6,
+    "level": "Cool-down",
+    "description": "Quads, glutes and hamstrings after leg day.",
+    "moves": [
+      {
+        "name": "Couch stretch",
+        "hold": "45 s each side",
+        "cue": "Back knee on a cushion"
+      },
+      {
+        "name": "Seated hamstring stretch",
+        "hold": "45 s",
+        "cue": "Flat back"
+      },
+      {
+        "name": "Figure-four",
+        "hold": "30 s each side",
+        "cue": "Pull the knee towards you"
+      },
+      {
+        "name": "Butterfly",
+        "hold": "45 s",
+        "cue": "Elbows on the knees"
+      },
+      {
+        "name": "Calf stretch on a step",
+        "hold": "30 s each side",
+        "cue": "Let the heel drop"
+      }
+    ]
+  },
+  {
+    "id": "sdesk",
+    "category": "STRETCHING",
+    "group": "ANYTIME",
+    "name": "Desk break",
+    "minutes": 5,
+    "level": "All levels",
+    "description": "A quick reset for neck, back and hips at work.",
+    "moves": [
+      {
+        "name": "Neck rolls",
+        "hold": "5 each way",
+        "cue": "Slow and small"
+      },
+      {
+        "name": "Seated twist",
+        "hold": "20 s each side",
+        "cue": "Hold the chair back"
+      },
+      {
+        "name": "Seated figure-four",
+        "hold": "30 s each side",
+        "cue": "Sit tall"
+      },
+      {
+        "name": "Standing side bend",
+        "hold": "20 s each side",
+        "cue": "Reach long"
+      },
+      {
+        "name": "Wrist circles",
+        "hold": "10 each way",
+        "cue": "Loosen the forearms"
+      }
+    ]
+  },
+  {
+    "id": "sbed",
+    "category": "STRETCHING",
+    "group": "ANYTIME",
+    "name": "Before bed",
+    "minutes": 10,
+    "level": "All levels",
+    "description": "Slow floor stretches to help you wind down.",
+    "moves": [
+      {
+        "name": "Child’s pose",
+        "hold": "1:00",
+        "cue": "Forehead down"
+      },
+      {
+        "name": "Supine twist",
+        "hold": "1:00 each side",
+        "cue": "Knees stacked"
+      },
+      {
+        "name": "Knees to chest",
+        "hold": "1:00",
+        "cue": "Rock gently"
+      },
+      {
+        "name": "Reclined butterfly",
+        "hold": "1:30",
+        "cue": "Hands on the belly"
+      },
+      {
+        "name": "Legs up the wall",
+        "hold": "2:00",
+        "cue": "Long exhale"
+      }
+    ]
+  },
+  {
+    "id": "sfull",
+    "category": "STRETCHING",
+    "group": "ANYTIME",
+    "name": "Full body",
+    "minutes": 12,
+    "level": "All levels",
+    "description": "Head-to-toe stretching for rest days.",
+    "moves": [
+      {
+        "name": "Neck side bend",
+        "hold": "20 s each side",
+        "cue": "Shoulders relaxed"
+      },
+      {
+        "name": "Cross-body shoulder",
+        "hold": "30 s each side",
+        "cue": "Breathe"
+      },
+      {
+        "name": "Standing side bend",
+        "hold": "30 s each side",
+        "cue": "Hips steady"
+      },
+      {
+        "name": "Forward fold",
+        "hold": "45 s",
+        "cue": "Knees soft"
+      },
+      {
+        "name": "Low lunge",
+        "hold": "45 s each side",
+        "cue": "Hips forward"
+      },
+      {
+        "name": "Pigeon",
+        "hold": "45 s each side",
+        "cue": "Square the hips"
+      },
+      {
+        "name": "Seated hamstring stretch",
+        "hold": "45 s",
+        "cue": "Reach from the hips"
+      }
+    ]
+  }
+]

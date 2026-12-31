@@ -75,6 +75,8 @@ import app.theone.android.frontend.workout.cardio.cardioViewModel
 import app.theone.android.frontend.workout.cardio.courseRunViewModel
 import app.theone.android.frontend.workout.sessions.ActiveWorkoutBar
 import app.theone.android.frontend.workout.sessions.ActiveWorkoutPanel
+import app.theone.android.frontend.workout.mobility.MobilityRoutineScreen
+import app.theone.android.frontend.workout.mobility.mobilityViewModel
 import app.theone.android.frontend.workout.sessions.SessionDetailScreen
 import app.theone.android.frontend.workout.strengthViewModel
 import kotlinx.coroutines.launch
@@ -271,6 +273,7 @@ fun OneNavHost(authViewModel: AuthViewModel) {
                             startTemplateId = startTemplate,
                             onStartHandled = { entry.savedStateHandle[Destination.Workout.KEY_START_TEMPLATE] = null },
                             onOpenCourse = { navController.navigate(Destination.WorkoutCourse.routeFor(it)) },
+                            onOpenRoutine = { navController.navigate(Destination.WorkoutMobilityRoutine.routeFor(it)) },
                             activePanel = workoutPanel,
                             onClosePanel = { workoutPanel = null },
                             onBackDuringWorkout = { switchTab(Destination.Home.route) }
@@ -302,6 +305,20 @@ fun OneNavHost(authViewModel: AuthViewModel) {
                                 courseRun.start(courseId, stepGoal?.let { list.prefs.copy(stepGoal = it) } ?: list.prefs)
                                 navController.navigate(Destination.WorkoutCourseRun.route)
                             }
+                        )
+                    }
+                }
+                composable(
+                    Destination.WorkoutMobilityRoutine.route,
+                    arguments = listOf(navArgument(Destination.WorkoutMobilityRoutine.ARG_ROUTINE_ID) { type = NavType.StringType })
+                ) { entry ->
+                    val routineId = entry.arguments?.getString(Destination.WorkoutMobilityRoutine.ARG_ROUTINE_ID)
+                    val workoutEntry = remember(entry) { navController.getBackStackEntry(Destination.Workout.route) }
+                    val routines by mobilityViewModel(owner = workoutEntry).routines.collectAsState()
+                    SectionTheme(SectionAccent.Workout) {
+                        MobilityRoutineScreen(
+                            routine = routines.firstOrNull { it.id == routineId },
+                            onBack = { navController.popBackStack() }
                         )
                     }
                 }
