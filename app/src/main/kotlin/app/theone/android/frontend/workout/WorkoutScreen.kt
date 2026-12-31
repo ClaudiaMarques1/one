@@ -27,6 +27,7 @@ import app.theone.android.backend.database.workout.dto.WorkoutTemplate
 import app.theone.android.backend.settings.SettingsViewModel
 import app.theone.android.backend.workout.cardio.CardioViewModel
 import app.theone.android.backend.workout.lastDoneByTemplate
+import app.theone.android.backend.workout.mobility.MobilityViewModel
 import app.theone.android.backend.workout.planner.PlanOptions
 import app.theone.android.backend.workout.sessions.StrengthViewModel
 import app.theone.android.backend.workout.templates.WorkoutTemplateViewModel
@@ -37,6 +38,8 @@ import app.theone.android.frontend.shared.ErrorBanner
 import app.theone.android.frontend.utils.LocalUnits
 import app.theone.android.frontend.workout.cardio.CardioListContent
 import app.theone.android.frontend.workout.cardio.cardioViewModel
+import app.theone.android.frontend.workout.mobility.MobilityListContent
+import app.theone.android.frontend.workout.mobility.mobilityViewModel
 import app.theone.android.frontend.workout.sessions.ActiveWorkoutContent
 import app.theone.android.frontend.workout.sessions.ActiveWorkoutPanel
 import app.theone.android.frontend.workout.sessions.ActiveWorkoutSheet
@@ -74,12 +77,16 @@ fun WorkoutScreen(
     // Cardio tab (#85): opens a course detail.
     onOpenCourse: (String) -> Unit = {},
     cardioViewModel: CardioViewModel = cardioViewModel(),
+    // Mobility tab (#111): opens a routine.
+    onOpenRoutine: (String) -> Unit = {},
+    mobilityViewModel: MobilityViewModel = mobilityViewModel(),
     // The workout bar (#124) sits in OneNavHost, in the main bar's place; the sheet it opens is shown here.
     activePanel: ActiveWorkoutPanel? = null,
     onClosePanel: () -> Unit = {},
     onBackDuringWorkout: () -> Unit = {}
 ) {
     val cardioList by cardioViewModel.list.collectAsState()
+    val mobilityList by mobilityViewModel.list.collectAsState()
     val cardioError by cardioViewModel.cardioError.collectAsState()
     val cardioSessions by cardioViewModel.sessions.collectAsState()
     var selectedTab by rememberSaveable { mutableStateOf(WorkoutTab.STRENGTH) }
@@ -200,6 +207,13 @@ fun WorkoutScreen(
                         onShorten = cardioViewModel::shorten,
                         onLengthen = cardioViewModel::lengthen,
                         onOpenCourse = onOpenCourse
+                    )
+                } else if (selectedTab == WorkoutTab.MOBILITY) {
+                    MobilityListContent(
+                        state = mobilityList,
+                        onSelectCategory = mobilityViewModel::selectCategory,
+                        onQueryChange = mobilityViewModel::setQuery,
+                        onOpenRoutine = onOpenRoutine
                     )
                 } else {
                     WorkoutHomeContent(

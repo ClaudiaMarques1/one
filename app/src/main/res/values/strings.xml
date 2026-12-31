@@ -50,6 +50,12 @@
     <string name="guide_cardio_step_4">Follow the target. Use Faster or Slower, and Pause or end any time.</string>
     <string name="guide_cardio_step_5">At the end, tap Save to Calendar.</string>
 
+    <string name="guide_mobility_title">Mobility</string>
+    <string name="guide_mobility_short">Yoga, Pilates and stretching routines</string>
+    <string name="guide_mobility_intro">Short routines for Yoga, Pilates and stretching, including cool-downs for after cardio and strength.</string>
+    <string name="guide_mobility_step_1">Pick Yoga, Pilates or Stretching on the left.</string>
+    <string name="guide_mobility_step_2">Or search all routines by name.</string>
+    <string name="guide_mobility_step_3">Tap a routine to see each move, how long to hold it and a tip.</string>
     <string name="guide_food_title">Food Diary</string>
     <string name="guide_food_short">Food and water against your targets</string>
     <string name="guide_food_intro">Log what you eat and drink and see how the day adds up against your calorie and macro targets.</string>

@@ -115,6 +115,18 @@ sealed class Destination(
         fun routeFor(courseId: String) = "workout/course/$courseId"
     }
 
+    // Mobility routine page (7c, #111).
+    data object WorkoutMobilityRoutine : Destination(
+        "workout/mobility/{routineId}",
+        "Workout",
+        Icons.Filled.FitnessCenter,
+        accent = SectionAccent.Workout
+    ) {
+        const val ARG_ROUTINE_ID = "routineId"
+
+        fun routeFor(routineId: String) = "workout/mobility/$routineId"
+    }
+
     // Course in progress (5e, #85): full screen, edge to edge, no bottom nav.
     data object WorkoutCourseRun : Destination("workout/course-run", "Workout", Icons.Filled.FitnessCenter, accent = SectionAccent.Workout)
 

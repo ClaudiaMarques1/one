@@ -13,6 +13,7 @@ class SectionGuidesTest {
                 GuideSection.CALENDAR,
                 GuideSection.STRENGTH,
                 GuideSection.CARDIO,
+                GuideSection.MOBILITY,
                 GuideSection.FOOD_DIARY,
                 GuideSection.RECIPES,
                 GuideSection.DIARY,
