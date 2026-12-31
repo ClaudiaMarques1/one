@@ -109,11 +109,10 @@ class SessionDetailViewModel(
 
     // --- Menu ---
 
-    fun deleteSession(onDeleted: () -> Unit) {
+    fun deleteSession() {
         viewModelScope.launch {
             runCatching { repository.deleteSession(sessionId) }
                 .onFailure { _sessionError.value = it.message }
-                .onSuccess { onDeleted() }
         }
     }
 

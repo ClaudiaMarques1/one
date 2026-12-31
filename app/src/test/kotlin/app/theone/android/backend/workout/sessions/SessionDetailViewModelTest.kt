@@ -15,7 +15,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -104,23 +103,19 @@ class SessionDetailViewModelTest {
     }
 
     @Test
-    fun `delete removes the session and reports back`() = runTest {
+    fun `delete removes the session`() = runTest {
         val viewModel = viewModel()
-        var deleted = false
-        viewModel.deleteSession { deleted = true }
+        viewModel.deleteSession()
 
-        assertTrue(deleted)
         assertTrue(sessions.stored.isEmpty())
     }
 
     @Test
-    fun `a failed delete surfaces the error and stays`() = runTest {
+    fun `a failed delete surfaces the error and keeps the session`() = runTest {
         val viewModel = viewModel()
         sessions.failNext = IllegalStateException("offline")
-        var deleted = false
-        viewModel.deleteSession { deleted = true }
+        viewModel.deleteSession()
 
-        assertFalse(deleted)
         assertEquals("offline", viewModel.sessionError.value)
         assertEquals(1, sessions.stored.size)
     }

@@ -194,14 +194,14 @@ fun SessionDetailScreen(
             confirmButton = {
                 TextButton(onClick = {
                     showDeleteDialog = false
-                    viewModel.deleteSession(onDeleted = onBack)
+                    viewModel.deleteSession()
                 }) { Text("Delete", color = DeleteRed) }
             },
             dismissButton = { TextButton(onClick = { showDeleteDialog = false }) { Text("Cancel") } }
         )
     }
 
-    // A session deleted elsewhere (or a stale link): nothing to show, so go back.
+    // Deleted here or elsewhere: nothing to show, so go back. Only here, or a delete would go back twice (#189).
     var everLoaded by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(detail) {
         if (detail != null) {
