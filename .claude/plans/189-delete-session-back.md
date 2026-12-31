@@ -16,9 +16,9 @@ elsewhere. A failed delete keeps the session, so the screen stays and shows the 
 
 - [x] Screen test failing first, then the fix
 - [x] `/verify`: test, lint, assembleDebug, install, smoke; QA pass 3 of 3
-- [ ] Screenshots, commit, push, draft PR
+- [x] Screenshots, commit, push, draft PR #194
 - [ ] User: Manual steps; CI
 
 ## Next step
 
-Commit, push, draft PR (ask first); then the user's Manual steps and CI.
+The user's Manual steps and CI; then tick the PR items, mark it ready, card to In Review.
