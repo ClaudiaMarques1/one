@@ -69,6 +69,15 @@ class SignInScreenTest {
     }
 
     @Test
+    fun `the password rules show at sign up only`() {
+        show()
+        compose.onNodeWithText("At least 8 characters", substring = true).assertDoesNotExist()
+
+        compose.onNodeWithText("Don't have an account? Sign up").performClick()
+        compose.onNodeWithText("At least 8 characters", substring = true).assertIsDisplayed()
+    }
+
+    @Test
     fun `an error at sign up keeps the sign up form open`() {
         show()
         compose.onNodeWithText("Don't have an account? Sign up").performClick()

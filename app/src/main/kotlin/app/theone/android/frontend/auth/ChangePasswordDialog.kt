@@ -43,6 +43,7 @@ import app.theone.android.R
 import app.theone.android.backend.auth.PasswordChangeState
 import app.theone.android.frontend.shared.theme.WarmDivider
 import app.theone.android.frontend.shared.theme.WarmOnSurface
+import app.theone.android.frontend.shared.theme.WarmSecondaryText
 import app.theone.android.frontend.shared.theme.WarmSurface
 
 /** The current password and the new one twice (#154), full screen like the app's other forms; once saved it says so. */
@@ -99,6 +100,7 @@ internal fun ChangePasswordDialog(
             ) {
                 PasswordField(R.string.password_current, current, ImeAction.Next) { current = it }
                 PasswordField(R.string.password_new, new, ImeAction.Next) { new = it }
+                Text(stringResource(R.string.password_rules), fontSize = 13.sp, color = WarmSecondaryText)
                 PasswordField(R.string.password_repeat, repeated, ImeAction.Done) { repeated = it }
                 state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }

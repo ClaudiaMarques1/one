@@ -1,6 +1,7 @@
 package app.theone.android.backend.auth
 
 import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import kotlinx.coroutines.CompletableDeferred
@@ -25,9 +26,9 @@ class PasswordChangeTest {
 
     @Test
     fun `the current password is confirmed before the new one is saved`() = runTest {
-        change.change("old-pass", "new-pass", "new-pass")
+        change.change("old-pass", "New-pass1", "New-pass1")
 
-        assertEquals(listOf("confirm old-pass", "update new-pass"), calls)
+        assertEquals(listOf("confirm old-pass", "update New-pass1"), calls)
         assertEquals(PasswordChangeState(changed = true), change.state.value)
 
         change.reset()
@@ -37,10 +38,10 @@ class PasswordChangeTest {
     @Test
     fun `typing mistakes are caught before anything is sent`() = runTest {
         val mistakes = mapOf(
-            Triple("", "new-pass", "new-pass") to CURRENT_PASSWORD_MISSING,
-            Triple("old-pass", "short", "short") to NEW_PASSWORD_SHORT,
+            Triple("", "New-pass1", "New-pass1") to CURRENT_PASSWORD_MISSING,
+            Triple("old-pass", "New-pa1", "New-pa1") to "The new password needs at least 8 characters.",
             Triple("old-pass", "old-pass", "old-pass") to NEW_PASSWORD_SAME,
-            Triple("old-pass", "new-pass", "new-pasS") to NEW_PASSWORDS_DIFFER
+            Triple("old-pass", "New-pass1", "New-pass2") to NEW_PASSWORDS_DIFFER
         )
         mistakes.forEach { (typed, problem) ->
             change.change(typed.first, typed.second, typed.third)
@@ -52,7 +53,7 @@ class PasswordChangeTest {
     @Test
     fun `a wrong current password changes nothing`() = runTest {
         val wrong = failing(FirebaseAuthInvalidCredentialsException("ERROR_INVALID_CREDENTIAL", "The credential is incorrect."))
-        wrong.change("wrong", "new-pass", "new-pass")
+        wrong.change("wrong", "New-pass1", "New-pass1")
 
         assertEquals(PasswordChangeState(error = CURRENT_PASSWORD_WRONG), wrong.state.value)
         assertTrue(calls.isEmpty())
@@ -61,12 +62,29 @@ class PasswordChangeTest {
     @Test
     fun `no connection says so, and a failed save is not reported as changed`() = runTest {
         val offline = failing(FirebaseNetworkException("A network error has occurred."))
-        offline.change("old-pass", "new-pass", "new-pass")
+        offline.change("old-pass", "New-pass1", "New-pass1")
         assertEquals("A network error has occurred.", offline.state.value.error)
 
         val notSaved = PasswordChange(confirmCurrent = {}, update = { error("not saved") })
-        notSaved.change("old-pass", "new-pass", "new-pass")
+        notSaved.change("old-pass", "New-pass1", "New-pass1")
         assertEquals(PasswordChangeState(error = "not saved"), notSaved.state.value)
+    }
+
+    @Test
+    fun `an older, shorter password can still be changed`() = runTest {
+        change.change("abc123", "New-pass1", "New-pass1")
+
+        assertEquals(PasswordChangeState(changed = true), change.state.value)
+    }
+
+    @Test
+    fun `too many tries says to wait`() = runTest {
+        val blocked = FirebaseTooManyRequestsException("Blocked due to unusual activity.")
+        val change = failing(blocked)
+        change.change("wrong", "New-pass1", "New-pass1")
+
+        assertEquals(TOO_MANY_TRIES, change.state.value.error)
+        assertEquals(TOO_MANY_RESETS, requestPasswordReset("user@one.test") { throw blocked })
     }
 
     @Test
@@ -79,11 +97,11 @@ class PasswordChangeTest {
             },
             update = {}
         )
-        launch { slow.change("old-pass", "new-pass", "new-pass") }
+        launch { slow.change("old-pass", "New-pass1", "New-pass1") }
         runCurrent()
         assertTrue(slow.state.value.saving)
 
-        slow.change("old-pass", "new-pass", "new-pass")
+        slow.change("old-pass", "New-pass1", "New-pass1")
         slow.reset()
         assertTrue(slow.state.value.saving)
         answer.complete(Unit)

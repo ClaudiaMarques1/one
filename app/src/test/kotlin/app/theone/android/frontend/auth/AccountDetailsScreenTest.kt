@@ -63,15 +63,15 @@ class AccountDetailsScreenTest {
         show()
         compose.onNodeWithText("Change password").performClick()
         type("Current password", "old-pass")
-        type("New password", "new-pass")
+        type("New password", "New-pass1")
         type("New password again", "other")
         compose.onNodeWithText("Save").performClick()
         compose.onNodeWithText("The new passwords don't match.").assertExists()
 
-        type("New password again", "new-pass")
+        type("New password again", "New-pass1")
         compose.onNodeWithText("Save").performClick()
         compose.onNodeWithText("Password changed").assertExists()
-        compose.runOnIdle { assertEquals(listOf("old-pass", "new-pass"), sent) }
+        compose.runOnIdle { assertEquals(listOf("old-pass", "New-pass1"), sent) }
 
         compose.onNodeWithText("OK").performClick()
         compose.onNodeWithText("Password changed").assertDoesNotExist()
