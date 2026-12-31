@@ -17,9 +17,9 @@ Design: `OneApp-designs/Workouts/design_handoff_workout_mobility` (7a-7d).
 
 - [x] Model, loader, ViewModel, tab, routine page, guide, tests
 - [x] `/verify`: smoke, QA pass 6/6, screenshots
-- [ ] Commit, push, draft PR
+- [x] Commit, push, draft PR (#196)
 - [ ] User: Manual steps; CI
 
 ## Next step
 
-Commit, push and draft PR once the user agrees; then their Manual steps.
+The user's Manual steps and CI on PR #196; then ready for review.
