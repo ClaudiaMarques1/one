@@ -18,7 +18,7 @@ class RecipeSuggestionsTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val pasta = RecipeIdea(id = "1", name = "Pasta", area = "Italian", ingredients = listOf(IdeaIngredient("Flour", "200g")))
+    private val pasta = RecipeIdea(id = "1", name = "Pasta", area = "Chinese", ingredients = listOf(IdeaIngredient("Flour", "200g")))
     private val ramen = RecipeIdea(id = "2", name = "Ramen", area = "Japanese")
     private val quiche = RecipeIdea(id = "3", name = "Quiche", area = "France")
     private val repository = FakeRecipeSearchRepository(listOf(pasta, ramen, quiche))
@@ -32,7 +32,7 @@ class RecipeSuggestionsTest {
 
         viewModel.showSuggestions()
 
-        assertEquals(Cuisine.ITALIAN, viewModel.suggestions.value.cuisine)
+        assertEquals(Cuisine.CHINESE, viewModel.suggestions.value.cuisine)
         assertEquals(listOf("Pasta"), names)
     }
 
@@ -46,24 +46,24 @@ class RecipeSuggestionsTest {
 
     @Test
     fun `switching back to a cuisine doesn't look it up again`() {
-        viewModel.selectCuisine(Cuisine.ITALIAN)
+        viewModel.selectCuisine(Cuisine.CHINESE)
         viewModel.selectCuisine(Cuisine.JAPANESE)
-        viewModel.selectCuisine(Cuisine.ITALIAN)
+        viewModel.selectCuisine(Cuisine.CHINESE)
         viewModel.showSuggestions()
 
-        assertEquals(listOf("Italian", "Japanese"), repository.areas)
+        assertEquals(listOf("Chinese", "Japanese"), repository.areas)
         assertEquals(listOf("Pasta"), names)
     }
 
     @Test
     fun `a slow answer doesn't replace the cuisine chosen after it`() {
-        val italian = CompletableDeferred<Unit>()
-        repository.beforeAnswer = { if (it == "Italian") italian.await() }
+        val chinese = CompletableDeferred<Unit>()
+        repository.beforeAnswer = { if (it == "Chinese") chinese.await() }
 
-        viewModel.selectCuisine(Cuisine.ITALIAN)
+        viewModel.selectCuisine(Cuisine.CHINESE)
         assertTrue(viewModel.suggestions.value.loading)
         viewModel.selectCuisine(Cuisine.JAPANESE)
-        italian.complete(Unit)
+        chinese.complete(Unit)
 
         assertEquals(listOf("Ramen"), names)
         assertFalse(viewModel.suggestions.value.loading)
@@ -77,7 +77,7 @@ class RecipeSuggestionsTest {
         assertEquals(RecipeSearchViewModel.SEARCH_FAILED, viewModel.suggestionsError.value)
         assertFalse(viewModel.suggestions.value.loading)
 
-        viewModel.selectCuisine(Cuisine.ITALIAN)
+        viewModel.selectCuisine(Cuisine.CHINESE)
 
         assertNull(viewModel.suggestionsError.value)
         assertEquals(listOf("Pasta"), names)
