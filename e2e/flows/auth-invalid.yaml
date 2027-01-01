@@ -15,5 +15,5 @@ tags:
 - hideKeyboard
 - tapOn: "Create account"
 - extendedWaitUntil:
-    visible: "Good (morning|afternoon|evening).*|The email address.*"
+    visible: "Skip|The email address.*"
     timeout: 15000

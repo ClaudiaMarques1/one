@@ -75,6 +75,11 @@ interface SettingsRepository {
 
     suspend fun setSavedGuideIds(ids: Set<String>)
 
-    /** Puts everything back to its default except theme, week start and units (#155). */
+    /** Whether the first-time app tour (#167) has been closed on this phone. */
+    fun observeTourSeen(): Flow<Boolean>
+
+    suspend fun setTourSeen()
+
+    /** Puts everything back to its default except theme, week start, units and the seen tour (#155). */
     suspend fun clearPersonal()
 }

@@ -56,7 +56,9 @@ flowchart LR
 flowchart TD
     open(["Open the app"]) --> main["MainActivity<br>theme, week start and units from the settings"]
     main --> signedIn{"Signed in?"}
-    signedIn -->|yes| home["Home"]
+    signedIn -->|yes| seen{"App tour closed<br>on this phone?"}
+    seen -->|yes| home["Home"]
+    seen -->|no| tour["App tour<br>a popup on each tab"] -->|Skip or Get started| home
     signedIn -->|no| cleaning{"Still removing the<br>last user's data?"}
     cleaning -->|yes| blank["Empty screen"] --> signIn
     cleaning -->|no| signIn["Sign-in screen"]
@@ -67,7 +69,7 @@ flowchart TD
     rules -->|yes| check{"Accepted by<br>Firebase?"}
     signIn --> forgot["Forgot password?"] --> mail["Firebase emails a link"] --> signIn
     check -->|no| error["Message under the form"] --> signIn
-    check -->|yes| home
+    check -->|yes| seen
 ```
 
 ## Screens
@@ -91,6 +93,7 @@ flowchart LR
     drawer --> contact["Contact us"]
     drawer --> report["Report a problem"]
     faq --> contact
+    settings --> tour["App tour"]
     settings --> section["Calendar, Workout, Meals<br>or Diary settings"]
     settings --> terms["Terms and conditions"]
     settings --> privacy["Privacy policy"]
@@ -263,7 +266,7 @@ flowchart TD
     saved -->|no| ask{"Some changes aren't saved yet"}
     ask -->|Stay signed in| stay(["Nothing changes"])
     ask -->|Sign out anyway| out["Firebase signs out"]
-    out --> clean["Removes the reminders, personal settings,<br>saved Google account and Firestore's offline copy,<br>and puts do not disturb back as it was"]
+    out --> clean["Removes the reminders, personal settings<br>(not the seen tour),<br>saved Google account and Firestore's offline copy,<br>and puts do not disturb back as it was"]
     clean --> signIn(["Sign-in screen"])
 ```
 

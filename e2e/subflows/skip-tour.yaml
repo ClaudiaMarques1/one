@@ -1,0 +1,7 @@
+# The app tour (#167) opens after the first sign-in on a clean app. Closes it.
+appId: app.theone.android
+---
+- extendedWaitUntil:
+    visible: "Skip"
+    timeout: 15000
+- tapOn: "Skip"

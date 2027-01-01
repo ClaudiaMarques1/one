@@ -27,6 +27,7 @@ tags:
 - inputText: "Abc-1234"
 - hideKeyboard
 - tapOn: "Create account"
+- runFlow: ../subflows/skip-tour.yaml
 - extendedWaitUntil:
     visible: "Good (morning|afternoon|evening).*"
     timeout: 15000

@@ -11,6 +11,7 @@ appId: app.theone.android
 - inputText: "E2e-pass-123"
 - hideKeyboard
 - tapOn: "Create account"
+- runFlow: skip-tour.yaml
 - extendedWaitUntil:
     visible: "Good (morning|afternoon|evening).*"
     timeout: 15000
