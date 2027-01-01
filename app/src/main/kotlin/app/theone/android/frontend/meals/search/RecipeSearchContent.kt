@@ -46,7 +46,7 @@ import app.theone.android.frontend.shared.theme.WarmOnSurface
 import app.theone.android.frontend.shared.theme.WarmSecondaryText
 
 /**
- * Meals -> Recipes -> Search Recipe (#87): look recipes up on TheMealDB for ideas. Not in a handoff - it
+ * Meals -> Recipes -> Search Recipe (#87): look recipes up on TheMealDB, and in the app's own (#178), for ideas. Not in a handoff - it
  * reuses the Recipes tab's search pill and list rows. A search runs on the keyboard's Search key; until then
  * it suggests recipes by cuisine (#126).
  */
@@ -77,7 +77,7 @@ fun RecipeSearchContent(
             }
         )
         Text(
-            "Recipes from TheMealDB",
+            "Recipes from TheMealDB and the app",
             fontSize = 12.sp,
             color = WarmSecondaryText,
             modifier = Modifier.padding(start = 32.dp, top = 4.dp, end = 32.dp)

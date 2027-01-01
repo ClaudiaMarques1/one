@@ -14,7 +14,8 @@ object RecipeIdeaText {
     fun subtitle(idea: RecipeIdea): String = listOfNotNull(
         idea.category.takeIf { it.isNotBlank() },
         idea.area.takeIf { it.isNotBlank() && !it.equals("Unknown", ignoreCase = true) },
-        idea.ingredients.size.takeIf { it > 0 }?.let { if (it == 1) "1 ingredient" else "$it ingredients" }
+        idea.ingredients.size.takeIf { it > 0 }?.let { if (it == 1) "1 ingredient" else "$it ingredients" },
+        idea.portions.takeIf { it > 0 }?.let { "serves $it" }
     ).joinToString(" · ")
 
     private val FRACTIONS = mapOf('½' to 0.5, '¼' to 0.25, '¾' to 0.75, '⅓' to 1.0 / 3, '⅔' to 2.0 / 3, '⅛' to 0.125)
@@ -79,12 +80,12 @@ object RecipeIdeaText {
 
     /**
      * The recipe the editor opens with on "Save to my recipes": name, ingredients and photo filled. TheMealDB has no
-     * portions or nutrition: it starts at [DEFAULT_PORTIONS], and the editor estimates calories / macros ([IngredientNutrition]).
+     * portions or nutrition: its recipes start at [DEFAULT_PORTIONS], and the editor estimates calories / macros ([IngredientNutrition]).
      */
     fun toRecipeDraft(idea: RecipeIdea): Recipe = Recipe(
         id = "",
         name = idea.name.trim(),
-        portions = DEFAULT_PORTIONS,
+        portions = idea.portions.takeIf { it > 0 } ?: DEFAULT_PORTIONS,
         ingredients = idea.ingredients.map { ingredient ->
             val (qty, unit) = parseMeasure(ingredient.measure)
             RecipeIngredient(name = ingredient.name.trim(), qty = qty, unit = unit, aisle = guessAisle(ingredient.name))

@@ -3,7 +3,6 @@ package app.theone.android.backend.meals.search
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.theone.android.backend.database.meals.RecipeSearchRepository
-import app.theone.android.backend.database.meals.dao.TheMealDbRepository
 import app.theone.android.backend.database.meals.dto.RecipeIdea
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -30,7 +29,7 @@ data class RecipeSuggestionsState(
 )
 
 /** Meals -> Recipes -> Search Recipe (#87): searches only on submit, never per keystroke. Suggests recipes until then (#126). */
-class RecipeSearchViewModel(private val repository: RecipeSearchRepository = TheMealDbRepository()) : ViewModel() {
+class RecipeSearchViewModel(private val repository: RecipeSearchRepository) : ViewModel() {
     private val _state = MutableStateFlow(RecipeSearchState())
     val state: StateFlow<RecipeSearchState> = _state
 

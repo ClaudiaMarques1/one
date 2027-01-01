@@ -28,8 +28,10 @@ class RecipeSuggestionsScreenTest {
     val compose = createComposeRule()
 
     private val italian = (1..12).map { RecipeIdea(id = "i$it", name = "Pasta $it.", area = "Italian") }
+    private val greek = RecipeIdea(id = "g", name = "Moussaka", area = "Greek")
+    private val korean = RecipeIdea(id = "k", name = "Bibimbap", area = "Korean")
     private val viewModel =
-        RecipeSearchViewModel(FakeRecipeSearchRepository(italian + RecipeIdea(id = "g", name = "Moussaka", area = "Greek")))
+        RecipeSearchViewModel(FakeRecipeSearchRepository(italian + greek + korean))
 
     private fun open() {
         compose.setContent {
@@ -77,6 +79,16 @@ class RecipeSuggestionsScreenTest {
         compose.onNodeWithText("Moussaka").performScrollTo().performClick()
 
         compose.runOnIdle { assertEquals("Moussaka", viewModel.suggestions.value.opened?.name) }
+    }
+
+    @Test
+    fun `the app's own cuisines are in the row`() {
+        open()
+        compose.onNodeWithText("German").assertExists()
+        compose.onNodeWithText("Lebanese").assertExists()
+        compose.onNodeWithText("Korean").performScrollTo().performClick()
+
+        compose.onNodeWithText("Bibimbap").assertExists()
     }
 
     @Test
