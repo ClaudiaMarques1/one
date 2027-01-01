@@ -4,7 +4,7 @@ package app.theone.android.backend.database.meals.dto
 data class IdeaIngredient(val name: String, val measure: String)
 
 /**
- * A recipe found in Meals -> Recipes -> Search Recipe (#87). Not stored: "Save to my recipes" turns it
+ * A recipe found in Meals -> Recipes -> Search Recipe (#87). [portions] is 0 when the source doesn't say. Not stored: "Save to my recipes" turns it
  * into a [Recipe] draft ([RecipeIdeaText.toRecipeDraft]).
  */
 data class RecipeIdea(
@@ -15,5 +15,6 @@ data class RecipeIdea(
     val instructions: String = "",
     val ingredients: List<IdeaIngredient> = emptyList(),
     val sourceUrl: String = "",
-    val imageUrl: String = ""
+    val imageUrl: String = "",
+    val portions: Int = 0
 )

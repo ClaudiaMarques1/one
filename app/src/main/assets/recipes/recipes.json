@@ -1,0 +1,1082 @@
+[
+ {
+  "id": "app-ko-bibimbap",
+  "name": "Bibimbap",
+  "area": "Korean",
+  "category": "Rice bowl",
+  "portions": 4,
+  "ingredients": [
+   {
+    "measure": "300 g",
+    "name": "rice"
+   },
+   {
+    "measure": "200 g",
+    "name": "spinach"
+   },
+   {
+    "measure": "2",
+    "name": "carrots"
+   },
+   {
+    "measure": "1",
+    "name": "courgette"
+   },
+   {
+    "measure": "200 g",
+    "name": "bean sprouts"
+   },
+   {
+    "measure": "250 g",
+    "name": "lean beef mince"
+   },
+   {
+    "measure": "2 tbsp",
+    "name": "soy sauce"
+   },
+   {
+    "measure": "4",
+    "name": "eggs"
+   },
+   {
+    "measure": "4 tsp",
+    "name": "sesame oil"
+   },
+   {
+    "measure": "2 cloves",
+    "name": "garlic"
+   },
+   {
+    "measure": "2 tbsp",
+    "name": "gochujang"
+   }
+  ],
+  "instructions": "Cook the rice.\nBlanch the spinach and bean sprouts for a minute, drain well and season with a little sesame oil and garlic.\nSlice the carrots and courgette into thin strips and fry each briefly.\nBrown the beef with the soy sauce and the rest of the garlic.\nFry the eggs.\nFill each bowl with rice, arrange the vegetables and beef on top, add an egg and serve with gochujang."
+ },
+ {
+  "id": "app-ko-japchae",
+  "name": "Japchae",
+  "area": "Korean",
+  "category": "Noodles",
+  "portions": 4,
+  "ingredients": [
+   {
+    "measure": "200 g",
+    "name": "glass noodles"
+   },
+   {
+    "measure": "200 g",
+    "name": "spinach"
+   },
+   {
+    "measure": "1",
+    "name": "carrot"
+   },
+   {
+    "measure": "1",
+    "name": "onion"
+   },
+   {
+    "measure": "1",
+    "name": "red pepper"
+   },
+   {
+    "measure": "150 g",
+    "name": "mushrooms"
+   },
+   {
+    "measure": "150 g",
+    "name": "beef strips"
+   },
+   {
+    "measure": "3 tbsp",
+    "name": "soy sauce"
+   },
+   {
+    "measure": "1 tbsp",
+    "name": "sugar"
+   },
+   {
+    "measure": "1 tbsp",
+    "name": "sesame oil"
+   },
+   {
+    "measure": "2 cloves",
+    "name": "garlic"
+   },
+   {
+    "measure": "1 tsp",
+    "name": "sesame seeds"
+   }
+  ],
+  "instructions": "Boil the noodles until soft, rinse, drain and cut them shorter.\nBlanch the spinach and squeeze it dry.\nStir-fry the onion, carrot, pepper and mushrooms until just tender, then set aside.\nFry the beef with the garlic and a spoonful of soy sauce until cooked through.\nToss everything with the noodles, the rest of the soy sauce, the sugar and sesame oil.\nScatter with sesame seeds."
+ },
+ {
+  "id": "app-ko-kimchi-jjigae",
+  "name": "Kimchi jjigae",
+  "area": "Korean",
+  "category": "Stew",
+  "portions": 3,
+  "ingredients": [
+   {
+    "measure": "300 g",
+    "name": "napa cabbage kimchi"
+   },
+   {
+    "measure": "150 g",
+    "name": "lean pork"
+   },
+   {
+    "measure": "300 g",
+    "name": "tofu"
+   },
+   {
+    "measure": "1",
+    "name": "onion"
+   },
+   {
+    "measure": "2",
+    "name": "spring onions"
+   },
+   {
+    "measure": "2 cloves",
+    "name": "garlic"
+   },
+   {
+    "measure": "1 tbsp",
+    "name": "gochugaru chilli flakes"
+   },
+   {
+    "measure": "1 tbsp",
+    "name": "soy sauce"
+   },
+   {
+    "measure": "1 tsp",
+    "name": "sesame oil"
+   },
+   {
+    "measure": "500 ml",
+    "name": "water"
+   }
+  ],
+  "instructions": "Slice the pork thinly and the onion into strips.\nFry the pork and kimchi in the sesame oil for a few minutes.\nAdd the water, onion, garlic, gochugaru and soy sauce.\nSimmer with a lid for 20 minutes, until the pork is cooked through.\nAdd the tofu in thick slices and simmer for 5 minutes more.\nFinish with spring onion."
+ },
+ {
+  "id": "app-ko-sundubu-jjigae",
+  "name": "Sundubu jjigae",
+  "area": "Korean",
+  "category": "Stew",
+  "portions": 2,
+  "ingredients": [
+   {
+    "measure": "350 g",
+    "name": "silken tofu"
+   },
+   {
+    "measure": "100 g",
+    "name": "mushrooms"
+   },
+   {
+    "measure": "0.5",
+    "name": "courgette"
+   },
+   {
+    "measure": "0.5",
+    "name": "onion"
+   },
+   {
+    "measure": "2",
+    "name": "eggs"
+   },
+   {
+    "measure": "2",
+    "name": "spring onions"
+   },
+   {
+    "measure": "2 cloves",
+    "name": "garlic"
+   },
+   {
+    "measure": "1 tbsp",
+    "name": "gochugaru chilli flakes"
+   },
+   {
+    "measure": "1 tbsp",
+    "name": "soy sauce"
+   },
+   {
+    "measure": "1 tsp",
+    "name": "sesame oil"
+   },
+   {
+    "measure": "400 ml",
+    "name": "vegetable stock"
+   }
+  ],
+  "instructions": "Warm the sesame oil and gently fry the garlic and gochugaru.\nAdd the onion, courgette and mushrooms and cook for 3 minutes.\nPour in the stock and soy sauce and bring to the boil.\nSpoon in the tofu in large pieces and simmer for 5 minutes.\nCrack in the eggs and cook until set.\nFinish with spring onion."
+ },
+ {
+  "id": "app-ko-dubu-jorim",
+  "name": "Dubu jorim (braised tofu)",
+  "area": "Korean",
+  "category": "Side dish",
+  "portions": 4,
+  "ingredients": [
+   {
+    "measure": "400 g",
+    "name": "firm tofu"
+   },
+   {
+    "measure": "1 tbsp",
+    "name": "vegetable oil"
+   },
+   {
+    "measure": "2 tbsp",
+    "name": "soy sauce"
+   },
+   {
+    "measure": "1 tsp",
+    "name": "sugar"
+   },
+   {
+    "measure": "1 tsp",
+    "name": "gochugaru chilli flakes"
+   },
+   {
+    "measure": "1 tsp",
+    "name": "sesame oil"
+   },
+   {
+    "measure": "2 cloves",
+    "name": "garlic"
+   },
+   {
+    "measure": "2",
+    "name": "spring onions"
+   },
+   {
+    "measure": "100 ml",
+    "name": "water"
+   }
+  ],
+  "instructions": "Press the tofu dry and cut it into thick slices.\nFry the slices in the oil until golden on both sides.\nMix the soy sauce, sugar, gochugaru, sesame oil, garlic and water.\nPour the sauce over the tofu and simmer for 5 minutes, spooning it over now and then.\nScatter with spring onion."
+ },
+ {
+  "id": "app-ko-miyeok-guk",
+  "name": "Miyeok-guk (seaweed soup)",
+  "area": "Korean",
+  "category": "Soup",
+  "portions": 4,
+  "ingredients": [
+   {
+    "measure": "20 g",
+    "name": "dried seaweed"
+   },
+   {
+    "measure": "150 g",
+    "name": "lean beef"
+   },
+   {
+    "measure": "2 cloves",
+    "name": "garlic"
+   },
+   {
+    "measure": "1 tbsp",
+    "name": "sesame oil"
+   },
+   {
+    "measure": "2 tbsp",
+    "name": "soy sauce"
+   },
+   {
+    "measure": "1500 ml",
+    "name": "water"
+   }
+  ],
+  "instructions": "Soak the seaweed in cold water for 20 minutes, drain and cut into short pieces.\nSlice the beef thinly and fry it in the sesame oil.\nAdd the seaweed and garlic and stir for 2 minutes.\nPour in the water and soy sauce.\nSimmer for 30 minutes."
+ },
+ {
+  "id": "app-ko-gimbap",
+  "name": "Gimbap",
+  "area": "Korean",
+  "category": "Lunch",
+  "portions": 4,
+  "ingredients": [
+   {
+    "measure": "300 g",
+    "name": "rice"
+   },
+   {
+    "measure": "4 sheets",
+    "name": "nori"
+   },
+   {
+    "measure": "2",
+    "name": "eggs"
+   },
+   {
+    "measure": "1",
+    "name": "carrot"
+   },
+   {
+    "measure": "100 g",
+    "name": "spinach"
+   },
+   {
+    "measure": "0.5",
+    "name": "cucumber"
+   },
+   {
+    "measure": "100 g",
+    "name": "pickled radish"
+   },
+   {
+    "measure": "1 tbsp",
+    "name": "sesame oil"
+   },
+   {
+    "measure": "1 tsp",
+    "name": "sesame seeds"
+   },
+   {
+    "measure": "1 tsp",
+    "name": "salt"
+   }
+  ],
+  "instructions": "Cook the rice, then mix in the sesame oil, sesame seeds and salt and let it cool a little.\nBeat the eggs, cook as a thin omelette and cut into strips.\nSoften the carrot strips in a pan and blanch the spinach.\nSpread rice thinly over a sheet of nori, leaving a strip free at the far edge.\nLay the fillings across the middle and roll up tightly.\nSlice with a wet knife."
+ },
+ {
+  "id": "app-ko-bulgogi",
+  "name": "Lighter bulgogi",
+  "area": "Korean",
+  "category": "Main",
+  "portions": 4,
+  "ingredients": [
+   {
+    "measure": "500 g",
+    "name": "lean beef"
+   },
+   {
+    "measure": "1",
+    "name": "pear"
+   },
+   {
+    "measure": "1",
+    "name": "onion"
+   },
+   {
+    "measure": "3 tbsp",
+    "name": "soy sauce"
+   },
+   {
+    "measure": "1 tsp",
+    "name": "sugar"
+   },
+   {
+    "measure": "1 tbsp",
+    "name": "sesame oil"
+   },
+   {
+    "measure": "3 cloves",
+    "name": "garlic"
+   },
+   {
+    "measure": "2",
+    "name": "spring onions"
+   },
+   {
+    "measure": "1 head",
+    "name": "lettuce"
+   }
+  ],
+  "instructions": "Slice the beef very thinly.\nGrate half the pear and mix it with the soy sauce, sugar, sesame oil and garlic.\nMarinate the beef and sliced onion in this for at least 30 minutes, in the fridge.\nFry in a very hot pan in batches until browned and cooked through.\nServe in lettuce leaves with the rest of the pear and spring onion."
+ },
+ {
+  "id": "app-de-linsensuppe",
+  "name": "Linsensuppe (lentil soup)",
+  "area": "German",
+  "category": "Soup",
+  "portions": 4,
+  "ingredients": [
+   {
+    "measure": "250 g",
+    "name": "brown lentils"
+   },
+   {
+    "measure": "2",
+    "name": "carrots"
+   },
+   {
+    "measure": "1",
+    "name": "onion"
+   },
+   {
+    "measure": "2 sticks",
+    "name": "celery"
+   },
+   {
+    "measure": "2",
+    "name": "potatoes"
+   },
+   {
+    "measure": "1200 ml",
+    "name": "vegetable stock"
+   },
+   {
+    "measure": "2",
+    "name": "bay leaves"
+   },
+   {
+    "measure": "2 tbsp",
+    "name": "red wine vinegar"
+   },
+   {
+    "measure": "1 tbsp",
+    "name": "vegetable oil"
+   },
+   {
+    "measure": "2 tbsp",
+    "name": "parsley"
+   }
+  ],
+  "instructions": "Rinse the lentils.\nDice the vegetables.\nSoften the onion, carrot and celery in the oil.\nAdd the lentils, potatoes, stock and bay leaves.\nSimmer for 35 to 45 minutes, until the lentils are soft.\nRemove the bay leaves, stir in the vinegar and season.\nScatter with parsley."
+ },
+ {
+  "id": "app-de-kartoffelsuppe",
+  "name": "Kartoffelsuppe (potato soup)",
+  "area": "German",
+  "category": "Soup",
+  "portions": 4,
+  "ingredients": [
+   {
+    "measure": "600 g",
+    "name": "potatoes"
+   },
+   {
+    "measure": "2",
+    "name": "carrots"
+   },
+   {
+    "measure": "1",
+    "name": "leek"
+   },
+   {
+    "measure": "1",
+    "name": "onion"
+   },
+   {
+    "measure": "100 g",
+    "name": "celeriac"
+   },
+   {
+    "measure": "1000 ml",
+    "name": "vegetable stock"
+   },
+   {
+    "measure": "1 tbsp",
+    "name": "butter"
+   },
+   {
+    "measure": "1 pinch",
+    "name": "nutmeg"
+   },
+   {
+    "measure": "2 tbsp",
+    "name": "parsley"
+   }
+  ],
+  "instructions": "Chop all the vegetables.\nSoften the onion and leek in the butter.\nAdd the potatoes, carrots, celeriac and stock.\nSimmer for 20 minutes, until soft.\nMash or blend part of the soup so it stays chunky.\nSeason with nutmeg, salt and pepper and add the parsley."
+ },
+ {
+  "id": "app-de-kartoffelsalat",
+  "name": "Swabian potato salad",
+  "area": "German",
+  "category": "Salad",
+  "portions": 4,
+  "ingredients": [
+   {
+    "measure": "800 g",
+    "name": "potatoes"
+   },
+   {
+    "measure": "1",
+    "name": "onion"
+   },
+   {
+    "measure": "200 ml",
+    "name": "vegetable stock"
+   },
+   {
+    "measure": "3 tbsp",
+    "name": "white wine vinegar"
+   },
+   {
+    "measure": "1 tsp",
+    "name": "mustard"
+   },
+   {
+    "measure": "2 tbsp",
+    "name": "vegetable oil"
+   },
+   {
+    "measure": "2 tbsp",
+    "name": "chives"
+   }
+  ],
+  "instructions": "Boil the potatoes in their skins until just tender.\nPeel them while warm and slice thinly.\nHeat the stock with the finely chopped onion, vinegar and mustard.\nPour it over the potatoes, fold gently and leave for 30 minutes.\nFold in the oil, season and add the chives."
+ },
+ {
+  "id": "app-de-gruene-sosse",
+  "name": "Green sauce with potatoes and eggs",
+  "area": "German",
+  "category": "Main",
+  "portions": 4,
+  "ingredients": [
+   {
+    "measure": "800 g",
+    "name": "potatoes"
+   },
+   {
+    "measure": "4",
+    "name": "eggs"
+   },
+   {
+    "measure": "300 g",
+    "name": "natural yogurt"
+   },
+   {
+    "measure": "100 g",
+    "name": "sour cream"
+   },
+   {
+    "measure": "40 g",
+    "name": "parsley"
+   },
+   {
+    "measure": "20 g",
+    "name": "chives"
+   },
+   {
+    "measure": "20 g",
+    "name": "dill"
+   },
+   {
+    "measure": "20 g",
+    "name": "rocket or watercress"
+   },
+   {
+    "measure": "1 tbsp",
+    "name": "lemon juice"
+   },
+   {
+    "measure": "1 tsp",
+    "name": "mustard"
+   }
+  ],
+  "instructions": "Boil the potatoes.\nHard-boil the eggs for 9 minutes, cool and peel.\nChop the herbs very finely or blend them with a little yogurt.\nStir them into the yogurt and sour cream with the lemon juice and mustard.\nSeason and chill for a while.\nServe the hot potatoes with halved eggs and the cold sauce."
+ },
+ {
+  "id": "app-de-gurkensalat",
+  "name": "Gurkensalat (cucumber salad)",
+  "area": "German",
+  "category": "Salad",
+  "portions": 4,
+  "ingredients": [
+   {
+    "measure": "2",
+    "name": "cucumber"
+   },
+   {
+    "measure": "150 g",
+    "name": "natural yogurt"
+   },
+   {
+    "measure": "1 tbsp",
+    "name": "white wine vinegar"
+   },
+   {
+    "measure": "1 tsp",
+    "name": "sugar"
+   },
+   {
+    "measure": "2 tbsp",
+    "name": "dill"
+   },
+   {
+    "measure": "0.5",
+    "name": "onion"
+   },
+   {
+    "measure": "1 tsp",
+    "name": "salt"
+   }
+  ],
+  "instructions": "Slice the cucumbers very thinly.\nSalt them, wait 15 minutes and squeeze out the water.\nMix the yogurt, vinegar, sugar, dill and finely chopped onion.\nFold in the cucumber and chill before serving."
+ },
+ {
+  "id": "app-de-rotkohl",
+  "name": "Rotkohl (braised red cabbage)",
+  "area": "German",
+  "category": "Side dish",
+  "portions": 6,
+  "ingredients": [
+   {
+    "measure": "1000 g",
+    "name": "red cabbage"
+   },
+   {
+    "measure": "2",
+    "name": "apples"
+   },
+   {
+    "measure": "1",
+    "name": "onion"
+   },
+   {
+    "measure": "1 tbsp",
+    "name": "vegetable oil"
+   },
+   {
+    "measure": "3 tbsp",
+    "name": "red wine vinegar"
+   },
+   {
+    "measure": "1 tbsp",
+    "name": "sugar"
+   },
+   {
+    "measure": "2",
+    "name": "bay leaves"
+   },
+   {
+    "measure": "3",
+    "name": "cloves"
+   },
+   {
+    "measure": "200 ml",
+    "name": "water"
+   }
+  ],
+  "instructions": "Shred the cabbage and chop the apples and onion.\nSoften the onion in the oil.\nAdd the cabbage and vinegar and stir until glossy.\nAdd the apple, sugar, spices and water.\nCover and cook gently for 45 minutes to an hour, stirring now and then.\nRemove the bay leaves and cloves and season."
+ },
+ {
+  "id": "app-de-pellkartoffeln-quark",
+  "name": "Potatoes with herb quark",
+  "area": "German",
+  "category": "Main",
+  "portions": 4,
+  "ingredients": [
+   {
+    "measure": "800 g",
+    "name": "potatoes"
+   },
+   {
+    "measure": "500 g",
+    "name": "low fat quark or cottage cheese"
+   },
+   {
+    "measure": "50 ml",
+    "name": "milk"
+   },
+   {
+    "measure": "1 bunch",
+    "name": "chives"
+   },
+   {
+    "measure": "2 tbsp",
+    "name": "parsley"
+   },
+   {
+    "measure": "0.5",
+    "name": "onion"
+   },
+   {
+    "measure": "1 tbsp",
+    "name": "flaxseed oil"
+   }
+  ],
+  "instructions": "Boil the potatoes in their skins until tender.\nStir the quark with the milk until smooth.\nMix in the chopped herbs and onion and season.\nDrain the potatoes and serve them with the quark, drizzled with the oil."
+ },
+ {
+  "id": "app-de-forelle",
+  "name": "Forelle Müllerin (pan-fried trout)",
+  "area": "German",
+  "category": "Fish",
+  "portions": 2,
+  "ingredients": [
+   {
+    "measure": "2",
+    "name": "trout"
+   },
+   {
+    "measure": "2 tbsp",
+    "name": "flour"
+   },
+   {
+    "measure": "1 tbsp",
+    "name": "vegetable oil"
+   },
+   {
+    "measure": "1 tbsp",
+    "name": "butter"
+   },
+   {
+    "measure": "1",
+    "name": "lemon"
+   },
+   {
+    "measure": "2 tbsp",
+    "name": "parsley"
+   },
+   {
+    "measure": "400 g",
+    "name": "potatoes"
+   }
+  ],
+  "instructions": "Boil the potatoes.\nRinse the cleaned trout, pat dry, salt inside and out and dust with flour.\nFry in the oil over a medium heat for 6 to 8 minutes a side, until the flesh is opaque to the bone.\nAdd the butter and lemon juice and spoon it over the fish.\nServe with parsley potatoes and lemon wedges. Mind the bones."
+ },
+ {
+  "id": "app-lb-tabbouleh",
+  "name": "Tabbouleh",
+  "area": "Lebanese",
+  "category": "Salad",
+  "portions": 4,
+  "ingredients": [
+   {
+    "measure": "50 g",
+    "name": "fine bulgur wheat"
+   },
+   {
+    "measure": "150 g",
+    "name": "parsley"
+   },
+   {
+    "measure": "30 g",
+    "name": "mint"
+   },
+   {
+    "measure": "4",
+    "name": "tomatoes"
+   },
+   {
+    "measure": "4",
+    "name": "spring onions"
+   },
+   {
+    "measure": "3 tbsp",
+    "name": "lemon juice"
+   },
+   {
+    "measure": "3 tbsp",
+    "name": "olive oil"
+   },
+   {
+    "measure": "1 tsp",
+    "name": "salt"
+   }
+  ],
+  "instructions": "Soak the bulgur in a little water until tender, then drain.\nWash and dry the herbs and chop them finely.\nDice the tomatoes small and slice the spring onions.\nMix everything with the lemon juice, olive oil and salt.\nServe soon after making."
+ },
+ {
+  "id": "app-lb-fattoush",
+  "name": "Fattoush",
+  "area": "Lebanese",
+  "category": "Salad",
+  "portions": 4,
+  "ingredients": [
+   {
+    "measure": "2",
+    "name": "pitta breads"
+   },
+   {
+    "measure": "1",
+    "name": "lettuce"
+   },
+   {
+    "measure": "1",
+    "name": "cucumber"
+   },
+   {
+    "measure": "3",
+    "name": "tomatoes"
+   },
+   {
+    "measure": "5",
+    "name": "red radish"
+   },
+   {
+    "measure": "2",
+    "name": "spring onions"
+   },
+   {
+    "measure": "20 g",
+    "name": "mint"
+   },
+   {
+    "measure": "20 g",
+    "name": "parsley"
+   },
+   {
+    "measure": "3 tbsp",
+    "name": "olive oil"
+   },
+   {
+    "measure": "2 tbsp",
+    "name": "lemon juice"
+   },
+   {
+    "measure": "2 tsp",
+    "name": "sumac"
+   },
+   {
+    "measure": "1 clove",
+    "name": "garlic"
+   }
+  ],
+  "instructions": "Tear the pitta into pieces and toast in the oven until crisp.\nChop the lettuce and vegetables into bite-size pieces.\nWhisk the oil, lemon juice, sumac and crushed garlic.\nToss the vegetables and herbs with the dressing.\nAdd the bread just before serving so it stays crisp."
+ },
+ {
+  "id": "app-lb-hummus",
+  "name": "Hummus",
+  "area": "Lebanese",
+  "category": "Dip",
+  "portions": 6,
+  "ingredients": [
+   {
+    "measure": "400 g",
+    "name": "canned chickpeas"
+   },
+   {
+    "measure": "4 tbsp",
+    "name": "tahini"
+   },
+   {
+    "measure": "3 tbsp",
+    "name": "lemon juice"
+   },
+   {
+    "measure": "1 clove",
+    "name": "garlic"
+   },
+   {
+    "measure": "2 tbsp",
+    "name": "olive oil"
+   },
+   {
+    "measure": "4 tbsp",
+    "name": "water"
+   },
+   {
+    "measure": "0.5 tsp",
+    "name": "cumin"
+   },
+   {
+    "measure": "1 pinch",
+    "name": "paprika"
+   }
+  ],
+  "instructions": "Drain and rinse the chickpeas.\nBlend the tahini with the lemon juice and garlic until pale.\nAdd the chickpeas, cumin and water and blend until very smooth.\nSeason to taste.\nSpread in a bowl, pour the olive oil over and dust with paprika."
+ },
+ {
+  "id": "app-lb-mujadara",
+  "name": "Mujadara (lentils and rice)",
+  "area": "Lebanese",
+  "category": "Main",
+  "portions": 4,
+  "ingredients": [
+   {
+    "measure": "200 g",
+    "name": "brown lentils"
+   },
+   {
+    "measure": "150 g",
+    "name": "rice"
+   },
+   {
+    "measure": "3",
+    "name": "onions"
+   },
+   {
+    "measure": "3 tbsp",
+    "name": "olive oil"
+   },
+   {
+    "measure": "1 tsp",
+    "name": "cumin"
+   },
+   {
+    "measure": "900 ml",
+    "name": "water"
+   },
+   {
+    "measure": "200 g",
+    "name": "natural yogurt"
+   }
+  ],
+  "instructions": "Boil the lentils in the water for 15 minutes.\nMeanwhile cook the sliced onions slowly in the oil until deep brown.\nAdd the rice, cumin, salt and half the onions to the lentils.\nCover and simmer for 20 minutes, until the water is taken up.\nRest for 10 minutes.\nTop with the rest of the onions and serve with yogurt."
+ },
+ {
+  "id": "app-lb-moutabal",
+  "name": "Moutabal (smoky aubergine dip)",
+  "area": "Lebanese",
+  "category": "Dip",
+  "portions": 4,
+  "ingredients": [
+   {
+    "measure": "2",
+    "name": "aubergine"
+   },
+   {
+    "measure": "2 tbsp",
+    "name": "tahini"
+   },
+   {
+    "measure": "2 tbsp",
+    "name": "lemon juice"
+   },
+   {
+    "measure": "1 clove",
+    "name": "garlic"
+   },
+   {
+    "measure": "1 tbsp",
+    "name": "olive oil"
+   },
+   {
+    "measure": "3 tbsp",
+    "name": "natural yogurt"
+   },
+   {
+    "measure": "2 tbsp",
+    "name": "parsley"
+   }
+  ],
+  "instructions": "Prick the aubergines and grill or roast them until the skin is charred and the inside is soft.\nCool, scoop out the flesh and drain it in a sieve.\nMash with the tahini, lemon juice, garlic and yogurt.\nSeason, drizzle with oil and scatter with parsley."
+ },
+ {
+  "id": "app-lb-shorbat-adas",
+  "name": "Shorbat adas (red lentil soup)",
+  "area": "Lebanese",
+  "category": "Soup",
+  "portions": 4,
+  "ingredients": [
+   {
+    "measure": "250 g",
+    "name": "red lentils"
+   },
+   {
+    "measure": "1",
+    "name": "onion"
+   },
+   {
+    "measure": "1",
+    "name": "carrot"
+   },
+   {
+    "measure": "1 tbsp",
+    "name": "olive oil"
+   },
+   {
+    "measure": "1 tsp",
+    "name": "cumin"
+   },
+   {
+    "measure": "0.5 tsp",
+    "name": "turmeric"
+   },
+   {
+    "measure": "1200 ml",
+    "name": "vegetable stock"
+   },
+   {
+    "measure": "2 tbsp",
+    "name": "lemon juice"
+   }
+  ],
+  "instructions": "Rinse the lentils.\nSoften the chopped onion and carrot in the oil.\nStir in the cumin and turmeric.\nAdd the lentils and stock and simmer for 20 to 25 minutes.\nBlend until smooth.\nStir in the lemon juice, season and serve with extra lemon."
+ },
+ {
+  "id": "app-lb-shish-taouk",
+  "name": "Shish taouk (chicken skewers)",
+  "area": "Lebanese",
+  "category": "Main",
+  "portions": 4,
+  "ingredients": [
+   {
+    "measure": "600 g",
+    "name": "chicken breast"
+   },
+   {
+    "measure": "150 g",
+    "name": "natural yogurt"
+   },
+   {
+    "measure": "2 tbsp",
+    "name": "lemon juice"
+   },
+   {
+    "measure": "3 cloves",
+    "name": "garlic"
+   },
+   {
+    "measure": "1 tbsp",
+    "name": "olive oil"
+   },
+   {
+    "measure": "1 tbsp",
+    "name": "tomato paste"
+   },
+   {
+    "measure": "1 tsp",
+    "name": "paprika"
+   },
+   {
+    "measure": "0.5 tsp",
+    "name": "cinnamon"
+   },
+   {
+    "measure": "4",
+    "name": "pitta breads"
+   }
+  ],
+  "instructions": "Cut the chicken into cubes.\nMix the yogurt, lemon juice, garlic, oil, tomato paste and spices.\nMarinate the chicken in this in the fridge for at least 2 hours.\nThread onto skewers.\nGrill, turning, for 12 to 15 minutes, until cooked through with no pink left.\nServe with pitta and salad."
+ },
+ {
+  "id": "app-lb-loubieh",
+  "name": "Loubieh bi zeit (green beans in tomato)",
+  "area": "Lebanese",
+  "category": "Side dish",
+  "portions": 4,
+  "ingredients": [
+   {
+    "measure": "600 g",
+    "name": "green beans"
+   },
+   {
+    "measure": "400 g",
+    "name": "canned tomatoes"
+   },
+   {
+    "measure": "2",
+    "name": "onions"
+   },
+   {
+    "measure": "4 cloves",
+    "name": "garlic"
+   },
+   {
+    "measure": "3 tbsp",
+    "name": "olive oil"
+   },
+   {
+    "measure": "0.5 tsp",
+    "name": "allspice"
+   },
+   {
+    "measure": "100 ml",
+    "name": "water"
+   }
+  ],
+  "instructions": "Trim the beans and cut them in half.\nSoften the sliced onions and garlic in the oil.\nAdd the beans and stir for 5 minutes.\nAdd the tomatoes, allspice, water and salt.\nCover and simmer for 35 to 45 minutes, until the beans are very tender.\nServe warm or at room temperature with flat bread."
+ }
+]

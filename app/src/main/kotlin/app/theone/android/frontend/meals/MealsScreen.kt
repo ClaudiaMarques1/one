@@ -35,6 +35,7 @@ import app.theone.android.frontend.meals.foods.FoodsPane
 import app.theone.android.frontend.meals.foods.PickableFood
 import app.theone.android.frontend.meals.search.RecipeIdeaDialog
 import app.theone.android.frontend.meals.search.RecipeSearchContent
+import app.theone.android.frontend.meals.search.recipeSearchViewModel
 import app.theone.android.frontend.shared.ErrorBanner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -60,7 +61,7 @@ fun MealsScreen(
     onOpenShoppingList: (dayInWeek: String) -> Unit = {},
     viewModel: MealsViewModel = mealsViewModel(),
     recipesViewModel: RecipesViewModel = viewModel(),
-    searchViewModel: RecipeSearchViewModel = viewModel(),
+    searchViewModel: RecipeSearchViewModel = recipeSearchViewModel(),
     foodsViewModel: FoodsViewModel = viewModel(),
     // Opened from Calendar on a day (#69): show that date in the Food Diary once, then hand it back.
     openDate: String? = null,

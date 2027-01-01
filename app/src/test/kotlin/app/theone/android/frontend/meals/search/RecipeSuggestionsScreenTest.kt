@@ -27,9 +27,11 @@ class RecipeSuggestionsScreenTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val italian = (1..12).map { RecipeIdea(id = "i$it", name = "Pasta $it.", area = "Italian") }
+    private val chinese = (1..12).map { RecipeIdea(id = "i$it", name = "Noodles $it.", area = "Chinese") }
+    private val greek = RecipeIdea(id = "g", name = "Moussaka", area = "Greek")
+    private val korean = RecipeIdea(id = "k", name = "Bibimbap", area = "Korean")
     private val viewModel =
-        RecipeSearchViewModel(FakeRecipeSearchRepository(italian + RecipeIdea(id = "g", name = "Moussaka", area = "Greek")))
+        RecipeSearchViewModel(FakeRecipeSearchRepository(chinese + greek + korean))
 
     private fun open() {
         compose.setContent {
@@ -60,11 +62,11 @@ class RecipeSuggestionsScreenTest {
     fun `the first cuisine shows 10 recipes, and Show more the rest`() {
         open()
 
-        compose.onNodeWithText("Pasta 10.").assertExists()
-        compose.onNodeWithText("Pasta 11.").assertDoesNotExist()
+        compose.onNodeWithText("Noodles 10.").assertExists()
+        compose.onNodeWithText("Noodles 11.").assertDoesNotExist()
         compose.onNodeWithText("Show more").performScrollTo().performClick()
 
-        compose.onNodeWithText("Pasta 12.").assertExists()
+        compose.onNodeWithText("Noodles 12.").assertExists()
         compose.onNodeWithText("Show more").assertDoesNotExist()
     }
 
@@ -73,10 +75,20 @@ class RecipeSuggestionsScreenTest {
         open()
         compose.onNodeWithText("Greek").performScrollTo().performClick()
 
-        compose.onNodeWithText("Pasta 1.").assertDoesNotExist()
+        compose.onNodeWithText("Noodles 1.").assertDoesNotExist()
         compose.onNodeWithText("Moussaka").performScrollTo().performClick()
 
         compose.runOnIdle { assertEquals("Moussaka", viewModel.suggestions.value.opened?.name) }
+    }
+
+    @Test
+    fun `the app's own cuisines are in the row`() {
+        open()
+        compose.onNodeWithText("German").assertExists()
+        compose.onNodeWithText("Lebanese").assertExists()
+        compose.onNodeWithText("Korean").performScrollTo().performClick()
+
+        compose.onNodeWithText("Bibimbap").assertExists()
     }
 
     @Test

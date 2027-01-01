@@ -237,6 +237,7 @@ flowchart LR
         nut["ingredient_nutrition.tsv"]
         tips["tips.json, guides.json"]
         mob["mobility.json"]
+        rec["recipes.json"]
     end
 ```
 
