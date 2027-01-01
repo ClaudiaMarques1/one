@@ -1,5 +1,10 @@
 package app.theone.android.frontend.workout.planner
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,10 +30,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import app.theone.android.backend.database.workout.dto.ReminderOffset
 import app.theone.android.backend.workout.planner.PlanSheetUi
 import app.theone.android.backend.workout.planner.PlanTab
 import app.theone.android.backend.workout.planner.TrainingPlanViewModel
@@ -42,12 +50,24 @@ private val C = CalendarColors
 
 /**
  * 4a Training plan sheet - Routine tab (#76). Edits a draft in [viewModel]; Save plan stores it, a scrim
- * tap or back closes without saving. The Upcoming tab comes with the day editor (phase 3), Reminders and
- * Google Calendar with ticket 2.
+ * tap or back closes without saving.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TrainingPlanSheet(sheet: PlanSheetUi, viewModel: TrainingPlanViewModel, errorMessage: String?) {
+    // Asked on Save plan, when the plan has reminders. Without the permission Android just drops them.
+    val context = LocalContext.current
+    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { viewModel.save {} }
+    val save = {
+        val wantsReminders = sheet.draft.reminder != ReminderOffset.OFF || sheet.draft.nudgeIfNotStarted
+        if (wantsReminders && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            viewModel.save {}
+        }
+    }
     ModalBottomSheet(
         onDismissRequest = viewModel::closeSheet,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -81,7 +101,7 @@ fun TrainingPlanSheet(sheet: PlanSheetUi, viewModel: TrainingPlanViewModel, erro
 
             HorizontalDivider(color = C.InnerDivider)
             Button(
-                onClick = { viewModel.save {} },
+                onClick = save,
                 enabled = !sheet.saving,
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp).height(52.dp),
                 shape = RoundedCornerShape(26.dp),

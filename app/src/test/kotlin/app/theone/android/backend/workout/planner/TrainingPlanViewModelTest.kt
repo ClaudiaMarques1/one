@@ -3,9 +3,11 @@ package app.theone.android.backend.workout.planner
 import app.theone.android.backend.database.settings.FakeSettingsRepository
 import app.theone.android.backend.database.settings.dto.WeekStart
 import app.theone.android.backend.database.workout.FakeCardioRepository
+import app.theone.android.backend.database.workout.FakeDeviceCalendarRepository
 import app.theone.android.backend.database.workout.FakeStrengthRepository
 import app.theone.android.backend.database.workout.FakeTrainingPlanRepository
 import app.theone.android.backend.database.workout.FakeWorkoutTemplateRepository
+import app.theone.android.backend.database.workout.dto.CalendarEvent
 import app.theone.android.backend.database.workout.dto.CardioActivity
 import app.theone.android.backend.database.workout.dto.CardioSession
 import app.theone.android.backend.database.workout.dto.DayOverride
@@ -16,6 +18,7 @@ import app.theone.android.backend.database.workout.dto.WeekdaySlot
 import app.theone.android.backend.database.workout.dto.WorkoutTemplate
 import app.theone.android.testing.MainDispatcherRule
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -47,7 +50,10 @@ class TrainingPlanViewModelTest {
     private var sessions = FakeStrengthRepository()
 
     private var cardio = FakeCardioRepository()
-    private val viewModel by lazy { TrainingPlanViewModel(settings, plan, templates, sessions, today, cardio) }
+    private val calendar = FakeDeviceCalendarRepository()
+    private val viewModel by lazy {
+        TrainingPlanViewModel(settings, plan, templates, sessions, today, cardio, CalendarSync(calendar, settings))
+    }
 
     // week and sheet are WhileSubscribed, so they only reflect the repositories while collected.
     private fun CoroutineScope.collectAll() {
@@ -62,6 +68,67 @@ class TrainingPlanViewModelTest {
         weekdayPlan = mapOf("MONDAY" to WeekdaySlot("push"), "THURSDAY" to WeekdaySlot("leg", "07:30")),
         weeklyTarget = 2
     )
+
+    @Test
+    fun `the plan asks for notifications on its coming sessions`() = runTest {
+        plan = FakeTrainingPlanRepository(routines = listOf(weekdayRoutine))
+        backgroundScope.launch(mainDispatcherRule.testDispatcher) { viewModel.reminders.collect {} }
+
+        val first = viewModel.reminders.value.orEmpty().first()
+
+        // Today is Tuesday 13 October, so the next session is Thursday's leg day at 07:30.
+        assertEquals("Leg day at 07:30", first.title)
+        assertEquals(LocalDate.of(2026, 10, 15), first.date)
+    }
+
+    @Test
+    fun `the calendar holds nothing until sync is on`() = runTest {
+        plan = FakeTrainingPlanRepository(routines = listOf(weekdayRoutine))
+        backgroundScope.launch(mainDispatcherRule.testDispatcher) { viewModel.calendarEvents.collect {} }
+
+        assertEquals(emptyList<CalendarEvent>(), viewModel.calendarEvents.value)
+    }
+
+    @Test
+    fun `with sync on the calendar gets the coming sessions`() = runTest {
+        plan = FakeTrainingPlanRepository(routines = listOf(weekdayRoutine.copy(syncGoogleCalendar = true)))
+        backgroundScope.launch(mainDispatcherRule.testDispatcher) { viewModel.calendarEvents.collect {} }
+
+        val first = viewModel.calendarEvents.value.orEmpty().first()
+
+        assertEquals("Leg day", first.title)
+        assertEquals(LocalDate.of(2026, 10, 15).atTime(7, 30), first.start)
+    }
+
+    @Test
+    fun `a day added to the calendar says so`() = runTest {
+        plan = FakeTrainingPlanRepository(routines = listOf(weekdayRoutine))
+        backgroundScope.launch(mainDispatcherRule.testDispatcher) { viewModel.calendarButton.collect {} }
+        viewModel.openDay(LocalDate.of(2026, 10, 15))
+        val button = checkNotNull(viewModel.calendarButton.value)
+        assertEquals(CalendarButtonState.ADD, button.state)
+
+        viewModel.markAddedToCalendar(button.event)
+
+        assertEquals(CalendarButtonState.ADDED, viewModel.calendarButton.value?.state)
+    }
+
+    @Test
+    fun `sync can't be turned on without a Google calendar`() = runTest {
+        calendar.calendarId = null
+        backgroundScope.collectAll()
+
+        viewModel.turnOnCalendarSync()
+
+        assertEquals(CalendarSync.NO_CALENDAR, viewModel.planError.value)
+    }
+
+    @Test
+    fun `starting a workout is remembered for the day`() = runTest {
+        viewModel.markWorkoutStarted(today)
+
+        assertEquals("2026-10-13", settings.observeWorkoutStartedDate().first())
+    }
 
     @Test
     fun `with no routine the week card is loaded but has nothing to show`() = runTest {

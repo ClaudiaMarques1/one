@@ -204,4 +204,17 @@
     <string name="tour_diary_title">Diary and Goals</string>
     <string name="tour_diary_body">Check in on mood, energy and sleep, and cross off your habits and tasks.</string>
     <string name="tour_diary_hint">Tap ⓘ in any section for its guide.</string>
+    <string name="planner_remind_me">Remind me</string>
+    <string name="planner_remind_off">Off</string>
+    <string name="planner_remind_30">30 min before</string>
+    <string name="planner_remind_1h">1 hour before</string>
+    <string name="planner_remind_2h">2 hours before</string>
+    <string name="planner_nudge">Nudge if not started</string>
+    <string name="planner_nudge_note">15 min after the planned time</string>
+    <string name="planner_calendar_add">Add to Google Calendar</string>
+    <string name="planner_calendar_file">Save calendar file</string>
+    <string name="planner_calendar_added">Added to Google Calendar</string>
+    <string name="planner_calendar_file_saved">Calendar file saved</string>
+    <string name="planner_calendar_in">In Google Calendar</string>
+    <string name="planner_calendar_note">Each session goes in as an event at its time. Changes here update it.</string>
 </resources>

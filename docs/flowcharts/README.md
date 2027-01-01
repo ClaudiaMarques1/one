@@ -257,6 +257,28 @@ flowchart TD
     wait --> worker["HabitReminderWorker"] --> notification(["Notification"])
 ```
 
+Planned workouts are reminded once per session:
+
+```mermaid
+flowchart TD
+    plan["The training plan changes,<br>or the app opens"] --> sync["WorkoutReminderSync<br>replaces the next 4 weeks"]
+    sync --> schedule["WorkoutReminderScheduler<br>one WorkManager job each"]
+    schedule --> worker["WorkoutReminderWorker"] --> started{"A nudge, and a workout<br>already started today?"}
+    started -->|no| notification(["Notification"])
+    started -->|yes| none(["Nothing"])
+```
+
+The plan can also go into Google Calendar:
+
+```mermaid
+flowchart TD
+    button["Day editor button"] --> google{"Signed in with Google?"}
+    google -->|yes| app(["Calendar app, filled in"])
+    google -->|no| file([".ics file"])
+    switch["Switch on the training plan"] --> sync["CalendarSync<br>adds, updates and removes<br>the next 4 weeks"]
+    sync --> phone(["Phone's Google calendar"])
+```
+
 ## Signing out
 
 ```mermaid

@@ -79,6 +79,13 @@ internal fun RoutineTab(sheet: PlanSheetUi, viewModel: TrainingPlanViewModel, mo
         }
         TargetCard(sheet, onChange = viewModel::changeTarget)
         RunsForCard(sheet, onWeeksOn = viewModel::setRunsForWeeks, onChange = viewModel::changeWeeks)
+        RemindersCard(sheet.draft, onReminder = viewModel::setReminder, onNudge = viewModel::setNudge)
+        CalendarSyncCard(
+            on = sheet.draft.syncGoogleCalendar,
+            onTurnOn = viewModel::turnOnCalendarSync,
+            onTurnOff = viewModel::turnOffCalendarSync,
+            onRefused = viewModel::calendarAccessRefused
+        )
     }
 }
 

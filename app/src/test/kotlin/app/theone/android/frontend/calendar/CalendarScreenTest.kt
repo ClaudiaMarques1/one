@@ -1,5 +1,7 @@
 package app.theone.android.frontend.calendar
 
+import android.Manifest
+import android.app.Application
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -11,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.SavedStateHandle
+import androidx.test.core.app.ApplicationProvider
 import app.theone.android.backend.calendar.CalendarViewModel
 import app.theone.android.backend.database.diary.FakeCycleRepository
 import app.theone.android.backend.database.diary.FakeDiaryRepository
@@ -25,6 +28,7 @@ import app.theone.android.backend.database.workout.FakeCardioRepository
 import app.theone.android.backend.database.workout.FakeStrengthRepository
 import app.theone.android.backend.database.workout.FakeTrainingPlanRepository
 import app.theone.android.backend.database.workout.FakeWorkoutTemplateRepository
+import app.theone.android.backend.database.workout.dto.ReminderOffset
 import app.theone.android.backend.database.workout.dto.TrainingRoutine
 import app.theone.android.backend.database.workout.dto.WeekdaySlot
 import app.theone.android.backend.database.workout.dto.WorkoutTemplate
@@ -36,10 +40,12 @@ import app.theone.android.frontend.shared.theme.SectionTheme
 import app.theone.android.frontend.utils.LocalUnits
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import java.time.LocalDate
 
 /**
@@ -59,6 +65,12 @@ class CalendarScreenTest {
         weekdayPlan = mapOf("TUESDAY" to WeekdaySlot("push")),
         weeklyTarget = 1
     )
+
+    // Save plan asks for it first when the plan has reminders (#101); the prompt itself is a Manual step.
+    @Before
+    fun allowNotifications() {
+        shadowOf(ApplicationProvider.getApplicationContext<Application>()).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+    }
 
     private fun openCalendar(
         templates: List<WorkoutTemplate> = listOf(pushDay),
@@ -181,6 +193,20 @@ class CalendarScreenTest {
     }
 
     @Test
+    fun `the reminder and the nudge are saved with the plan`() {
+        val plan = openCalendar()
+        compose.onNodeWithText("Training this week").performClick()
+
+        compose.onNodeWithText("1 hour before").performScrollTo().performClick()
+        compose.onNodeWithText("30 min before").performClick()
+        compose.onNodeWithText("Nudge if not started").performScrollTo().performClick()
+        compose.onNodeWithText("Save plan").performClick()
+
+        assertEquals(ReminderOffset.MIN_30, plan.storedRoutines.single().reminder)
+        assertEquals(false, plan.storedRoutines.single().nudgeIfNotStarted)
+    }
+
+    @Test
     fun `cardio can be picked for a weekday`() {
         val plan = openCalendar()
         compose.onNodeWithText("Training this week").performClick()
@@ -199,6 +225,14 @@ class CalendarScreenTest {
         tapText("Rowing")
         assertShown("Changed for this day only")
         assertEquals("cardio:ROWING", plan.storedOverrides.single().templateId)
+    }
+
+    @Test
+    fun `without a Google sign-in a planned day offers a calendar file`() {
+        openCalendar(routines = listOf(tuesdays))
+        compose.onNodeWithText("13").performClick()
+
+        assertShown("Save calendar file")
     }
 
     @Test
