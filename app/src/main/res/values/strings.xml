@@ -186,4 +186,22 @@
         <item quantity="one">%d week</item>
         <item quantity="other">%d weeks</item>
     </plurals>
+
+    <string name="tour_settings_row">App tour</string>
+    <string name="tour_skip">Skip</string>
+    <string name="tour_back">Previous</string>
+    <string name="tour_next">Next</string>
+    <string name="tour_done">Get started</string>
+    <string name="tour_position">Page %1$d of %2$d</string>
+    <string name="tour_welcome_title">Welcome to One</string>
+    <string name="tour_welcome_body">Your training, food, daily check-ins and goals in one place. Home shows how today is going. Tap next for a quick look around.</string>
+    <string name="tour_calendar_title">Calendar</string>
+    <string name="tour_calendar_body">See every workout you did, planned or missed, plus rest days, on one month view. Set your weekly routine from there.</string>
+    <string name="tour_workout_title">Workout</string>
+    <string name="tour_workout_body">Log your sets in Strength, follow guided Cardio courses, and find Yoga, Pilates and stretching in Mobility.</string>
+    <string name="tour_meals_title">Meals</string>
+    <string name="tour_meals_body">Log what you eat and drink against your targets, and save the recipes you cook.</string>
+    <string name="tour_diary_title">Diary and Goals</string>
+    <string name="tour_diary_body">Check in on mood, energy and sleep, and cross off your habits and tasks.</string>
+    <string name="tour_diary_hint">Tap ⓘ in any section for its guide.</string>
 </resources>

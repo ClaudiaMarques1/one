@@ -180,6 +180,12 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         dataStore.edit { it[KEY_SAVED_GUIDES] = ids }
     }
 
+    override fun observeTourSeen(): Flow<Boolean> = dataStore.data.map { it[KEY_TOUR_SEEN] ?: false }
+
+    override suspend fun setTourSeen() {
+        dataStore.edit { it[KEY_TOUR_SEEN] = true }
+    }
+
     override suspend fun clearPersonal() {
         dataStore.edit { prefs -> prefs.asMap().keys.filterNot { it in PHONE_KEYS }.forEach { prefs -= it } }
     }
@@ -233,6 +239,7 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         val KEY_PERIOD_LENGTH = intPreferencesKey("typicalPeriodLength")
         val KEY_SAVED_TIPS = stringSetPreferencesKey("savedTipIds")
         val KEY_SAVED_GUIDES = stringSetPreferencesKey("savedGuideIds")
+        val KEY_TOUR_SEEN = booleanPreferencesKey("tourSeen")
 
         /** What sign-out keeps. A list of what stays, so a setting added later is cleared unless it's added here. */
         val PHONE_KEYS = setOf<Preferences.Key<*>>(
@@ -242,7 +249,8 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
             KEY_DISTANCE_UNIT,
             KEY_WATER_UNIT,
             KEY_ENERGY_UNIT,
-            KEY_LENGTH_UNIT
+            KEY_LENGTH_UNIT,
+            KEY_TOUR_SEEN
         )
 
         const val TRAINING = "trainingTarget"

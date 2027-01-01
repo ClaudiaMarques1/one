@@ -53,6 +53,15 @@ class FakeSettingsRepository(
     /** No ViewModel calls this; the real one is tested in DataStoreSettingsRepositoryTest. */
     override suspend fun clearPersonal() = Unit
 
+    private val tour = MutableStateFlow(false)
+
+    override fun observeTourSeen(): Flow<Boolean> = tour
+
+    override suspend fun setTourSeen() {
+        throwIfFailing()
+        tour.value = true
+    }
+
     override fun observeThemeMode(): Flow<ThemeMode> = theme
 
     override suspend fun setThemeMode(mode: ThemeMode) {

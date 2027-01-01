@@ -2,6 +2,7 @@ package app.theone.android.frontend.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -88,6 +90,7 @@ fun SettingsScreen(
     onOpenSection: (SettingsSection) -> Unit,
     onOpenTerms: () -> Unit = {},
     onOpenPrivacy: () -> Unit = {},
+    onOpenTour: () -> Unit = {},
     viewModel: SettingsViewModel = settingsViewModel(),
     cycleViewModel: CycleViewModel = cycleViewModel()
 ) {
@@ -114,7 +117,8 @@ fun SettingsScreen(
             onBack = onBack,
             onOpenSection = onOpenSection,
             onOpenTerms = onOpenTerms,
-            onOpenPrivacy = onOpenPrivacy
+            onOpenPrivacy = onOpenPrivacy,
+            onOpenTour = onOpenTour
         )
         ErrorBanner(message = settingsError, onDismiss = viewModel::clearSettingsError, modifier = Modifier.align(Alignment.TopCenter))
     }
@@ -174,7 +178,8 @@ private fun SettingsListContent(
     onBack: () -> Unit,
     onOpenSection: (SettingsSection) -> Unit,
     onOpenTerms: () -> Unit = {},
-    onOpenPrivacy: () -> Unit = {}
+    onOpenPrivacy: () -> Unit = {},
+    onOpenTour: () -> Unit = {}
 ) {
     Column(modifier = Modifier.fillMaxSize().background(WarmSurface)) {
         BackTopBar(title = "Settings", onBack = onBack)
@@ -189,12 +194,32 @@ private fun SettingsListContent(
             ThemeCard(themeMode = themeMode, onThemeModeChange = onThemeModeChange)
             SectionLabel("General", top = 12.dp)
             WeekStartCard(weekStart = weekStart, onChange = onWeekStartChange)
+            TourCard(onClick = onOpenTour)
             SectionLabel("Sections", top = 12.dp)
             SettingsSectionList(summaries = summaries, onOpen = onOpenSection)
             // About (#104, handover 1e): last.
             SectionLabel(stringResource(R.string.about_label), top = 12.dp)
             AboutCard(onOpenTerms = onOpenTerms, onOpenPrivacy = onOpenPrivacy)
         }
+    }
+}
+
+/** Shows the first-time app tour again (#167). */
+@Composable
+private fun TourCard(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(CardShape)
+            .background(CardSurface)
+            .border(1.dp, WarmCardBorder, CardShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.Outlined.Explore, contentDescription = null, tint = WarmIcon, modifier = Modifier.size(24.dp))
+        Text(stringResource(R.string.tour_settings_row), fontSize = 16.sp, color = WarmOnSurface)
     }
 }
 

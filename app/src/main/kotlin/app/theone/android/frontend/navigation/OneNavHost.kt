@@ -41,12 +41,16 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import app.theone.android.R
 import app.theone.android.backend.auth.AuthViewModel
+import app.theone.android.backend.dashboard.tour.TourStep
+import app.theone.android.backend.dashboard.tour.TourViewModel
 import app.theone.android.backend.database.workout.dto.Scene
 import app.theone.android.frontend.auth.AccountDetailsScreen
 import app.theone.android.frontend.calendar.CalendarScreen
 import app.theone.android.frontend.dashboard.DashboardScreen
 import app.theone.android.frontend.dashboard.ProfileDrawerSheet
 import app.theone.android.frontend.dashboard.guides.GuideScreen
+import app.theone.android.frontend.dashboard.tour.TourPopup
+import app.theone.android.frontend.dashboard.tour.tourViewModel
 import app.theone.android.frontend.dashboard.support.ComingSoonScreen
 import app.theone.android.frontend.dashboard.support.ContactScreen
 import app.theone.android.frontend.dashboard.support.ReportProblemScreen
@@ -83,7 +87,9 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 @Composable
-fun OneNavHost(authViewModel: AuthViewModel) {
+fun OneNavHost(authViewModel: AuthViewModel, tour: TourViewModel = tourViewModel()) {
+    // The first-time app tour (#167): the popup's page decides which tab is behind it.
+    val tourStep by tour.step.collectAsState()
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
@@ -457,7 +463,12 @@ fun OneNavHost(authViewModel: AuthViewModel) {
                             onBack = { navController.popBackStack() },
                             onOpenSection = { navController.navigate(Destination.SettingsSectionPage.routeFor(it.key)) },
                             onOpenTerms = { navController.navigate(Destination.Terms.route) },
-                            onOpenPrivacy = { navController.navigate(Destination.Privacy.route) }
+                            onOpenPrivacy = { navController.navigate(Destination.Privacy.route) },
+                            // The tour (#167) walks the tabs from Home, so leave Settings first.
+                            onOpenTour = {
+                                navController.popBackStack(Destination.Home.route, inclusive = false)
+                                tour.replay()
+                            }
                         )
                     }
                 }
@@ -493,6 +504,33 @@ fun OneNavHost(authViewModel: AuthViewModel) {
                     }
                 }
             }
+            LaunchedEffect(tourStep) {
+                tourStep?.let { step ->
+                    switchTab(step.destination.route)
+                    navController.popBackStack(step.destination.route, inclusive = false)
+                }
+            }
         }
     }
+
+    tourStep?.let { step ->
+        TourPopup(
+            step = step,
+            onBack = tour::back,
+            onNext = tour::next,
+            onClose = {
+                tour.close()
+                switchTab(Destination.Home.route)
+            }
+        )
+    }
 }
+
+private val TourStep.destination: Destination
+    get() = when (this) {
+        TourStep.HOME -> Destination.Home
+        TourStep.CALENDAR -> Destination.Calendar
+        TourStep.WORKOUT -> Destination.Workout
+        TourStep.MEALS -> Destination.Meals
+        TourStep.DIARY -> Destination.Diary
+    }

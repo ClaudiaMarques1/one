@@ -17,5 +17,5 @@ appId: app.theone.android
     timeout: 20000
 - tapOn: "Continue"
 - extendedWaitUntil:
-    visible: "Good .*"
+    visible: "Skip|Good .*"
     timeout: 30000
