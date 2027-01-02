@@ -6,9 +6,12 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.theone.android.backend.database.FirebaseModule
 import app.theone.android.backend.database.settings.dao.DataStoreSettingsRepository
+import app.theone.android.backend.database.workout.dao.AndroidCalendarRepository
 import app.theone.android.backend.diary.goals.restoreReminders
+import app.theone.android.backend.workout.planner.CalendarSync
 import app.theone.android.notifications.HabitReminderScheduler
 import app.theone.android.notifications.WorkoutDoNotDisturb
+import app.theone.android.notifications.WorkoutReminderScheduler
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
@@ -22,6 +25,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import java.time.LocalDate
 
 class AuthViewModel(application: Application) : AndroidViewModel(application) {
     private val googleAuthClient = GoogleAuthClient(application)
@@ -153,12 +157,18 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private suspend fun removeCalendarEvents(context: Context) =
+        CalendarSync(AndroidCalendarRepository(context), DataStoreSettingsRepository(context)).sync(emptyList(), LocalDate.now())
+
     // Theme, week start and units stay: they belong to the phone (user, #155).
     private suspend fun removeUserData() {
         val context = getApplication<Application>()
         runCleanUp(
             listOf(
                 { HabitReminderScheduler.removeAll(context) },
+                { WorkoutReminderScheduler.removeAll(context) },
+                // Before the settings are cleared: they say which calendar events are the app's.
+                { removeCalendarEvents(context) },
                 { HabitReminderScheduler.eraseDeleted(context) },
                 { WorkoutDoNotDisturb(context).restore() },
                 { DataStoreSettingsRepository(context).clearPersonal() },

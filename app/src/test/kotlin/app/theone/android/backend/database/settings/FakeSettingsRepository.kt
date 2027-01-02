@@ -10,6 +10,7 @@ import app.theone.android.backend.database.settings.dto.Units
 import app.theone.android.backend.database.settings.dto.WeekStart
 import app.theone.android.backend.database.workout.dto.CardioPrefs
 import app.theone.android.backend.database.workout.dto.DEFAULT_REST_SECONDS
+import app.theone.android.backend.database.workout.dto.SyncedEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -52,6 +53,31 @@ class FakeSettingsRepository(
 
     /** No ViewModel calls this; the real one is tested in DataStoreSettingsRepositoryTest. */
     override suspend fun clearPersonal() = Unit
+
+    private val started = MutableStateFlow("")
+
+    override fun observeWorkoutStartedDate(): Flow<String> = started
+
+    override suspend fun setWorkoutStartedDate(date: String) {
+        throwIfFailing()
+        started.value = date
+    }
+
+    private val synced = MutableStateFlow(emptyMap<String, SyncedEvent>())
+
+    override fun observeSyncedEvents(): Flow<Map<String, SyncedEvent>> = synced
+
+    override suspend fun setSyncedEvents(events: Map<String, SyncedEvent>) {
+        synced.value = events
+    }
+
+    private val added = MutableStateFlow(emptySet<String>())
+
+    override fun observeAddedToCalendar(): Flow<Set<String>> = added
+
+    override suspend fun addToAddedToCalendar(key: String) {
+        added.value = added.value + key
+    }
 
     private val tour = MutableStateFlow(false)
 

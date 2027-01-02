@@ -6,6 +6,7 @@ import app.theone.android.backend.database.settings.dto.ThemeMode
 import app.theone.android.backend.database.settings.dto.Units
 import app.theone.android.backend.database.settings.dto.WeekStart
 import app.theone.android.backend.database.workout.dto.CardioPrefs
+import app.theone.android.backend.database.workout.dto.SyncedEvent
 import kotlinx.coroutines.flow.Flow
 
 /** The user's app settings, kept on the device - they work offline and before sign-in. */
@@ -79,6 +80,21 @@ interface SettingsRepository {
     fun observeTourSeen(): Flow<Boolean>
 
     suspend fun setTourSeen()
+
+    /** The ISO date a workout was last started on this phone, blank if never: no nudge that day (#101). */
+    fun observeWorkoutStartedDate(): Flow<String>
+
+    suspend fun setWorkoutStartedDate(date: String)
+
+    /** The events calendar sync has made (#101), keyed by the session's routine date. */
+    fun observeSyncedEvents(): Flow<Map<String, SyncedEvent>>
+
+    suspend fun setSyncedEvents(events: Map<String, SyncedEvent>)
+
+    /** Sessions added to the calendar one at a time (#101), so the button can say so. */
+    fun observeAddedToCalendar(): Flow<Set<String>>
+
+    suspend fun addToAddedToCalendar(key: String)
 
     /** Puts everything back to its default except theme, week start, units and the seen tour (#155). */
     suspend fun clearPersonal()

@@ -29,6 +29,7 @@ import app.theone.android.backend.database.workout.dto.CardioActivity
 import app.theone.android.backend.database.workout.dto.CardioPrefs
 import app.theone.android.backend.database.workout.dto.DEFAULT_REST_SECONDS
 import app.theone.android.backend.database.workout.dto.Scene
+import app.theone.android.backend.database.workout.dto.SyncedEvent
 import app.theone.android.backend.database.workout.dto.isValidStepGoal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -186,6 +187,34 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         dataStore.edit { it[KEY_TOUR_SEEN] = true }
     }
 
+    override fun observeWorkoutStartedDate(): Flow<String> = dataStore.data.map { it[KEY_WORKOUT_STARTED] ?: "" }
+
+    override suspend fun setWorkoutStartedDate(date: String) {
+        dataStore.edit { it[KEY_WORKOUT_STARTED] = date }
+    }
+
+    // One "key|eventId|date|content" entry per event.
+    override fun observeSyncedEvents(): Flow<Map<String, SyncedEvent>> = dataStore.data.map { prefs ->
+        prefs[KEY_SYNCED_EVENTS].orEmpty().mapNotNull { entry ->
+            val parts = entry.split('|')
+            val eventId = parts.getOrNull(1)?.toLongOrNull()
+            val content = parts.getOrNull(3)?.toIntOrNull()
+            if (eventId == null || content == null) null else parts[0] to SyncedEvent(eventId, parts[2], content)
+        }.toMap()
+    }
+
+    override suspend fun setSyncedEvents(events: Map<String, SyncedEvent>) {
+        dataStore.edit { prefs ->
+            prefs[KEY_SYNCED_EVENTS] = events.map { (key, event) -> "$key|${event.eventId}|${event.date}|${event.content}" }.toSet()
+        }
+    }
+
+    override fun observeAddedToCalendar(): Flow<Set<String>> = dataStore.data.map { it[KEY_ADDED_TO_CALENDAR] ?: emptySet() }
+
+    override suspend fun addToAddedToCalendar(key: String) {
+        dataStore.edit { it[KEY_ADDED_TO_CALENDAR] = it[KEY_ADDED_TO_CALENDAR].orEmpty() + key }
+    }
+
     override suspend fun clearPersonal() {
         dataStore.edit { prefs -> prefs.asMap().keys.filterNot { it in PHONE_KEYS }.forEach { prefs -= it } }
     }
@@ -240,6 +269,9 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         val KEY_SAVED_TIPS = stringSetPreferencesKey("savedTipIds")
         val KEY_SAVED_GUIDES = stringSetPreferencesKey("savedGuideIds")
         val KEY_TOUR_SEEN = booleanPreferencesKey("tourSeen")
+        val KEY_WORKOUT_STARTED = stringPreferencesKey("workoutStartedDate")
+        val KEY_SYNCED_EVENTS = stringSetPreferencesKey("syncedCalendarEvents")
+        val KEY_ADDED_TO_CALENDAR = stringSetPreferencesKey("addedToCalendar")
 
         /** What sign-out keeps. A list of what stays, so a setting added later is cleared unless it's added here. */
         val PHONE_KEYS = setOf<Preferences.Key<*>>(

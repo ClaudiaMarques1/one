@@ -42,6 +42,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.theone.android.backend.database.settings.dao.DataStoreSettingsRepository
+import app.theone.android.backend.database.workout.dao.AndroidCalendarRepository
+import app.theone.android.backend.workout.planner.CalendarSync
 import app.theone.android.backend.workout.planner.TrainingPlanViewModel
 import app.theone.android.backend.workout.planner.TrainingWeekUi
 import app.theone.android.backend.workout.planner.WeekPip
@@ -53,7 +55,11 @@ private val C = CalendarColors
 @Composable
 fun trainingPlanViewModel(): TrainingPlanViewModel = viewModel(
     factory = viewModelFactory {
-        initializer { TrainingPlanViewModel(DataStoreSettingsRepository(checkNotNull(this[APPLICATION_KEY]))) }
+        initializer {
+            val application = checkNotNull(this[APPLICATION_KEY])
+            val settings = DataStoreSettingsRepository(application)
+            TrainingPlanViewModel(settings, calendarSync = CalendarSync(AndroidCalendarRepository(application), settings))
+        }
     }
 )
 

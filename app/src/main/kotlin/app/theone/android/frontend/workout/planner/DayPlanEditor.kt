@@ -31,6 +31,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,6 +56,7 @@ import app.theone.android.backend.workout.planner.PlanOption
 import app.theone.android.backend.workout.planner.TrainingPlanViewModel
 import app.theone.android.frontend.shared.dashedBorder
 import app.theone.android.frontend.shared.theme.CalendarColors
+import app.theone.android.frontend.workout.planner.components.CalendarButton
 import app.theone.android.frontend.workout.planner.components.RoundButton
 import app.theone.android.frontend.workout.planner.components.TimeDialog
 import java.time.LocalDate
@@ -211,6 +213,8 @@ fun DayPlanEditor(
                     }
                 }
             }
+            val calendar by viewModel.calendarButton.collectAsState()
+            calendar?.let { CalendarButton(it, onAdded = viewModel::markAddedToCalendar, onSaveFile = viewModel::saveCalendarFile) }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PillButton(Icons.Outlined.EventBusy, "Skip this day") { viewModel.skipDay(session) }
                 if (editor.canReset) {

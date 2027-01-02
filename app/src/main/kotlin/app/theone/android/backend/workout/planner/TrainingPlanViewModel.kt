@@ -11,9 +11,11 @@ import app.theone.android.backend.database.workout.dao.FirestoreCardioRepository
 import app.theone.android.backend.database.workout.dao.FirestoreStrengthRepository
 import app.theone.android.backend.database.workout.dao.FirestoreTrainingPlanRepository
 import app.theone.android.backend.database.workout.dao.FirestoreWorkoutTemplateRepository
+import app.theone.android.backend.database.workout.dto.CalendarEvent
 import app.theone.android.backend.database.workout.dto.DEFAULT_TRAINING_TIME
 import app.theone.android.backend.database.workout.dto.DayOverride
 import app.theone.android.backend.database.workout.dto.PlanMode
+import app.theone.android.backend.database.workout.dto.ReminderOffset
 import app.theone.android.backend.database.workout.dto.TrainingRoutine
 import app.theone.android.backend.database.workout.dto.WeekdaySlot
 import app.theone.android.backend.database.workout.dto.WorkoutTemplate
@@ -107,6 +109,10 @@ private data class PlanData(
 
 enum class PlanTab { ROUTINE, UPCOMING }
 
+enum class CalendarButtonState { ADD, ADDED, IN_CALENDAR }
+
+data class CalendarButtonUi(val event: CalendarEvent, val state: CalendarButtonState)
+
 /**
  * The training plan for Calendar's week card and the 4a Training plan sheet (#76). Built through
  * `trainingPlanViewModel()` in workout/planner/frontend, which passes the DataStore settings.
@@ -119,7 +125,8 @@ class TrainingPlanViewModel(
     // Done = a workout logged that day, the same source Calendar uses.
     private val strengthRepository: StrengthRepository = FirestoreStrengthRepository(),
     private val today: LocalDate = LocalDate.now(),
-    private val cardioRepository: CardioRepository = FirestoreCardioRepository()
+    private val cardioRepository: CardioRepository = FirestoreCardioRepository(),
+    private val calendarSync: CalendarSync? = null
 ) : ViewModel() {
     private val _planError = MutableStateFlow<String?>(null)
     val planError: StateFlow<String?> = _planError
@@ -195,6 +202,76 @@ class TrainingPlanViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    /** The notifications the plan asks for (#101). Null until it has loaded, so nothing is cancelled before then. */
+    val reminders: StateFlow<List<WorkoutReminder>?> = plan.map { data ->
+        if (data == null) return@map null
+        WorkoutReminders.build(
+            sessions = data.sessions(today, today.plusDays(REMINDER_DAYS)),
+            routineOn = data::routineOn,
+            loggedDates = data.loggedDates,
+            names = data.names
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    /** The coming sessions the phone's calendar should hold; empty while sync is off (#101). Null until loaded. */
+    val calendarEvents: StateFlow<List<CalendarEvent>?> = plan.map { data ->
+        if (data == null) return@map null
+        if (data.routine?.syncGoogleCalendar != true) return@map emptyList()
+        data.sessions(today, today.plusDays(REMINDER_DAYS))
+            .filter { !it.skipped }
+            .map { CalendarEvents.of(it, data.names, data.templates) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    fun syncCalendar(events: List<CalendarEvent>) {
+        val sync = calendarSync ?: return
+        viewModelScope.launch {
+            runCatching { sync.sync(events, LocalDate.now()) }.onFailure { _planError.value = it.message }
+        }
+    }
+
+    fun markAddedToCalendar(event: CalendarEvent) {
+        viewModelScope.launch {
+            runCatching { settingsRepository.addToAddedToCalendar(event.addedKey) }.onFailure { _planError.value = it.message }
+        }
+    }
+
+    /** Writes the `.ics` file for [event] to the document the user picked. */
+    fun saveCalendarFile(uri: String, event: CalendarEvent) {
+        val calendar = calendarSync?.calendar ?: return
+        viewModelScope.launch {
+            runCatching { calendar.saveFile(uri, CalendarEvents.ics(event)) }
+                .onSuccess { markAddedToCalendar(event) }
+                .onFailure { _planError.value = it.message }
+        }
+    }
+
+    /** 4a's switch, once calendar access is given. Takes effect on Save plan. */
+    fun turnOnCalendarSync() {
+        val calendar = calendarSync?.calendar ?: return
+        viewModelScope.launch {
+            runCatching { checkNotNull(calendar.googleCalendar()) { CalendarSync.NO_CALENDAR } }
+                .onSuccess { edit { it.copy(syncGoogleCalendar = true) } }
+                .onFailure { _planError.value = it.message }
+        }
+    }
+
+    fun turnOffCalendarSync() = edit { it.copy(syncGoogleCalendar = false) }
+
+    fun calendarAccessRefused() {
+        _planError.value = "Calendar access is needed to add your sessions."
+    }
+
+    // A moved or re-timed session is a different event to add again.
+    private val CalendarEvent.addedKey: String get() = "$key|$start|$title"
+
+    /** A workout or course was started: today's nudge is not needed. */
+    fun markWorkoutStarted(date: LocalDate = LocalDate.now()) {
+        // Not [today]: the app can stay open past midnight.
+        viewModelScope.launch {
+            runCatching { settingsRepository.setWorkoutStartedDate(date.toString()) }.onFailure { _planError.value = it.message }
+        }
+    }
+
     /** Planned / missed / skipped days of the visible month, keyed `yyyy-MM-dd` like Calendar's cells (5a grid). */
     val monthStates: StateFlow<Map<String, DayState>> = combine(plan, visibleMonth) { data, month ->
         if (data == null || data.routines.isEmpty()) return@combine emptyMap()
@@ -224,6 +301,23 @@ class TrainingPlanViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    /** The open day's calendar button, or null when the day has no session to add. */
+    val calendarButton: StateFlow<CalendarButtonUi?> = combine(
+        dayEditor,
+        plan,
+        settingsRepository.observeAddedToCalendar()
+    ) { editor, data, added ->
+        val session = editor?.session
+        if (data == null || session == null || editor.kind != EditorKind.PLANNED) return@combine null
+        val event = CalendarEvents.of(session, data.names, data.templates)
+        val state = when {
+            data.routine?.syncGoogleCalendar == true -> CalendarButtonState.IN_CALENDAR
+            event.addedKey in added -> CalendarButtonState.ADDED
+            else -> CalendarButtonState.ADD
+        }
+        CalendarButtonUi(event, state)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
     /** The editor's workout chips: templates by name, then cardio. */
     val options: StateFlow<List<PlanOption>> = plan.map { it?.options.orEmpty() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -231,6 +325,12 @@ class TrainingPlanViewModel(
     private val draft = MutableStateFlow<TrainingRoutine?>(null)
     private val saving = MutableStateFlow(false)
     private val tab = MutableStateFlow(PlanTab.ROUTINE)
+
+    /** The account whose calendar sync writes to, shown under the switch; null while it is off. */
+    val calendarAccount: StateFlow<String?> = draft.map { it?.syncGoogleCalendar == true }.distinctUntilChanged().map { on ->
+        val calendar = calendarSync?.calendar
+        if (on && calendar?.hasPermission() == true) runCatching { calendar.googleCalendar()?.account }.getOrNull() else null
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     val sheet: StateFlow<PlanSheetUi?> = combine(draft, plan, saving, tab) { routine, data, isSaving, openTab ->
         if (routine == null || data == null) return@combine null
@@ -419,6 +519,10 @@ class TrainingPlanViewModel(
 
     fun changeTarget(delta: Int) = edit { it.copy(weeklyTarget = (it.weeklyTarget + delta).coerceIn(1, 7)) }
 
+    fun setReminder(offset: ReminderOffset) = edit { it.copy(reminder = offset) }
+
+    fun setNudge(on: Boolean) = edit { it.copy(nudgeIfNotStarted = on) }
+
     /** "Runs for": forever, or a number of weeks - the ones the plan already had, else [DEFAULT_WEEKS] (#95). */
     fun setRunsForWeeks(on: Boolean) = edit { r ->
         if (on) r.copy(weeks = allowedWeeks(r.weeks ?: plan.value?.routine?.weeks ?: DEFAULT_WEEKS)) else r.copy(weeks = null)
@@ -477,5 +581,8 @@ class TrainingPlanViewModel(
     private companion object {
         /** 4a's "Next:" looks two weeks ahead, like the Upcoming tab. */
         const val UPCOMING_DAYS = 13L
+
+        /** How far ahead reminders are set; opening the app moves the window on. */
+        const val REMINDER_DAYS = 27L
     }
 }

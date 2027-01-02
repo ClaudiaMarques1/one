@@ -3,13 +3,15 @@
 What we check, what we found, and what is still open.
 
 > [!NOTE]
-> **Latest check: 2026-12-31.** Nothing new was found, and no user could reach another user's data. Three Low points from
-> the first check are still open. What stayed on a phone after signing out is fixed ([#155](https://github.com/ClaudiaMarques1/one/issues/155)).
+> **Latest check: 2027-01-01** (training reminders and Google Calendar; the app on a phone was not tested). No user could
+> reach another user's data. Of two new Low points about calendar sync, one is fixed
+> and one accepted. Three older ones are open.
 
 ## Reports
 
 | Date | Security review | Pen test | 🔴 Critical | 🟠 High | 🟡 Medium | 🔵 Low |
 | ---- | --------------- | -------- | :---------: | :-----: | :-------: | :----: |
+| 2027-01-01 | [Findings](2027-01-01-security-report.md) | [Attacks and results](2027-01-01-pen-test-report.md) | 0 | 0 | 0 | 2 |
 | 2026-12-31 | [Findings](2026-12-31-security-report.md) | [Attacks and results](2026-12-31-pen-test-report.md) | 0 | 0 | 0 | 3 |
 | 2026-12-29 | [Findings and fixes](2026-12-29-security-report.md) | [Attacks and results](2026-12-29-pen-test-report.md) | 0 | 0 | 1 | 6 |
 
@@ -20,6 +22,7 @@ What we check, what we found, and what is still open.
 
 | Finding | Severity | Ticket |
 | ------- | :------: | ------ |
+| Sign-out leaves calendar events if calendar access was taken away | 🔵 Low | Accepted ([#101](https://github.com/ClaudiaMarques1/one/issues/101)), said under the switch |
 | Signing up with a used email says it is in use | 🔵 Low | Kept: without it people wouldn't know why sign-up fails |
 | The Firebase client config is in the public git history | 🔵 Low | Check the API key's restrictions by hand |
 | Firebase writes the email to the device log at sign-up, sign-in and reset | 🔵 Low | None: suggested to accept |
