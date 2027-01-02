@@ -5,12 +5,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +28,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,31 +49,46 @@ fun SignInScreen(viewModel: AuthViewModel) {
     val error by viewModel.authError.collectAsState()
     val resetSent by viewModel.resetSent.collectAsState()
     val context = LocalContext.current
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var isSignUpMode by remember { mutableStateOf(false) }
 
     MonochromeTheme {
-        SignInScreenContent(
-            email = email,
-            password = password,
-            isSignUpMode = isSignUpMode,
+        SignInForm(
             error = error,
-            onEmailChange = { email = it },
-            onPasswordChange = { password = it },
-            onToggleMode = { isSignUpMode = !isSignUpMode },
-            onSubmit = {
-                if (isSignUpMode) {
-                    viewModel.signUpWithEmail(email, password)
-                } else {
-                    viewModel.signInWithEmail(email, password)
-                }
-            },
-            onGoogleClick = { viewModel.signInWithGoogle(context) },
             resetSent = resetSent,
-            onForgotPassword = { viewModel.resetPassword(email) }
+            onSignIn = viewModel::signInWithEmail,
+            onSignUp = viewModel::signUpWithEmail,
+            onGoogleClick = { viewModel.signInWithGoogle(context) },
+            onForgotPassword = viewModel::resetPassword
         )
     }
+}
+
+/** What's typed into the form. The email and mode survive a rotation; the password is never saved (#154). */
+@Composable
+internal fun SignInForm(
+    error: String?,
+    resetSent: Boolean,
+    onSignIn: (String, String) -> Unit,
+    onSignUp: (String, String) -> Unit,
+    onGoogleClick: () -> Unit,
+    onForgotPassword: (String) -> Unit
+) {
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var isSignUpMode by rememberSaveable { mutableStateOf(false) }
+
+    SignInScreenContent(
+        email = email,
+        password = password,
+        isSignUpMode = isSignUpMode,
+        error = error,
+        onEmailChange = { email = it },
+        onPasswordChange = { password = it },
+        onToggleMode = { isSignUpMode = !isSignUpMode },
+        onSubmit = { if (isSignUpMode) onSignUp(email, password) else onSignIn(email, password) },
+        onGoogleClick = onGoogleClick,
+        resetSent = resetSent,
+        onForgotPassword = { onForgotPassword(email) }
+    )
 }
 
 /** The form without its ViewModel, so tests can show it. */
@@ -91,6 +111,9 @@ internal fun SignInScreenContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .consumeWindowInsets(padding)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally

@@ -4,15 +4,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import app.theone.android.frontend.shared.theme.MonochromeTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** The sign-in form on its own: which errors show, and that an error leaves the form open to try again. */
 @RunWith(RobolectricTestRunner::class)
@@ -86,5 +91,40 @@ class SignInScreenTest {
 
         compose.onNodeWithText("The email address is already in use by another account.").assertIsDisplayed()
         compose.onNodeWithText("Create account").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w640dp-h360dp-land")
+    fun `the lowest button can be scrolled to in landscape`() {
+        show()
+
+        compose.onNodeWithText("Continue with Google").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `a rotation keeps the email and mode but not the password`() {
+        val rotation = StateRestorationTester(compose)
+        var sent: Pair<String, String>? = null
+        rotation.setContent {
+            MonochromeTheme {
+                SignInForm(
+                    error = null,
+                    resetSent = false,
+                    onSignIn = { _, _ -> },
+                    onSignUp = { email, password -> sent = email to password },
+                    onGoogleClick = {},
+                    onForgotPassword = {}
+                )
+            }
+        }
+        compose.onNodeWithText("Don't have an account? Sign up").performClick()
+        compose.onNodeWithText("Email").performTextInput("user@one.test")
+        compose.onNodeWithText("Password").performTextInput("Secret-123")
+
+        rotation.emulateSavedInstanceStateRestore()
+
+        compose.onNodeWithText("Email").assertTextContains("user@one.test")
+        compose.onNodeWithText("Create account").performClick()
+        compose.runOnIdle { assertEquals("user@one.test" to "", sent) }
     }
 }
