@@ -14,6 +14,9 @@ Handover: `OneApp-designs/Calendar/design_handoff_training_planner` (4a, Behavio
   phone (`syncedCalendarEvents`). So a reinstall, or a second phone, adds them again.
 - Button: calendar app for a Google sign-in, `.ics` otherwise ("Calendar file saved").
 
+- Security review 2027-01-01: sync prefers the signed-in email's calendar and names it under the switch (fixed);
+  events left behind when calendar access was taken away is accepted and said under the switch.
+
 ## Checklist
 - [x] Reminder rules, scheduler, worker, Reminders card, tests
 - [x] Smoke; on the emulator the 30-min reminder arrived on time and sign-out removed the jobs (nudge: unit logic only)
@@ -23,6 +26,5 @@ Handover: `OneApp-designs/Calendar/design_handoff_training_planner` (4a, Behavio
 - [x] Smoke again; on the emulator: `.ics` file and access prompt. Not run: calendar app intent and real sync
       (a Google account is on the emulator, so that writes to a real calendar - user's Manual steps)
 - [x] QA: steps 1-4 and 6 pass (nudge arrived on time, skipping a day dropped its 2 jobs); 5 and 7-10 are the user's
-- [ ] `/security-review` (manifest and sign-out changed)
-- [ ] User: Manual steps; CI
-- [ ] User: Manual steps; CI
+- [x] `/security-review`: 2 Low, handled; `test lint assembleDebug` green after
+- [ ] User: Manual steps 4, 5, 7-10; CI

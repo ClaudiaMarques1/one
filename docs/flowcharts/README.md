@@ -276,7 +276,7 @@ flowchart TD
     google -->|yes| app(["Calendar app, filled in"])
     google -->|no| file([".ics file"])
     switch["Switch on the training plan"] --> sync["CalendarSync<br>adds, updates and removes<br>the next 4 weeks"]
-    sync --> phone(["Phone's Google calendar"])
+    sync --> phone(["Google calendar of the signed-in account,<br>else the first one on the phone"])
 ```
 
 ## Signing out
