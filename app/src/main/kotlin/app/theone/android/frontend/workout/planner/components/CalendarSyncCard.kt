@@ -32,7 +32,7 @@ private val C = CalendarColors
 
 /** 4a's Google Calendar card (#101): keeps every session in the calendar. Asks for calendar access when turned on. */
 @Composable
-internal fun CalendarSyncCard(on: Boolean, onTurnOn: () -> Unit, onTurnOff: () -> Unit, onRefused: () -> Unit) {
+internal fun CalendarSyncCard(on: Boolean, account: String?, onTurnOn: () -> Unit, onTurnOff: () -> Unit, onRefused: () -> Unit) {
     val askCalendar = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
         if (granted.isNotEmpty() && granted.values.all { it }) onTurnOn() else onRefused()
     }
@@ -62,6 +62,12 @@ internal fun CalendarSyncCard(on: Boolean, onTurnOn: () -> Unit, onTurnOff: () -
                     stringResource(R.string.planner_calendar_note),
                     style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, color = C.SecondaryText)
                 )
+                if (account != null) {
+                    Text(
+                        stringResource(R.string.planner_calendar_account, account),
+                        style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, color = C.OnSurface)
+                    )
+                }
             }
             Switch(
                 checked = on,

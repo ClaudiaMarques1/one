@@ -216,5 +216,6 @@
     <string name="planner_calendar_added">Added to Google Calendar</string>
     <string name="planner_calendar_file_saved">Calendar file saved</string>
     <string name="planner_calendar_in">In Google Calendar</string>
-    <string name="planner_calendar_note">Each session goes in as an event at its time. Changes here update it.</string>
+    <string name="planner_calendar_note">Each session goes in as an event at its time. Changes here update it. Signing out removes coming sessions while calendar access is allowed.</string>
+    <string name="planner_calendar_account">Calendar: %1$s</string>
 </resources>

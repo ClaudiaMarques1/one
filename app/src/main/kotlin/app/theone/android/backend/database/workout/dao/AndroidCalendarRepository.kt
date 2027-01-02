@@ -9,29 +9,40 @@ import android.net.Uri
 import android.provider.CalendarContract.Calendars
 import android.provider.CalendarContract.Events
 import androidx.core.content.ContextCompat
+import app.theone.android.backend.database.FirebaseModule
 import app.theone.android.backend.database.workout.DeviceCalendarRepository
 import app.theone.android.backend.database.workout.dto.CalendarEvent
+import app.theone.android.backend.database.workout.dto.GoogleCalendar
+import app.theone.android.backend.database.workout.preferredCalendar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.ZoneId
 
 /** [DeviceCalendarRepository] on Android's calendar provider: the Google app syncs what is written here. */
-class AndroidCalendarRepository(context: Context) : DeviceCalendarRepository {
+class AndroidCalendarRepository(
+    context: Context,
+    private val signedInEmail: () -> String? = { FirebaseModule.auth.currentUser?.email }
+) : DeviceCalendarRepository {
     private val context = context.applicationContext
     private val resolver get() = context.contentResolver
 
     override fun hasPermission(): Boolean = listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)
         .all { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
 
-    override suspend fun googleCalendarId(): Long? = withContext(Dispatchers.IO) {
-        resolver.query(
+    override suspend fun googleCalendar(): GoogleCalendar? = withContext(Dispatchers.IO) {
+        val calendars = resolver.query(
             Calendars.CONTENT_URI,
-            arrayOf(Calendars._ID),
+            arrayOf(Calendars._ID, Calendars.ACCOUNT_NAME),
             "${Calendars.ACCOUNT_TYPE} = ? AND ${Calendars.CALENDAR_ACCESS_LEVEL} >= ?",
             arrayOf("com.google", Calendars.CAL_ACCESS_CONTRIBUTOR.toString()),
-            // The account's own calendar first, before shared ones it may write to.
+            // An account's own calendar first, before shared ones it may write to.
             "${Calendars.IS_PRIMARY} DESC, ${Calendars._ID} ASC"
-        )?.use { cursor -> if (cursor.moveToFirst()) cursor.getLong(0) else null }
+        )?.use { cursor ->
+            generateSequence { cursor.takeIf { it.moveToNext() } }
+                .map { GoogleCalendar(it.getLong(0), it.getString(1).orEmpty()) }
+                .toList()
+        }
+        preferredCalendar(calendars.orEmpty(), signedInEmail())
     }
 
     override suspend fun insert(calendarId: Long, event: CalendarEvent): Long = withContext(Dispatchers.IO) {

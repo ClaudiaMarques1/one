@@ -124,6 +124,18 @@ class TrainingPlanViewModelTest {
     }
 
     @Test
+    fun `the sheet names the calendar account while sync is on`() = runTest {
+        backgroundScope.collectAll()
+        backgroundScope.launch(mainDispatcherRule.testDispatcher) { viewModel.calendarAccount.collect {} }
+        viewModel.openSheet()
+        assertNull(viewModel.calendarAccount.value)
+
+        viewModel.turnOnCalendarSync()
+
+        assertEquals("me@one.test", viewModel.calendarAccount.value)
+    }
+
+    @Test
     fun `starting a workout is remembered for the day`() = runTest {
         viewModel.markWorkoutStarted(today)
 

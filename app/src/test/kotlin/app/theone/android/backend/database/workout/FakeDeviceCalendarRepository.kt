@@ -1,6 +1,7 @@
 package app.theone.android.backend.database.workout
 
 import app.theone.android.backend.database.workout.dto.CalendarEvent
+import app.theone.android.backend.database.workout.dto.GoogleCalendar
 
 /** In-memory [DeviceCalendarRepository]: [events] by id, as a calendar would hold them. */
 class FakeDeviceCalendarRepository(var permission: Boolean = true, var calendarId: Long? = 1) : DeviceCalendarRepository {
@@ -9,7 +10,7 @@ class FakeDeviceCalendarRepository(var permission: Boolean = true, var calendarI
 
     override fun hasPermission() = permission
 
-    override suspend fun googleCalendarId() = calendarId
+    override suspend fun googleCalendar() = calendarId?.let { GoogleCalendar(it, "me@one.test") }
 
     override suspend fun insert(calendarId: Long, event: CalendarEvent): Long {
         events[++nextId] = event

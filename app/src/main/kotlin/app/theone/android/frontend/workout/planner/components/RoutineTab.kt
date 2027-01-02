@@ -34,6 +34,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -80,8 +82,10 @@ internal fun RoutineTab(sheet: PlanSheetUi, viewModel: TrainingPlanViewModel, mo
         TargetCard(sheet, onChange = viewModel::changeTarget)
         RunsForCard(sheet, onWeeksOn = viewModel::setRunsForWeeks, onChange = viewModel::changeWeeks)
         RemindersCard(sheet.draft, onReminder = viewModel::setReminder, onNudge = viewModel::setNudge)
+        val calendarAccount by viewModel.calendarAccount.collectAsState()
         CalendarSyncCard(
             on = sheet.draft.syncGoogleCalendar,
+            account = calendarAccount,
             onTurnOn = viewModel::turnOnCalendarSync,
             onTurnOff = viewModel::turnOffCalendarSync,
             onRefused = viewModel::calendarAccessRefused

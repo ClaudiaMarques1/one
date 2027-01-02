@@ -30,7 +30,7 @@ class CalendarSync(val calendar: DeviceCalendarRepository, private val settings:
             settings.setSyncedEvents(synced.toMap())
         }
         if (wanted.isEmpty()) return@withLock
-        val calendarId = checkNotNull(calendar.googleCalendarId()) { NO_CALENDAR }
+        val calendarId = checkNotNull(calendar.googleCalendar()) { NO_CALENDAR }.id
         wanted.forEach { (key, event) ->
             val existing = synced[key]
             val content = event.hashCode()

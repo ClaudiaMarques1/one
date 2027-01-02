@@ -249,7 +249,7 @@ class TrainingPlanViewModel(
     fun turnOnCalendarSync() {
         val calendar = calendarSync?.calendar ?: return
         viewModelScope.launch {
-            runCatching { checkNotNull(calendar.googleCalendarId()) { CalendarSync.NO_CALENDAR } }
+            runCatching { checkNotNull(calendar.googleCalendar()) { CalendarSync.NO_CALENDAR } }
                 .onSuccess { edit { it.copy(syncGoogleCalendar = true) } }
                 .onFailure { _planError.value = it.message }
         }
@@ -325,6 +325,12 @@ class TrainingPlanViewModel(
     private val draft = MutableStateFlow<TrainingRoutine?>(null)
     private val saving = MutableStateFlow(false)
     private val tab = MutableStateFlow(PlanTab.ROUTINE)
+
+    /** The account whose calendar sync writes to, shown under the switch; null while it is off. */
+    val calendarAccount: StateFlow<String?> = draft.map { it?.syncGoogleCalendar == true }.distinctUntilChanged().map { on ->
+        val calendar = calendarSync?.calendar
+        if (on && calendar?.hasPermission() == true) runCatching { calendar.googleCalendar()?.account }.getOrNull() else null
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     val sheet: StateFlow<PlanSheetUi?> = combine(draft, plan, saving, tab) { routine, data, isSaving, openTab ->
         if (routine == null || data == null) return@combine null

@@ -13,3 +13,6 @@ data class CalendarEvent(
 
 /** An event the app put in the phone's calendar: its row, the day it is on and what was last written. */
 data class SyncedEvent(val eventId: Long, val date: String, val content: Int)
+
+/** A calendar the app can write to, and the Google account it belongs to. */
+data class GoogleCalendar(val id: Long, val account: String)
